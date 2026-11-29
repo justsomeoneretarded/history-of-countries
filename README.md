@@ -13,7 +13,7 @@ The production style is **real historical images and footage, natural storytelli
 
 Use final.mp4, thumbnail.jpg, title.txt, description.txt and captions.srt for YouTube. The runner does not publish to YouTube.
 
-The default target is 8.75 minutes; supported targets are 0.5–10 minutes. A preview contains the first three consecutive scenes and is explicitly marked as a preview.
+The default target is 8.75 minutes; supported targets are 0.5–10 minutes. A preview contains the first three consecutive scenes and is explicitly marked as a preview. Choose **voice** for a complete, verified narration master (`narration.m4a`) without waiting for footage or rendering; it is labelled as audio, not a finished video.
 
 ## Story and voice
 
@@ -65,7 +65,7 @@ These are application guardrails, rather than universal provider quotas:
 - Optional editing or metadata requests can use the approved local material when unavailable.
 - No paid model fallback is used.
 
-To resume, provide the saved run ID and countries-checkpoint in the workflow. A History-of-X director-audio checkpoint can also be imported. Animation programs are omitted.
+To resume, provide the saved run ID and countries-checkpoint in the workflow. A History-of-X director-audio checkpoint can also be imported. To combine finished narration with newer research, also provide **footage_resume_run**: only media is merged from that footage-research artifact, preserving accepted writing, recordings and their ledger. Animation programs are omitted.
 
 ## Output and verification
 
@@ -113,8 +113,16 @@ The [28 November 2026 fresh-download check](https://github.com/justsomeoneretard
 
 A new research attempt preserves hash-verified excerpts for the exact same script when the hosted runner cannot access YouTube. Access checks try up to three supplied or previously acquired sources. A single restricted video does not establish a runner-wide block. Actual-excerpt verification is still required for retained candidates.
 
-Latest verification on 28 November 2026: [154 tests passed](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46181930903). The fresh transport check downloaded both tested clips; a later research pass also acquired a new Gondar excerpt and retained earlier clips. The actual-excerpt check rejected the Gondar logo, two heavily processed Aksum excerpts and a low-resolution archive excerpt. Four archive/object excerpts, totaling 27 seconds, passed.
+Latest verification on **29 November 2026**: [163 tests passed](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46306517902). This includes real AAC export, complete review-cut rendering, separate narration/footage checkpoint recovery, narration relevance, bounded download retries and 3:2 video previews.
 
-The [latest hosted research run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46181930910) encountered YouTube sign-in challenges on both routes before the remaining scan. It preserved the acquired clips and cached quality decisions. The configured cap is 600 metadata records, screened in batches of at most 100; the last completed live scan inspected 200 records from 531 unique candidates. Actual-excerpt requests contain at most four clips, at most 60 seconds of selected material, and at most 14 MiB of inline video.
+The [resumed YouTube scan](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46301901500) inspected **456 metadata records** from 531 unique candidates and retained prior work. The shortlisted new clips could not be downloaded, while the acquired Gondar and processed Aksum clips failed the actual-excerpt check. Download compatibility on two earlier sources does not establish universal access.
 
-The new Ethiopia revision has a 1,517-word story, but no new full film has been rendered or certified as upload-ready. Its available verified footage is below the full-production requirement. The runner stops before TTS when the footage supply cannot meet that requirement. [VALIDATION.json](VALIDATION.json) separates this status from the older 9:02 baseline.
+The [audio-guided archive run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46305011406) found the previously missed 1941 return-to-Ethiopia passage. Its five excerpts total 33 seconds before the newer narration-relevance check. Long newsreels can now use timed audio search hints or documented candidate windows, followed by Gemini inspection of the actual source. Audio hints and external shot indexes never establish a visual fact. Archive selection compares real dimensions across MP4, MPEG, WebM and other supported containers instead of assuming an MP4 is the best copy.
+
+The **1,517-word revised Ethiopia narration is finished**: **9:07, Charon, Gemini 3.8 Flash TTS**, all 24 scenes verified, with no time stretching. The 48 kHz stereo AAC master measured −16.36 LUFS and −4.19 dBTP. Gemini's sampled listening assessment was naturalness 9/10, clarity 10/10 and rhythm 9/10, with no reported issues. Those are model observations, not measured retention or a guarantee of perfect pronunciation.
+
+- [Download the new narration master and script](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46304644250/artifacts/15327553531).
+- [Inspect the narration production](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46304644250).
+- [Current complete review-cut run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46306517904).
+
+The complete revised film is being rendered with saved narration and newer footage. It is explicitly a **review cut**, not an upload-ready export. A production request with `review_cut: true` can export `review.mp4` despite insufficient footage; its delivery report remains `upload_ready: false`. The regular full runner retains its sourcing gate. [VALIDATION.json](VALIDATION.json) separates narration, footage research and the historical 9:02 baseline.

@@ -139,43 +139,101 @@
     "scope": "Transport compatibility only. Actual visual relevance and edited coverage are separate requirements."
   },
   "latest_pipeline_verification": {
-    "date": "2026-11-28",
-    "code_commit": "e8d6cbb71a170d7b768fb326a0ec034d0a1928c7",
-    "ci_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46181930903",
-    "tests_passed": 154,
-    "scope": "Transport, actual media encoding, cache retention, bounded Gemini requests and sourcing contracts. Not proof of a completed new film."
+    "date": "2026-11-29",
+    "code_commit": "ba7a7d38e6b7a1bd8dc099a3d93a31a75aeeea4e",
+    "ci_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46306517902",
+    "tests_passed": 163,
+    "scope": "Real encoding, audio assembly, exact edited timing, separate checkpoint recovery, narration relevance, source dimensions and bounded transport retries. Not audience retention or a completed new film."
   },
   "latest_footage_research": {
-    "date": "2026-11-28",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46181930910",
+    "date": "2026-11-29",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46305011406",
     "stage": "research_rehearsal",
     "upload_ready": false,
     "script_words": 1517,
-    "approved_clips": 4,
-    "approved_seconds": 27,
-    "scenes_with_footage": 4,
+    "approved_clips": 5,
+    "approved_seconds": 33,
+    "scenes_with_footage": 5,
     "total_scenes": 24,
-    "youtube_candidates_preserved": 3,
-    "youtube_candidate_seconds": 15,
+    "qualification": "These passed the prior actual-excerpt image-quality checks. The production now additionally requires explicit narration relevance.",
     "youtube_candidates_passing_actual_excerpt_check": 0,
-    "remaining_scan_status": "YouTube returned sign-in challenges on direct and WARP routes before the new scan; cached acquired clips and quality decisions were retained.",
-    "rejections": [
-      "Channel logo visible in the acquired Gondar excerpt",
-      "Heavy painted/cartoon processing in two acquired Aksum excerpts",
-      "Archive excerpt below 480 by 270"
-    ],
     "last_completed_search": {
-      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46181068806",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46301901500",
       "queries": 200,
       "result_rows": 799,
       "unique_candidates": 531,
-      "metadata_inspected": 200
+      "metadata_inspected": 456
     },
     "configured_metadata_cap": 600,
     "metadata_batch_cap": 100,
     "actual_excerpt_batch_cap_seconds": 60,
     "actual_excerpt_inline_byte_cap": 14680064,
-    "narration_generated_for_new_revision": false,
+    "narration_generated_for_new_revision": true,
     "new_full_video_rendered": false
+  },
+  "latest_narration": {
+    "date": "2026-11-29",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46304644250",
+    "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46304644250/artifacts/15327553531",
+    "model": "gemini-3.8-flash-tts",
+    "script_words": 1517,
+    "expected_seconds": 547.19,
+    "assembled_seconds": 547.19,
+    "sample_rate": 48000,
+    "channels": 2,
+    "passed": true,
+    "encoded_seconds": 547.2,
+    "codec": "aac",
+    "integrated_lufs": -16.36,
+    "true_peak_dbfs": -4.19,
+    "voice": "Charon",
+    "provider": "Gemini",
+    "models_used": [
+      "gemini-3.8-flash-tts"
+    ],
+    "verified_scenes": 24,
+    "time_stretch_applied": false,
+    "words_per_minute": 166.34075915130026,
+    "listening": {
+      "assessed": true,
+      "review": {
+        "naturalness": 9,
+        "clarity": 10,
+        "rhythm": 9,
+        "overacted": false,
+        "observations": [
+          "The voice delivery is natural, calm, and professional with consistent pacing.",
+          "Pronunciation of foreign names and terms is clear and well-articulated."
+        ],
+        "issues": []
+      },
+      "model_error": null,
+      "fingerprint": "39e286c9fc91e6318c2a1b11",
+      "scope": "Sampled actual final AAC soundtrack; no historical review",
+      "sections": [
+        {
+          "start": 0,
+          "seconds": 35
+        },
+        {
+          "start": 263.6,
+          "seconds": 20
+        },
+        {
+          "start": 520.2,
+          "seconds": 27
+        }
+      ],
+      "audio_file": "listening-sample.wav"
+    },
+    "upload_ready": false,
+    "scope": "Complete narration master only, not a video."
+  },
+  "current_production": {
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46306517904",
+    "stage": "review_cut_in_progress",
+    "upload_ready": false,
+    "uses_saved_narration": true,
+    "uses_newer_footage_checkpoint": true
   }
 }
