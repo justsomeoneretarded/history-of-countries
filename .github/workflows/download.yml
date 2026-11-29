@@ -1,4 +1,4 @@
-name: Check YouTube download session
+name: Check footage downloads
 on:
   push:
     branches: [main]
@@ -10,6 +10,10 @@ on:
         required: true
         default: '46129926170'
         type: string
+      public_provider_probe:
+        description: Probe public Pexels and Pixabay sources without YouTube access
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -32,23 +36,28 @@ jobs:
           cache: pip
       - run: python scripts/bootstrap_media.py
       - run: python -m pip install -e .
+      - name: Select test checkpoint
+        run: python scripts/download_trial.py --configure
       - uses: actions/setup-node@v4
+        if: env.DOWNLOAD_PUBLIC_PROBE != 'true'
         with:
           node-version: '22'
       - name: Configure private YouTube session
+        if: env.DOWNLOAD_PUBLIC_PROBE != 'true'
         env:
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
         run: python scripts/prepare_cookies.py
       - name: Start proof-of-origin service
+        if: env.DOWNLOAD_PUBLIC_PROBE != 'true'
         continue-on-error: true
         run: docker run --name bgutil-provider -d --init -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider
       - name: Prepare WARP route
+        if: env.DOWNLOAD_PUBLIC_PROBE != 'true'
         continue-on-error: true
         timeout-minutes: 5
         run: bash scripts/warp_proxy.sh
-      - name: Select test checkpoint
-        run: python scripts/download_trial.py --configure
       - name: Restore public source metadata
+        if: env.DOWNLOAD_PUBLIC_PROBE != 'true'
         uses: actions/download-artifact@v4
         with:
           name: footage-research

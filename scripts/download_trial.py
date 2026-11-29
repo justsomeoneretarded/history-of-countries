@@ -24,6 +24,7 @@ def configure():
     if not re.fullmatch(r"[0-9]+",resume):raise PipelineError("A numeric footage checkpoint run is required")
     with open(os.environ["GITHUB_ENV"],"a") as stream:
         stream.write("DOWNLOAD_RESUME_RUN="+resume+"\n")
+        stream.write("DOWNLOAD_PUBLIC_PROBE="+str(str(request.get("public_provider_probe","false")).lower()=="true").lower()+"\n")
 
 
 def inspect_formats(work):
@@ -48,6 +49,10 @@ def inspect_formats(work):
 
 def main():
     work=Path("work/footage")
+    if os.getenv("DOWNLOAD_PUBLIC_PROBE")=="true":
+        from public_footage_probe import main as public_probe
+        public_probe(work)
+        return
     cookie=Path(os.environ["YOUTUBE_COOKIE_FILE"]) if os.getenv("YOUTUBE_COOKIE_FILE") else None
     print("DOWNLOAD_SESSION "+json.dumps({"cookies_configured":bool(cookie and cookie.is_file()),
           "fallback_configured":bool(os.getenv("YTDLP_FALLBACK_PROXY"))}),flush=True)
