@@ -52,7 +52,7 @@ def verify(api,assets,directory):
             total_bytes=0
             for index,(asset,identity,cache) in enumerate(batch):
                 preview=directory/(identity+".mp4");previews.append(preview)
-                ffmpeg("-i",asset["path"],"-an","-vf","scale=640:360:force_original_aspect_ratio=decrease",
+                ffmpeg("-i",asset["path"],"-an","-vf","scale=640:360:force_original_aspect_ratio=decrease:force_divisible_by=2",
                     "-c:v","libx264","-preset","veryfast","-crf","26","-maxrate","600k","-bufsize","1200k",
                     "-movflags","+faststart",preview,timeout=180)
                 total_bytes+=preview.stat().st_size

@@ -105,7 +105,7 @@ def context(info,scene,title=""):
     if period and re.search(r"\b(?:BCE|BC)\b",label,re.I):period=(-period[1],-period[0])
     # An archive's stated event year remains binding, including during a modern upload.
     archive=bool(re.search(r"\b(?:newsreel|archival|archive|battle|invasion|famine|revolution|occupation|war)\b",heading,re.I))
-    tolerance=1 if (period and period[1]-period[0]<=5) or (not period and len(spoken)==1) else 5
+    tolerance=2 if (period and period[1]-period[0]<=5) or (not period and len(spoken)==1) else 5
     period_conflict=bool(depicted and ((period and not any(period[0]-tolerance<=year<=period[1]+tolerance for year in depicted)) or
                                       (not period and spoken and min(abs(a-b) for a in depicted for b in spoken)>tolerance)))
     if surviving and (explicitly_modern or not archive):

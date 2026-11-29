@@ -30,22 +30,45 @@ def fetch_json(session,url,params,cache):
     result=session.get(url,params=params,timeout=(8,25));result.raise_for_status()
     data=result.json();save_json(cache,data);return data
 
-def stream_file(session,url,target):
-    if target.exists() and target.stat().st_size:return target
-    response=session.get(url,timeout=(8,25),stream=True);response.raise_for_status()
-    if int(response.headers.get("Content-Length","0"))>MAX_BYTES:raise PipelineError("Open footage source exceeds byte budget")
-    target.parent.mkdir(parents=True,exist_ok=True);temporary=target.with_suffix(target.suffix+".part")
-    started=time.monotonic();size=0
-    try:
-        with temporary.open("wb") as out:
-            for chunk in response.iter_content(65536):
-                size+=len(chunk)
-                if size>MAX_BYTES or time.monotonic()-started>300:raise PipelineError("Open source download exceeded byte/time budget")
-                out.write(chunk)
-        temporary.replace(target)
-    finally:temporary.unlink(missing_ok=True)
-    return target
+_STREAM_FALLBACK=False
 
+def stream_file(session,url,target):
+    global _STREAM_FALLBACK
+    from .download_access import fallback_proxy
+    if target.exists() and target.stat().st_size:return target
+    proxy=fallback_proxy()
+    routes=["direct","fallback"] if proxy else ["direct","direct"]
+    if proxy and _STREAM_FALLBACK:routes.reverse()
+    target.parent.mkdir(parents=True,exist_ok=True);temporary=target.with_suffix(target.suffix+".part")
+    for attempt,route in enumerate(routes):
+        response=None
+        try:
+            options={"proxies":{"http":proxy,"https":proxy}} if route=="fallback" else {}
+            response=session.get(url,timeout=(8,25),stream=True,**options)
+            if response.status_code==429 and attempt+1<len(routes):
+                try:delay=max(60,min(180,int(response.headers.get("Retry-After","60"))))
+                except (ValueError,TypeError):delay=60
+                response.close()
+                print("Open source throttled; respecting a "+str(delay)+" second retry delay.",flush=True)
+                time.sleep(delay);continue
+            response.raise_for_status()
+            if int(response.headers.get("Content-Length","0"))>MAX_BYTES:raise PipelineError("Open footage source exceeds byte budget")
+            started=time.monotonic();size=0
+            with temporary.open("wb") as out:
+                for chunk in response.iter_content(65536):
+                    size+=len(chunk)
+                    if size>MAX_BYTES or time.monotonic()-started>300:raise PipelineError("Open source download exceeded byte/time budget")
+                    out.write(chunk)
+            if not size:raise PipelineError("Open source returned an empty video")
+            temporary.replace(target)
+            if route=="fallback":_STREAM_FALLBACK=True
+            return target
+        except requests.RequestException:
+            if attempt+1==len(routes):raise
+        finally:
+            if response is not None:response.close()
+            temporary.unlink(missing_ok=True)
+    raise PipelineError("Open source remained throttled after the bounded retry")
 
 def archive_video_file(files):
     candidates=[]
@@ -75,7 +98,9 @@ def archive_seeds(script):
         for row in read_json(leads):
             item=result.setdefault(row["identifier"],{"context":[],"years":set()})
             item["context"].append(row["context"])
-    return {ident:{"context":" ".join(v["context"]),"years":sorted(v["years"])} for ident,v in result.items()}
+            item["years"].update(y for y in row.get("depicted_years",[]) if type(y) is int and 1<=y<=2100)
+            if row.get("review_windows"):item["review_windows"]=row["review_windows"]
+    return {ident:{"context":" ".join(v["context"]),"years":sorted(v["years"]),"review_windows":v.get("review_windows",[])} for ident,v in result.items()}
 
 def archive_candidates(session,script,directory,status,limit=36):
     seeds=archive_seeds(script);rows={ident:{"identifier":ident} for ident in seeds}
@@ -130,7 +155,10 @@ def archive_candidates(session,script,directory,status,limit=36):
                 "download_url":"https://archive.org/download/"+quote(ident,safe="")+"/"+quote(chosen["name"],safe="/"),
                 "curated_source":ident in seeds,"creator":clean(meta.get("creator") or meta.get("collection") or "Creator identified on source page"),
                 "upload_date":meta.get("date"),"depicted_years":years,"source_extension":Path(chosen["name"]).suffix,
-                "source_duration_hint":chosen.get("length"),"guided_review_version":"archive-audio-guidance-v1",**rights})
+                "source_duration_hint":chosen.get("length"),
+                "guided_windows":seeds.get(ident,{}).get("review_windows",[]),
+                "guidance_version":"curated-source-windows-v1" if seeds.get(ident,{}).get("review_windows") else None,
+                "guided_review_version":"curated-source-windows-v1" if seeds.get(ident,{}).get("review_windows") else "archive-audio-guidance-v1",**rights})
         except (requests.RequestException,ValueError,KeyError,TypeError) as exc:
             status.append({"provider":"Internet Archive","source_id":ident,"status":"unavailable","reason":type(exc).__name__})
     return result
@@ -179,7 +207,7 @@ def commons_candidates(session,script,directory,status):
 
 def discover(api,script,directory,max_reviews=8):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    signature=key("direct-footage-v4-audio-guided",script,max_reviews)
+    signature=key("direct-footage-v5-even-previews-and-download-retry",script,max_reviews)
     script_id=key(script)
     restored=None
     previous=directory/"discovery.json"
@@ -229,7 +257,7 @@ def discover(api,script,directory,max_reviews=8):
             measured=probe(source);info={**info,"local_path":str(source.resolve()),"duration":float(measured["format"]["duration"])}
             if not 6<=info["duration"]<=3600:continue
             matches=sorted(matches,key=lambda s:-context(info,s,script["title"])["score"])[:5]
-            if info.get("provider")=="Internet Archive" and info["duration"]>210:
+            if info.get("provider")=="Internet Archive" and info["duration"]>210 and not info.get("guided_windows"):
                 from .archive_index import prepare
                 try:info=prepare(info,matches,script["title"],directory/"audio-index")
                 except (PipelineError,RuntimeError,ValueError,OSError) as exc:

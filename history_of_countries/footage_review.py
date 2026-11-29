@@ -37,6 +37,7 @@ INSTRUCTION=(
     "A licensed documentary or travel film can contain useful real camera sections; judge each selected interval, not its narration style. "
     "No face identification: identities must come from supplied source context. "
     "For period_event require matching historical period supported by source context; a video uploaded in 2024 can contain 1935 newsreel. "
+    "A scene date may mark a conflict's beginning. Later footage within that same narrated conflict can be relevant when source context explicitly establishes it; a later unrelated event involving the same person is not. "
     "For present_day_place or surviving_object accept modern camera footage of a named place/object explained by the narration, "
     "without claiming it shows an ancient event, battle, famine or historical construction. "
     "Never infer an ancient camera image. Filming date and depicted historical date are separate. "
@@ -214,7 +215,7 @@ def local_video_parts(source,windows,directory,payload):
         compact=directory/("local-"+str(index)+"-"+key(str(source),a,b)+".mp4")
         if not compact.exists():
             ffmpeg("-ss",str(a),"-i",source,"-t",str(b-a),"-an",
-                "-vf","scale=480:270:force_original_aspect_ratio=decrease",
+                "-vf","scale=480:270:force_original_aspect_ratio=decrease:force_divisible_by=2",
                 "-c:v","libx264","-preset","veryfast","-crf","28","-maxrate","450k","-bufsize","900k",
                 "-movflags","+faststart",compact,timeout=180)
         total_bytes+=compact.stat().st_size
@@ -269,7 +270,7 @@ def inspect(api,info,scenes,directory,download):
         except Exception as exc:raise PipelineError("Candidate preview download unavailable: "+type(exc).__name__) from None
         # Bound inline bytes separately from source length and video sampling rate.
         compact=directory/(info["id"]+"-review-small.mp4")
-        ffmpeg("-i",preview,"-an","-vf","scale=640:360:force_original_aspect_ratio=decrease",
+        ffmpeg("-i",preview,"-an","-vf","scale=640:360:force_original_aspect_ratio=decrease:force_divisible_by=2",
                "-c:v","libx264","-preset","veryfast","-crf","28","-maxrate","750k","-bufsize","1500k",compact,timeout=180)
         if compact.stat().st_size>14*1024*1024:raise PipelineError("Preview exceeds the inline Gemini media budget")
         preview=compact

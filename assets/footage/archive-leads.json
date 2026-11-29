@@ -6,5 +6,27 @@
   {
     "identifier": "WorldatW1942",
     "context": "Research lead: World at War (Part I), an official 1942 U.S. Office of War Information compilation about the events leading to World War II. Search the original sound and pictures for the Italian invasion of Ethiopia and the League of Nations. A search lead does not prove an individual shot or event year."
+  },
+  {
+    "identifier": "PreludeToWar",
+    "context": "Research lead only: U.S. Army film Prelude to War, published 1942, includes original 1935–1936 footage of Mussolini, Italy's invasion of Ethiopia and the League of Nations. Public shot index at https://findanyfootage.com/films/why-we-fight-1-prelude-to-war-1942 locates that passage around 45:45–49:00. These approximate windows and years describe the target passage, not every shot in the compilation. Verify the exact original frames and reject animated maps, title cards, staged demonstrations and graphic harm.",
+    "depicted_years": [
+      1935,
+      1936
+    ],
+    "review_windows": [
+      [
+        2745,
+        2805
+      ],
+      [
+        2820,
+        2880
+      ],
+      [
+        2880,
+        2940
+      ]
+    ]
   }
 ]

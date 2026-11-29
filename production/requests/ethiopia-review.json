@@ -1,0 +1,19 @@
+{
+  "title": "The Entire History of Ethiopia",
+  "brief": "Make a clear, absorbing nine-minute story from Aksum to the November 2022 Pretoria agreement. Start with Italy expecting conquest at Adwa; make the reversal understandable before unfamiliar names. Follow rulers' choices, rivalries and consequences for people. Keep original understated wit, varied conversational rhythm, and sober treatment of suffering. Prefer real, relevant moving footage and whole images, minimal dates, no animation. Research all story beats deeply.",
+  "minutes": 8.75,
+  "voice": "Charon",
+  "phase": "full",
+  "youtube": true,
+  "youtube_urls": [
+    "https://www.youtube.com/watch?v=PJnJsHP2bzY"
+  ],
+  "editorial_draft": "ethiopia",
+  "resume_run": "46304644250",
+  "resume_repository": "justsomeoneretarded/history-of-countries",
+  "resume_artifact": "countries-checkpoint",
+  "purpose": "Render the complete revised film with verified existing Gemini narration and the latest reviewed footage; retain explicit sourcing status and compare the actual film with the former 9:02 export.",
+  "review_cut": true,
+  "footage_resume_run": "46305011406",
+  "fresh_pictures": true
+}
