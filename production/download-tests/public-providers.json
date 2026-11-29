@@ -1,6 +1,7 @@
 {
-  "resume_run": "46181930910",
+  "resume_run": "46305011406",
   "public_provider_probe": true,
   "archive_inventory": true,
-  "purpose": "Inspect primary archive rights statements and alternative video encodings without Gemini calls"
+  "archive_query": "mediatype:movies AND title:\"Prelude to War\" AND (licenseurl:* OR collection:prelinger OR collection:FedFlix)",
+  "purpose": "Find an original public-domain copy with enough actual source resolution; no film material accepted by inventory alone."
 }

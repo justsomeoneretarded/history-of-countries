@@ -47,7 +47,7 @@ def metadata(document):
     return values
 
 def archive_inventory(session,root):
-    query='mediatype:movies AND (collection:universal_newsreels OR collection:prelinger) AND (Ethiopia OR Abyssinia OR "Haile Selassie")'
+    query=os.getenv("DOWNLOAD_ARCHIVE_QUERY") or 'mediatype:movies AND (collection:universal_newsreels OR collection:prelinger) AND (Ethiopia OR Abyssinia OR "Haile Selassie")'
     response=session.get("https://archive.org/advancedsearch.php",params={
         "q":query,"output":"json","rows":24,"fl[]":["identifier","title","licenseurl","rights","date"]},timeout=(8,25))
     response.raise_for_status();docs=response.json().get("response",{}).get("docs",[])

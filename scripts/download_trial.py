@@ -22,8 +22,10 @@ def configure():
         request=read_json(paths[0])
     resume=str(request.get("resume_run",""))
     if not re.fullmatch(r"[0-9]+",resume):raise PipelineError("A numeric footage checkpoint run is required")
+    query=str(request.get("archive_query",""))
+    if len(query)>600 or "\n" in query or "\r" in query:raise PipelineError("Use a single-line archive query of at most 600 characters")
     with open(os.environ["GITHUB_ENV"],"a") as stream:
-        stream.write("DOWNLOAD_RESUME_RUN="+resume+"\n")
+        stream.write("DOWNLOAD_RESUME_RUN="+resume+"\nDOWNLOAD_ARCHIVE_QUERY="+query+"\n")
         stream.write("DOWNLOAD_PUBLIC_PROBE="+str(str(request.get("public_provider_probe","false")).lower()=="true").lower()+"\n")
         stream.write("DOWNLOAD_ARCHIVE_PROBE="+str(request.get("archive_inventory") is True).lower()+"\n")
 
