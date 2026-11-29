@@ -1,5 +1,6 @@
 {
   "resume_run": "46181930910",
   "public_provider_probe": true,
-  "purpose": "Check public stock catalogue metadata and unwatermarked source files while deep YouTube research runs"
+  "archive_inventory": true,
+  "purpose": "Inspect primary archive rights statements and alternative video encodings without Gemini calls"
 }

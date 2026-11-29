@@ -6,6 +6,7 @@ import hashlib
 import html
 import io
 import json
+import os
 import re
 import requests
 from PIL import Image,ImageDraw
@@ -45,9 +46,35 @@ def metadata(document):
     values["structured_media"]=found[:30]
     return values
 
+def archive_inventory(session,root):
+    query='mediatype:movies AND (collection:universal_newsreels OR collection:prelinger) AND (Ethiopia OR Abyssinia OR "Haile Selassie")'
+    response=session.get("https://archive.org/advancedsearch.php",params={
+        "q":query,"output":"json","rows":24,"fl[]":["identifier","title","licenseurl","rights","date"]},timeout=(8,25))
+    response.raise_for_status();docs=response.json().get("response",{}).get("docs",[])
+    rows=[]
+    for item in docs:
+        ident=item.get("identifier","")
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+",ident):continue
+        try:
+            result=session.get("https://archive.org/metadata/"+ident,timeout=(8,25));result.raise_for_status()
+            raw=result.json();meta=raw.get("metadata",{})
+            movies=[{k:file.get(k) for k in ("name","format","size","width","height","length","source")}
+                    for file in raw.get("files",[]) if re.search(r"\.(?:mp4|mpeg|mpg|m4v|ogv|webm|mov)$",str(file.get("name","")),re.I)]
+            row={"id":ident,"metadata":{k:meta.get(k) for k in ("title","date","creator","description","licenseurl","rights","license","usage","copyright")},
+                 "files":movies[:12]}
+            if isinstance(row["metadata"].get("description"),str):row["metadata"]["description"]=row["metadata"]["description"][:1600]
+            rows.append(row);print("PUBLIC_ARCHIVE_ITEM "+json.dumps(row,ensure_ascii=False),flush=True)
+        except (requests.RequestException,ValueError) as exc:
+            rows.append({"id":ident,"error":type(exc).__name__})
+    save_json(root/"archive-inventory.json",{"query":query,"items":rows,"upload_ready":False})
+    return rows
+
 def main(work):
     root=Path(work)/"download-probe/public";root.mkdir(parents=True,exist_ok=True)
     session=requests.Session();session.headers["User-Agent"]="HistoryOfCountries/2.0 (public licensed media research)"
+    if os.getenv("DOWNLOAD_ARCHIVE_PROBE")=="true":
+        archive_inventory(session,root)
+        return
     pages=[];downloads=[];frames=[]
     for url in PAGES:
         try:

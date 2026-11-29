@@ -25,6 +25,7 @@ def configure():
     with open(os.environ["GITHUB_ENV"],"a") as stream:
         stream.write("DOWNLOAD_RESUME_RUN="+resume+"\n")
         stream.write("DOWNLOAD_PUBLIC_PROBE="+str(str(request.get("public_provider_probe","false")).lower()=="true").lower()+"\n")
+        stream.write("DOWNLOAD_ARCHIVE_PROBE="+str(request.get("archive_inventory") is True).lower()+"\n")
 
 
 def inspect_formats(work):
