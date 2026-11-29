@@ -8,9 +8,10 @@ from history_of_countries import editing,director_sound
 from history_of_countries.core import save_json,read_json,probe,duration
 from history_of_countries.runner import render
 
-@pytest.mark.parametrize("profile,seconds,phase,total,require_footage",[
-    ("test",2,"preview",10.0,False),("cinematic",6,"full",31.2,False),("cinematic",6,"full",31.2,True)])
-def test_complete_editor_exports_muxed_video_metadata_and_preview_status(tmp_path,monkeypatch,profile,seconds,phase,total,require_footage):
+@pytest.mark.parametrize("profile,seconds,phase,total,require_footage,review_cut",[
+    ("test",2,"preview",10.0,False,False),("cinematic",6,"full",31.2,False,False),
+    ("cinematic",6,"full",31.2,True,False),("cinematic",6,"full",31.2,True,True)])
+def test_complete_editor_exports_muxed_video_metadata_and_preview_status(tmp_path,monkeypatch,profile,seconds,phase,total,require_footage,review_cut):
     monkeypatch.setitem(editing.PROFILES,profile,(320,180,30))
     work=tmp_path/"work";(work/"speech").mkdir(parents=True);output=tmp_path/"output"
     rate=48000;t=np.arange(rate*seconds)/rate
@@ -37,12 +38,13 @@ def test_complete_editor_exports_muxed_video_metadata_and_preview_status(tmp_pat
       "source_url":"https://example.org/test-fixture","creator":"Test suite"}],
       "scenes":{str(i):["A"] for i in range(1,6)},"provider_status":[]}
     from history_of_countries.core import PipelineError
-    if require_footage:
+    if require_footage and not review_cut:
         with pytest.raises(PipelineError,match="insufficient moving footage"):
             render(script,speech,assets,work,output,profile,request={"phase":phase,"minutes":.5,"youtube":True})
         video=output/"final.mp4"
     else:
-        video=render(script,speech,assets,work,output,profile,request={"phase":phase,"minutes":.5,"youtube":False})
+        video=render(script,speech,assets,work,output,profile,request={"phase":phase,"minutes":.5,"youtube":require_footage,"review_cut":review_cut})
+    assert video.name==("review.mp4" if review_cut else "final.mp4")
     assert duration(video)==pytest.approx(total,abs=.03)
     streams=probe(video)["streams"]
     assert {s["codec_type"] for s in streams}=={"video","audio"}

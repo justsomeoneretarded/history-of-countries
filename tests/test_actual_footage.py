@@ -7,12 +7,12 @@ from history_of_countries.gemini import QuotaDeferred
 
 def approved(ident,**extra):
     return {"asset_id":ident,"matches_observation":True,"real_camera_motion":True,
-            "clean_frame":True,"natural_image":True,"confidence":.9,"reason":"Actual shot matches.",**extra}
+            "clean_frame":True,"natural_image":True,"supports_narration":True,"confidence":.9,"reason":"Actual shot matches.",**extra}
 
 def test_only_complete_unambiguous_actual_excerpt_approval_can_pass():
     assert verify.decision(approved("a"))[0]
     for row in (None,approved("a",confidence=float("nan")),approved("a",confidence=9),approved("a",natural_image=False),
-                approved("a",matches_observation=False),approved("a",clean_frame=False),
+                approved("a",matches_observation=False),approved("a",supports_narration=False),approved("a",clean_frame=False),
                 approved("a",real_camera_motion=False),approved("a",confidence=.7)):
         assert not verify.decision(row)[0]
 

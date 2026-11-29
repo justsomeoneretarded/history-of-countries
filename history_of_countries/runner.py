@@ -15,11 +15,12 @@ DEFAULT_BRIEF="Tell an original, absorbing history of Ethiopia from Aksum throug
 
 def validate_request(raw):
     if not isinstance(raw,dict):raise PipelineError("Request must be an object")
-    request={"title":"The Entire History of Ethiopia","brief":DEFAULT_BRIEF,"voice":"Charon","minutes":8.75,"youtube":True,"youtube_urls":[],"phase":"full","editorial_draft":None,**raw}
+    request={"title":"The Entire History of Ethiopia","brief":DEFAULT_BRIEF,"voice":"Charon","minutes":8.75,"youtube":True,"youtube_urls":[],"phase":"full","editorial_draft":None,"review_cut":False,**raw}
     if not isinstance(request["title"],str) or not 1<=len(request["title"].strip())<=200:raise PipelineError("Supply a title of 1–200 characters")
     if not isinstance(request["brief"],str) or not 1<=len(request["brief"].strip())<=6000:raise PipelineError("Supply a brief of 1–6000 characters")
     if request["voice"] not in (*VOICES,"auto"):raise PipelineError("Choose a supported Gemini voice")
     if type(request["minutes"]) not in (int,float) or not .5<=request["minutes"]<=10:raise PipelineError("Choose 0.5–10 minutes")
+    if type(request["review_cut"]) is not bool:raise PipelineError("review_cut must be true or false")
     if type(request["youtube"]) is not bool:raise PipelineError("youtube must be true or false")
     if request["phase"] not in {"full","preview","voice"}:raise PipelineError("Choose full, preview or voice")
     if not isinstance(request["youtube_urls"],list) or len(request["youtube_urls"])>8:raise PipelineError("Supply at most eight YouTube URLs")
@@ -53,7 +54,8 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
         shutil.copy2(directory/name,output/name)
     narration_seconds=sum(s["duration"] for s in speech["scenes"])
     expected=narration_seconds+outro
-    final=output/"final.mp4"
+    review_cut=bool((request or {}).get("review_cut",False))
+    final=output/("review.mp4" if review_cut else "final.mp4")
     # Dates are already present in each visual part. Preserve the encoded
     # picture instead of recompressing the entire film a second time.
     ffmpeg("-i",silent,"-i",mixed,"-af",filters,
@@ -75,9 +77,10 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
       "deep_search":catalog.get("footage_research",{})})
     full=profile=="cinematic" and (request or {}).get("phase")=="full"
     if full and not .9*float(request["minutes"])*60<=narration_seconds<=1.1*float(request["minutes"])*60:raise PipelineError("The full narration missed the target duration")
-    save_json(output/"delivery.json",{"upload_ready":bool(full and report["passed"] and sourcing_report["passed"]),"preview":not full,
+    save_json(output/"delivery.json",{"upload_ready":bool(full and report["passed"] and sourcing_report["passed"] and not review_cut),"preview":not full,
       "duration_seconds":expected,"voice":speech["voice"],"technical_passed":report["passed"],"sourcing_passed":sourcing_report["passed"],
-      "status":"upload_ready" if full and report["passed"] and sourcing_report["passed"] else "needs_sourcing" if not sourcing_report["passed"] else "preview",
+      "review_cut":review_cut,
+      "status":"review_cut" if review_cut else "upload_ready" if full and report["passed"] and sourcing_report["passed"] else "needs_sourcing" if not sourcing_report["passed"] else "preview",
       "visual_style":"Complete historical images and real footage, phrase-aligned cuts, discreet dates and no animation",
       "source_crop":False,"image_animation":False,"outro_seconds":outro,
       "youtube_published":False,"quality_scope":"Encoded-media, timing, speech-verification and provenance checks; no animation-score approval stage"})
@@ -91,6 +94,9 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
         listen(api,final,speech,script,work,output)
     if full and not sourcing_report["passed"]:
         save_json(work/"progress.json",{"stage":"needs_sourcing","complete":False,"output":str(output),"failures":sourcing_report["failures"]})
+        if review_cut:
+            print("REVIEW_CUT "+str(final)+"; sourcing still incomplete.",flush=True)
+            return final
         raise PipelineError("Draft video saved; insufficient moving footage. See sourcing.json: "+"; ".join(sourcing_report["failures"]))
     save_json(work/"progress.json",{"stage":"complete","complete":True,"output":str(output)})
     return final
@@ -118,7 +124,7 @@ def run(request,work,output):
         if request["phase"]=="full" and request["youtube"]:
             feasibility=sourcing.preflight(catalogue,request["minutes"])
             save_json(output/"sourcing-preflight.json",feasibility)
-            if not feasibility["possible"]:
+            if not feasibility["possible"] and not request["review_cut"]:
                 save_json(output/"delivery.json",{"upload_ready":False,"status":"needs_sourcing","stage":"before_narration"})
                 save_json(work/"progress.json",{"complete":False,"stage":"needs_sourcing","output":str(output)})
                 raise PipelineError("Not enough inspected footage to satisfy the full edit: "+
