@@ -28,7 +28,7 @@ def configure():
     if artifact not in {"countries-checkpoint","directed-checkpoint","director-audio","footage-research"}:raise SystemExit("Unsupported checkpoint artifact")
     save_json("work/input.json",request)
     with open(os.environ["GITHUB_ENV"],"a") as env:
-        env.write("RESUME_RUN="+run+"\nRESUME_REPOSITORY="+repo+"\nRESUME_ARTIFACT="+artifact+"\n")
+        env.write("VIDEO_PHASE="+request["phase"]+"\nRESUME_RUN="+run+"\nRESUME_REPOSITORY="+repo+"\nRESUME_ARTIFACT="+artifact+"\n")
     print(json.dumps({k:request[k] for k in ("title","voice","minutes","phase","youtube")}))
 
 def restore():

@@ -31,9 +31,9 @@ on:
         description: Optional public YouTube URLs; CC BY rights are checked
         type: string
       phase:
-        description: Full export or first three scenes as preview
+        description: Full video, first three scenes, or complete narration master
         type: choice
-        options: [full, preview]
+        options: [full, preview, voice]
         default: full
       resume_run:
         description: Optional saved workflow run ID
@@ -119,16 +119,20 @@ jobs:
         if: env.RESUME_RUN != ''
         run: python scripts/request.py restore
       - uses: actions/setup-node@v4
+        if: env.VIDEO_PHASE != 'voice'
         with:
           node-version: '22'
       - name: Configure optional YouTube session
+        if: env.VIDEO_PHASE != 'voice'
         env:
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
         run: python scripts/prepare_cookies.py
       - name: Start YouTube proof-of-origin service
+        if: env.VIDEO_PHASE != 'voice'
         continue-on-error: true
         run: docker run --name bgutil-provider -d --init -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider
       - name: Prepare Cloudflare WARP download route
+        if: env.VIDEO_PHASE != 'voice'
         continue-on-error: true
         timeout-minutes: 5
         run: bash scripts/warp_proxy.sh

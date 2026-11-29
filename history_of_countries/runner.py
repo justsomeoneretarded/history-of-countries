@@ -21,7 +21,7 @@ def validate_request(raw):
     if request["voice"] not in (*VOICES,"auto"):raise PipelineError("Choose a supported Gemini voice")
     if type(request["minutes"]) not in (int,float) or not .5<=request["minutes"]<=10:raise PipelineError("Choose 0.5–10 minutes")
     if type(request["youtube"]) is not bool:raise PipelineError("youtube must be true or false")
-    if request["phase"] not in {"full","preview","voice"}:raise PipelineError("Choose full or preview")
+    if request["phase"] not in {"full","preview","voice"}:raise PipelineError("Choose full, preview or voice")
     if not isinstance(request["youtube_urls"],list) or len(request["youtube_urls"])>8:raise PipelineError("Supply at most eight YouTube URLs")
     if request["editorial_draft"] not in {None,"ethiopia"}:raise PipelineError("Unknown editorial draft")
     for url in request["youtube_urls"]:media.youtube.video_id(url)
@@ -139,10 +139,18 @@ def run(request,work,output):
         for source in (work/"voice-auditions").glob("*.wav"):
             target=output/"voice-samples"/source.name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
     if request["phase"]=="voice":
-        save_json(output/"delivery.json",{"upload_ready":False,"stage":"narration","voice":speech["voice"],"duration_seconds":sum(s["duration"] for s in speech["scenes"])})
-        save_json(work/"progress.json",{"complete":True,"stage":"narration"})
-        shutil.copy2(work/"script.txt",output/"script.txt")
-        return work/"speech/speech.json"
+        from .audio_edit import export_narration
+        from .listening import review as listen
+        audio,report=export_narration(speech,work/"speech",work/"voice-export",output)
+        listen(MediaAPI(work/"gemini"),audio,speech,script,work,output)
+        save_json(output/"delivery.json",{"upload_ready":False,"stage":"narration","voice":speech["voice"],
+          "duration_seconds":report["encoded_seconds"],"audio_master":audio.name,
+          "note":"Narration master for review and reuse; this is not a completed video."})
+        save_json(work/"progress.json",{"complete":True,"stage":"narration","output":str(audio)})
+        for name in ("script.txt","script.json","narration-metrics.json"):
+            shutil.copy2(work/name,output/name)
+        print("NARRATION_MASTER "+json.dumps(report),flush=True)
+        return audio
     if request["phase"]=="preview":
         selected={s["scene_id"] for s in script["scenes"][:3]}
         script={**script,"scenes":[s for s in script["scenes"] if s["scene_id"] in selected]}
