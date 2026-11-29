@@ -60,6 +60,16 @@ def review_windows(info,scenes):
     total=number(info.get("duration",0))
     if total<6:return []
     if total<=210:return [(0.,total)]
+    guided=info.get("guided_windows")
+    if isinstance(guided,list) and guided:
+        selected=[]
+        for pair in guided[:3]:
+            if not isinstance(pair,(list,tuple)) or len(pair)!=2:continue
+            try:a,b=number(pair[0]),number(pair[1])
+            except ValueError:continue
+            if 0<=a<b<=total and 6<=b-a<=60 and not any(a<y and b>x for x,y in selected):
+                selected.append((a,b))
+        if selected:return selected
     terms=set().union(*(words(s.get("asset_search_term","")+" "+s.get("location","")) for s in scenes))
     chapters=info.get("chapters") or []
     candidates=[]
@@ -222,6 +232,8 @@ def inspect(api,info,scenes,directory,download):
     windows=review_windows(info,scenes)
     identity=key("video-inspection-v4-explicit-timebase",info["id"],info.get("title"),info.get("description"),info.get("source_url"),info.get("depicted_years"),scenes,windows,
                  os.getenv("GEMINI_FOOTAGE_MODEL","gemini-3.5-flash-lite"))
+    if info.get("audio_guidance"):
+        identity=key(identity,info.get("guidance_version"),info["audio_guidance"])
     cache=directory/(identity+".json")
     if cache.exists():
         saved=read_json(cache)
@@ -229,7 +241,9 @@ def inspect(api,info,scenes,directory,download):
     payload={"source":{"id":info["id"],"title":info.get("title"),"description":str(info.get("description",""))[:2200],
                        "duration":info.get("duration"),"chapters":info.get("chapters",[]),
                        "source_url":info.get("source_url"),"depicted_years":info.get("depicted_years",[]),
-                       "creator":info.get("creator"),"license":info.get("license")},
+                       "creator":info.get("creator"),"license":info.get("license"),
+                       "audio_search_hints":info.get("audio_guidance",[]),
+                       "audio_hint_scope":"Automatic transcript for locating passages; not proof of a visual or historical identity."},
              "review_windows":[{"input_index":i,"source_start":a,"source_end":b} for i,(a,b) in enumerate(windows)],
              "scenes":[{**{k:s.get(k) for k in ("scene_id","narration","date_label","location","asset_search_term")},
                         "anchors":scene_anchors(s)} for s in scenes]}

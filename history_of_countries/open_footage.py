@@ -46,6 +46,19 @@ def stream_file(session,url,target):
     finally:temporary.unlink(missing_ok=True)
     return target
 
+
+def archive_video_file(files):
+    candidates=[]
+    for item in files:
+        name=str(item.get("name",""))
+        if not re.search(r"\.(?:mp4|mpeg|mpg|m4v|ogv|webm|mov)$",name,re.I):continue
+        try:size=int(item.get("size") or 0);width=int(item.get("width") or 0);height=int(item.get("height") or 0)
+        except (ValueError,TypeError):continue
+        if not 0<size<=MAX_BYTES:continue
+        efficient=name.casefold().endswith(".mp4") and "512" not in str(item.get("format",""))
+        candidates.append(((width*height,height,efficient,-size),item))
+    return max(candidates,key=lambda row:row[0])[1] if candidates else None
+
 def archive_seeds(script):
     if "ethiop" not in script["title"].casefold():return {}
     path=ROOT/"assets/footage/catalog.json";result={}
@@ -57,6 +70,11 @@ def archive_seeds(script):
         item=result.setdefault(ident,{"context":[],"years":set()})
         item["context"].append(row.get("title","")+" "+row.get("context",""))
         item["years"].update(dated_event_evidence({"title":row.get("date","")}))
+    leads=ROOT/"assets/footage/archive-leads.json"
+    if leads.exists():
+        for row in read_json(leads):
+            item=result.setdefault(row["identifier"],{"context":[],"years":set()})
+            item["context"].append(row["context"])
     return {ident:{"context":" ".join(v["context"]),"years":sorted(v["years"])} for ident,v in result.items()}
 
 def archive_candidates(session,script,directory,status,limit=36):
@@ -99,20 +117,20 @@ def archive_candidates(session,script,directory,status,limit=36):
             if not rights:continue
             title=clean(meta.get("title",ident));description=clean(meta.get("description",""))
             if source_priority({"title":title,"description":description})<=-100:continue
-            files=[f for f in data.get("files",[]) if str(f.get("name","")).casefold().endswith(".mp4") and 0<int(f.get("size") or 0)<=MAX_BYTES]
-            if not files:continue
-            chosen=max(files,key=lambda f:("512" not in str(f.get("format","")),int(f.get("width") or 0),int(f.get("size") or 0)))
+            chosen=archive_video_file(data.get("files",[]))
+            if not chosen:continue
             years=seeds.get(ident,{}).get("years",[])
             # Explicit retrospective titles distinguish publication year from the event.
             retro=re.search(r"\b(\d{1,3}) years ago\b",title,re.I)
             dates=dated_event_evidence({"title":title})
             if not years and retro and dates:years=[max(dates)-int(retro[1])]
-            description+=" "+seeds.get(ident,{}).get("context","")
+            description=seeds.get(ident,{}).get("context","")+" "+description
             result.append({"id":"archive-"+ident,"provider":"Internet Archive","title":title,"description":description,
                 "source_url":"https://archive.org/details/"+ident,
                 "download_url":"https://archive.org/download/"+quote(ident,safe="")+"/"+quote(chosen["name"],safe="/"),
                 "curated_source":ident in seeds,"creator":clean(meta.get("creator") or meta.get("collection") or "Creator identified on source page"),
-                "upload_date":meta.get("date"),"depicted_years":years,"source_extension":".mp4",**rights})
+                "upload_date":meta.get("date"),"depicted_years":years,"source_extension":Path(chosen["name"]).suffix,
+                "source_duration_hint":chosen.get("length"),"guided_review_version":"archive-audio-guidance-v1",**rights})
         except (requests.RequestException,ValueError,KeyError,TypeError) as exc:
             status.append({"provider":"Internet Archive","source_id":ident,"status":"unavailable","reason":type(exc).__name__})
     return result
@@ -161,7 +179,7 @@ def commons_candidates(session,script,directory,status):
 
 def discover(api,script,directory,max_reviews=8):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    signature=key("direct-footage-v3-primary-collections",script,max_reviews)
+    signature=key("direct-footage-v4-audio-guided",script,max_reviews)
     script_id=key(script)
     restored=None
     previous=directory/"discovery.json"
@@ -179,7 +197,7 @@ def discover(api,script,directory,max_reviews=8):
     assets=list((restored or {}).get("assets",[]))
     mapping={k:list(v) for k,v in (restored or {}).get("scenes",{}).items()}
     reports=list((restored or {}).get("inspection_reports",[]))
-    already_reviewed={row.get("source_id") for row in reports}
+    already_reviewed={row.get("source_id"):row for row in reports}
     started=time.monotonic()
     candidates=archive_candidates(session,script,directory/"archive",status)
     candidates+=commons_candidates(session,script,directory/"commons",status)
@@ -200,7 +218,10 @@ def discover(api,script,directory,max_reviews=8):
         save_json(directory/"discovery.json",result);return result
     checkpoint()
     for score,info,matches in ranked:
-        if info["id"] in already_reviewed:continue
+        old=already_reviewed.get(info["id"])
+        try:needs_guidance=info.get("provider")=="Internet Archive" and float(info.get("source_duration_hint") or 0)>210
+        except (ValueError,TypeError):needs_guidance=False
+        if old and (not needs_guidance or old.get("guidance_version")==info.get("guided_review_version")):continue
         if reviewed>=max_reviews or time.monotonic()-started>1500:break
         source=None
         try:
@@ -208,9 +229,15 @@ def discover(api,script,directory,max_reviews=8):
             measured=probe(source);info={**info,"local_path":str(source.resolve()),"duration":float(measured["format"]["duration"])}
             if not 6<=info["duration"]<=3600:continue
             matches=sorted(matches,key=lambda s:-context(info,s,script["title"])["score"])[:5]
+            if info.get("provider")=="Internet Archive" and info["duration"]>210:
+                from .archive_index import prepare
+                try:info=prepare(info,matches,script["title"],directory/"audio-index")
+                except (PipelineError,RuntimeError,ValueError,OSError) as exc:
+                    status.append({"provider":info["provider"],"source_id":info["id"],"status":"audio_index_unavailable","reason":type(exc).__name__})
             reviewed+=1
             def unused(*args,**kwargs):raise PipelineError("Local source should not invoke YouTube downloading")
             report=inspect(api,info,matches,directory/"reviews",unused)
+            report["guidance_version"]=info.get("guidance_version")
             reports.append(report);checkpoint()
             for segment in report["segments"]:
                 a,b=segment["start"],segment["end"];aid=info["id"]+"-"+key(a,b)
@@ -221,6 +248,7 @@ def discover(api,script,directory,max_reviews=8):
                 data=probe(target);stream=next(s for s in data["streams"] if s["codec_type"]=="video")
                 if int(stream.get("width",0))<480 or int(stream.get("height",0))<270:
                     raise PipelineError("Direct archive excerpt resolution is below 480 by 270")
+                if any(a["id"]==aid for a in assets):continue
                 assets.append({"id":aid,"path":str(target.resolve()),"title":info["title"],"subject":segment["observed"],
                     "provider":info["provider"],"source_url":info["source_url"],"creator":info["creator"],
                     "license":info["license"],"license_url":info["license_url"],"medium":"video",

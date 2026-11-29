@@ -2,9 +2,11 @@
   "title": "The Entire History of Ethiopia",
   "brief": "Make a clear, absorbing nine-minute story from Aksum to the November 2022 Pretoria agreement. Start with Italy expecting conquest at Adwa; make the reversal understandable before unfamiliar names. Follow rulers' choices, rivalries and consequences for people. Keep original understated wit, varied conversational rhythm, and sober treatment of suffering. Prefer real, relevant moving footage and whole images, minimal dates, no animation. Research all story beats deeply.",
   "minutes": 8.75,
+  "youtube": true,
   "youtube_urls": [
     "https://www.youtube.com/watch?v=PJnJsHP2bzY"
   ],
-  "resume_run": "46181930910",
-  "purpose": "Resume 29 November from saved footage; retry remaining metadata batches after fresh runner setup and preserve actual-excerpt decisions"
+  "resume_run": "46301901500",
+  "purpose": "Review timed passages in original newsreels, prefer actual source resolution across video formats, preserve inspected exact-script footage, and avoid repeating the completed YouTube search.",
+  "archive_only": true
 }

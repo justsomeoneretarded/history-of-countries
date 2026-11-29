@@ -153,6 +153,8 @@ def main():
         compare=work/"story-comparison.json"
         if compare.exists():print("STORY_COMPARISON "+json.dumps(read_json(compare)),flush=True)
         return
+    if request.get("archive_only") is True:
+        os.environ["YOUTUBE_FORCE_RESEARCH"]="false"
     args=["--stage","plan","--title",request["title"],"--brief",request["brief"],
           "--minutes",str(request.get("minutes",8.75)),"--work",str(work)]
     if "ethiop" in request["title"].casefold():args+=["--draft","ethiopia"]
