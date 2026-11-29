@@ -1,6 +1,6 @@
 """Direct reusable archive movies and Commons videos; inspect actual camera footage."""
 from pathlib import Path
-from urllib.parse import quote,urlparse
+from urllib.parse import quote,urlparse,urlsplit,urlunsplit,parse_qsl,urlencode
 import hashlib
 import html
 import re
@@ -12,7 +12,7 @@ from .footage_review import inspect,validate_segments
 from .gemini import QuotaDeferred
 
 MAX_BYTES=800_000_000
-UA="HistoryOfCountries/2.0 (reusable documentary footage; provenance retained)"
+UA="HistoryOfCountries/2.1 (https://github.com/justsomeoneretarded/history-of-countries; documentary media)"
 
 def clean(value):
     return " ".join(html.unescape(re.sub(r"<[^>]+>"," ",str(value))).split())
@@ -31,11 +31,19 @@ def fetch_json(session,url,params,cache):
     data=result.json();save_json(cache,data);return data
 
 _STREAM_FALLBACK=False
+_STREAM_COOLDOWN={}
 
-def stream_file(session,url,target):
+def stream_file(session,url,target,maximum_bytes=MAX_BYTES,seconds=300):
     global _STREAM_FALLBACK
     from .download_access import fallback_proxy
     if target.exists() and target.stat().st_size:return target
+    parsed=urlsplit(url)
+    if parsed.hostname in {"upload.wikimedia.org","thumb.wikimedia.org"}:
+        query=urlencode([(k,v) for k,v in parse_qsl(parsed.query) if not k.startswith("utm_")])
+        url=urlunsplit((parsed.scheme,parsed.netloc,parsed.path,query,parsed.fragment))
+    hostname=urlparse(url).hostname
+    if time.monotonic()<_STREAM_COOLDOWN.get(hostname,0):
+        raise PipelineError("Public media host is cooling down after throttling; retained sources remain usable")
     proxy=fallback_proxy()
     routes=["direct","fallback"] if proxy else ["direct","direct"]
     if proxy and _STREAM_FALLBACK:routes.reverse()
@@ -45,19 +53,22 @@ def stream_file(session,url,target):
         try:
             options={"proxies":{"http":proxy,"https":proxy}} if route=="fallback" else {}
             response=session.get(url,timeout=(8,25),stream=True,**options)
-            if response.status_code==429 and attempt+1<len(routes):
-                try:delay=max(60,min(180,int(response.headers.get("Retry-After","60"))))
+            if response.status_code==429:
+                try:delay=max(60,int(response.headers.get("Retry-After","60")))
                 except (ValueError,TypeError):delay=60
+                if attempt+1==len(routes) or delay>180:
+                    _STREAM_COOLDOWN[hostname]=time.monotonic()+delay
+                    raise PipelineError("Public media host requested a longer cooldown; this source is deferred")
                 response.close()
                 print("Open source throttled; respecting a "+str(delay)+" second retry delay.",flush=True)
                 time.sleep(delay);continue
             response.raise_for_status()
-            if int(response.headers.get("Content-Length","0"))>MAX_BYTES:raise PipelineError("Open footage source exceeds byte budget")
+            if int(response.headers.get("Content-Length","0"))>maximum_bytes:raise PipelineError("Open footage source exceeds byte budget")
             started=time.monotonic();size=0
             with temporary.open("wb") as out:
                 for chunk in response.iter_content(65536):
                     size+=len(chunk)
-                    if size>MAX_BYTES or time.monotonic()-started>300:raise PipelineError("Open source download exceeded byte/time budget")
+                    if size>maximum_bytes or time.monotonic()-started>seconds:raise PipelineError("Open source download exceeded byte/time budget")
                     out.write(chunk)
             if not size:raise PipelineError("Open source returned an empty video")
             temporary.replace(target)
@@ -78,6 +89,9 @@ def archive_video_file(files):
         try:size=int(item.get("size") or 0);width=int(item.get("width") or 0);height=int(item.get("height") or 0)
         except (ValueError,TypeError):continue
         if not 0<size<=MAX_BYTES:continue
+        try:hint=float(item.get("length") or 0)
+        except (ValueError,TypeError):hint=0
+        if hint and not 6<=hint<=3600:continue
         efficient=name.casefold().endswith(".mp4") and "512" not in str(item.get("format",""))
         candidates.append(((width*height,height,efficient,-size),item))
     return max(candidates,key=lambda row:row[0])[1] if candidates else None

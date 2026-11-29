@@ -9,11 +9,11 @@
     "https://www.youtube.com/watch?v=PJnJsHP2bzY"
   ],
   "editorial_draft": "ethiopia",
-  "resume_run": "46304644250",
+  "resume_run": "46306517904",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
-  "purpose": "Render the complete revised film with verified existing Gemini narration and the latest reviewed footage; retain explicit sourcing status and compare the actual film with the former 9:02 export.",
+  "purpose": "Resume the preserved complete narration and source caches, add documented 1984–1985 famine images and named-ruler portraits, and export the actual full review cut.",
   "review_cut": true,
-  "footage_resume_run": "46305011406",
-  "fresh_pictures": true
+  "footage_resume_run": "",
+  "fresh_pictures": false
 }

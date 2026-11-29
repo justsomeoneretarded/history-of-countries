@@ -51,14 +51,14 @@ def render_image(asset,shot,path,profile):
 
 def render_shot(asset,shot,directory,profile="cinematic"):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    identity=key("simple-shot-v3-complete-source",asset["id"],asset.get("sha256",""),shot,profile)
+    identity=key("simple-shot-v4-display-proportions" if asset.get("medium") in VIDEO else "simple-shot-v3-complete-source",asset["id"],asset.get("sha256",""),shot,profile)
     output=directory/(identity+".mp4")
     expected=shot["frames"]/PROFILES[profile][2]
     if output.exists() and abs(duration(output)-expected)<.05:return output
     if asset.get("medium") in VIDEO:
         width,height,fps=PROFILES[profile]
         hold=float(shot.get("outro_hold_seconds",0))+.04
-        filters=f"scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=0x111a20,setsar=1,fps={fps},tpad=stop_mode=clone:stop_duration={hold},format=yuv420p"
+        filters=f"scale=trunc(iw*sar/2)*2:ih,setsar=1,scale={width}:{height}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=0x111a20,setsar=1,fps={fps},tpad=stop_mode=clone:stop_duration={hold},format=yuv420p"
         inputs=["-ss",str(shot.get("source_start",0)),"-i",asset["path"]]
         year=str(shot.get("year_label","")).strip()
         if year:

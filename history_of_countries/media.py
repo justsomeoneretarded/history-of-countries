@@ -128,6 +128,12 @@ def _merge(target,extra):
         target["footage_research"]=extra.get("summary",{})
 
 
+def commons_image_url(title):
+    from urllib.parse import quote
+    filename=title.removeprefix("File:").replace(" ","_")
+    digest=hashlib.md5(filename.encode("utf-8"),usedforsecurity=False).hexdigest()
+    return "https://upload.wikimedia.org/wikipedia/commons/"+digest[0]+"/"+digest[:2]+"/"+quote(filename,safe="")
+
 def curated(script,directory):
     path=ROOT/"assets/curation/extra.json"
     result={"assets":[],"scenes":{},"provider_status":[]}
@@ -135,11 +141,12 @@ def curated(script,directory):
     session=requests.Session()
     session.headers.update({"User-Agent":"HistoryOfCountries/1.0 (https://github.com/justsomeoneretarded/history-of-countries)"})
     for row in read_json(path):
+        if row.get("subject_country") and row["subject_country"].casefold() not in country_name(script["title"]).casefold():continue
         matches=[s for s in script["scenes"] if all(t in s["narration"].casefold() for t in row["required_terms"]) and row["required_year"] in s.get("date_label","")]
         if not matches:continue
         try:
             target=Path(directory)/"curated"/(row["id"]+".jpg")
-            _download_image(session,row["image_url"],target)
+            _download_image(session,row.get("image_url") or commons_image_url(row["commons_title"]),target)
             result["assets"].append({**row,"path":str(target.resolve()),"provider":"Curated reusable historical media"})
             for scene in matches:result["scenes"].setdefault(str(scene["scene_id"]),[]).append(row["id"])
             result["provider_status"].append({"provider":"Curated media","id":row["id"],"status":"available"})

@@ -42,3 +42,10 @@ if path.exists():
     value=json.loads(path.read_text())
     print("COUNTRIES_NARRATION "+json.dumps({"title":value["title"],
       "scenes":[{k:s.get(k) for k in ("scene_id","chapter","date_label","narration")} for s in value["scenes"]]},ensure_ascii=False))
+
+
+for metadata in work.glob("media/open-footage/archive/metadata/PreludeToWar.json"):
+    value=json.loads(metadata.read_text())
+    films=[{k:item.get(k) for k in ("name","size","width","height","length","format")}
+      for item in value.get("files",[]) if str(item.get("name","")).lower().endswith((".mp4",".mpeg",".mpg",".webm",".ogv"))]
+    print("COUNTRIES_ARCHIVE_FORMATS "+json.dumps({"id":"PreludeToWar","files":films[:15]}))

@@ -14,7 +14,7 @@ from pathlib import Path
 import requests
 from PIL import Image
 
-from .core import ROOT, read_json, save_json
+from .core import PipelineError,ROOT, read_json, save_json
 from .generic_assets import scene_period
 
 TIMEOUT = (10, 25)
@@ -37,7 +37,7 @@ _RULES = [
     ("wolchefit", ["1941", "wolchefit", "liberation", "restored", "restoration"], "historical_photo", "28 September 1941", "King's African Rifles collecting surrendered arms. Not Ethiopian troops at Adwa."),
     ("gebrehiwot meshesha", ["arben", "arbegnoch", "resistance", "occupation", "1936", "1941"], "historical_photo", "Italian occupation/resistance period (1936–1941); exact image date unconfirmed", "Identified Ethiopian resistance commander Gebrehiwot Meshesha."),
     ("haile selassie", ["haile selassie", "selassie"], "historical_photo", "Twentieth century; exact portrait date unconfirmed", "Identified portrait of Haile Selassie I."),
-    ("mengistu", ["mengistu", "derg"], "historical_photo", "Derg era (1974–1991); exact image date unconfirmed", "Identified Mengistu Haile Mariam portrait/propaganda image."),
+    ("mengistu", ["mengistu", "derg", "famine"], "historical_photo", "Derg era (1974–1991); exact image date unconfirmed", "Identified Mengistu Haile Mariam portrait/propaganda image."),
     ("horn of africa", ["horn of africa", "red sea", "geography"], "satellite_image", "31 December 2021", "Modern NASA satellite geography, never a historical border map."),
     ("simien mountains", ["simien", "highlands", "terrain"], "modern_documentary_photo", "Modern photograph; acquisition date not confirmed", "Physical landscape only; does not establish historical troop locations."),
     ("tigray", ["tigray", "tigrayan"], "modern_documentary_photo", "Modern photograph; acquisition date not confirmed", "Landscape/context only; never presented as footage of a war or famine."),
@@ -155,22 +155,18 @@ def _download_image(session, url, target):
         with Image.open(target) as image:
             image.verify()
         return target
-    response = session.get(url, timeout=TIMEOUT, stream=True)
-    response.raise_for_status()
-    if int(response.headers.get("Content-Length", 0)) > MAX_IMAGE_BYTES:
-        raise ValueError("Museum image exceeds bounded download size")
-    data = bytearray()
-    for block in response.iter_content(65536):
-        data.extend(block)
-        if len(data) > MAX_IMAGE_BYTES:
-            raise ValueError("Museum image exceeds bounded download size")
-    with Image.open(io.BytesIO(data)) as image:
-        if image.width < 300 or image.height < 300:
-            raise ValueError("Museum image is too small")
-        image = image.convert("RGB")
-        image.thumbnail((2400, 2400), Image.Resampling.LANCZOS)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        image.save(target, quality=94)
+    from .open_footage import stream_file
+    from PIL import ImageOps
+    temporary=target.with_suffix(".download")
+    try:
+        stream_file(session,url,temporary,maximum_bytes=MAX_IMAGE_BYTES,seconds=90)
+        with Image.open(temporary) as image:
+            if image.width < 300 or image.height < 300:raise ValueError("Museum image is too small")
+            image=ImageOps.exif_transpose(image).convert("RGB")
+            image.thumbnail((2400,2400),Image.Resampling.LANCZOS)
+            target.parent.mkdir(parents=True,exist_ok=True);image.save(target,quality=94)
+    except PipelineError as exc:raise ValueError(str(exc)) from None
+    finally:temporary.unlink(missing_ok=True)
     return target
 
 

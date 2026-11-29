@@ -69,5 +69,131 @@
       "agreement"
     ],
     "required_year": "2022"
+  },
+  {
+    "id": "famine-food-distribution-1984",
+    "subject": "Ethiopian Red Cross food distribution, 1984",
+    "title": "Ethiopian Red Cross food distribution, 1984",
+    "commons_title": "File:Famine help (3524682551).jpg",
+    "required_terms": [
+      "famine"
+    ],
+    "required_year": "1980",
+    "subject_country": "Ethiopia",
+    "date": "1984; scanned/published in 2009",
+    "creator": "British Red Cross / International Federation of Red Cross and Red Crescent Societies",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "medium": "historical_photo",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3AFamine_help_(3524682551).jpg",
+    "context": "The rights-holder caption identifies food distribution in Ethiopia in 1984. The 2009 metadata is the digitisation/publication date, not the famine date."
+  },
+  {
+    "id": "famine-air-despatch-1985",
+    "subject": "Relief air despatch during the Ethiopian famine, 1985",
+    "title": "Relief air despatch during the Ethiopian famine, 1985",
+    "commons_title": "File:Opbushel.jpg",
+    "required_terms": [
+      "famine"
+    ],
+    "required_year": "1980",
+    "subject_country": "Ethiopia",
+    "date": "1985; first uploaded 2007",
+    "creator": "Talskiddy",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "medium": "historical_photo",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3AOpbushel.jpg",
+    "context": "The photographer identifies this as their service with 47 Air Despatch Squadron RCT in Ethiopia in 1985, during famine relief."
+  },
+  {
+    "id": "famine-relief-logistics-1985",
+    "subject": "Loading supplies for Ethiopian relief operations, March 1985",
+    "title": "Loading supplies for Ethiopian relief operations, March 1985",
+    "commons_title": "File:MASTER SGT. Edward Barnes, loadmaster from the 6th Military Airlift Squadron, directs the loading of one of 11 pallets of supplies onto a waiting truck during Ethiopian relief opera - DPLA - bc5b8b02657a68af0c663e43cc117927.jpeg",
+    "required_terms": [
+      "famine"
+    ],
+    "required_year": "1980",
+    "subject_country": "Ethiopia",
+    "date": "1 March 1985",
+    "creator": "Tech. Sgt. James R. Pearson / U.S. Department of Defense",
+    "license": "Public domain",
+    "license_url": "https://www.archives.gov/research/still-pictures",
+    "medium": "historical_photo",
+    "source_url": "https://catalog.archives.gov/id/6402147",
+    "context": "NARA 6402147, DF-ST-86-11385: Ethiopian relief supplies being loaded in Khartoum, Sudan. This illustrates cross-border relief logistics, not a location in Ethiopia or a famine victim."
+  },
+  {
+    "id": "tewodros-1860s-portrait",
+    "subject": "Tewodros II, nineteenth-century portrait",
+    "title": "Tewodros II, nineteenth-century portrait",
+    "commons_title": "File:Tewodros II of Ethiopia in the 1860s.jpg",
+    "required_terms": [
+      "tewodros"
+    ],
+    "required_year": "1855",
+    "subject_country": "Ethiopia",
+    "date": "1860s",
+    "creator": "Historical artist; identified on source page",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "medium": "historical_portrait",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3ATewodros_II_of_Ethiopia_in_the_1860s.jpg",
+    "context": "Historical portrait of Tewodros II, used for the named ruler, not as a photograph of a specific political decision."
+  },
+  {
+    "id": "yohannes-iv-portrait",
+    "subject": "Yohannes IV, nineteenth-century portrait",
+    "title": "Yohannes IV, nineteenth-century portrait",
+    "commons_title": "File:Emperor Yohannes IV.jpg",
+    "required_terms": [
+      "yohannes"
+    ],
+    "required_year": "1855",
+    "subject_country": "Ethiopia",
+    "date": "Nineteenth century",
+    "creator": "Historical creator identified on source page",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "medium": "historical_portrait",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3AEmperor_Yohannes_IV.jpg",
+    "context": "Historical portrait of the named emperor; not a photograph of a narrated invasion."
+  },
+  {
+    "id": "addis-ababa-tank-1991",
+    "subject": "Tank guarding an Addis Ababa intersection after the fall of the Derg, June 1991",
+    "title": "Tank guarding an Addis Ababa intersection after the fall of the Derg, June 1991",
+    "commons_title": "File:T-55 Ethiopian Civil War 1991.JPEG",
+    "required_terms": [
+      "derg"
+    ],
+    "required_year": "1991",
+    "subject_country": "Ethiopia",
+    "date": "9 June 1991",
+    "creator": "Master Sgt. Ed Boyce / U.S. Department of Defense",
+    "license": "Public domain",
+    "license_url": "https://www.archives.gov/research/still-pictures",
+    "medium": "historical_photo",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3AT-55_Ethiopian_Civil_War_1991.JPEG",
+    "context": "U.S. Department of Defense photograph DF-ST-92-03616, Addis Ababa, 9 June 1991. The filename and later caption differ on the tank model; do not name its model in narration."
+  },
+  {
+    "id": "fasil-ghebbi-pexels-17853346",
+    "subject": "Fasil Ghebbi castle, Gondar — modern view of the surviving royal complex",
+    "title": "Fasil Ghebbi castle in Ethiopia",
+    "image_url": "https://images.pexels.com/photos/17853346/pexels-photo-17853346.jpeg?auto=compress&cs=tinysrgb&w=2400",
+    "source_url": "https://www.pexels.com/photo/fasil-ghebbi-castle-in-ethiopia-17853346/",
+    "creator": "Abenezer Muluken",
+    "date": "Photographed August 2016; published August 2023",
+    "license": "Pexels Content License",
+    "license_url": "https://www.pexels.com/license/",
+    "medium": "modern_documentary_photo",
+    "subject_country": "Ethiopia",
+    "required_terms": [
+      "gondar"
+    ],
+    "required_year": "1630",
+    "context": "Modern camera photograph of the surviving seventeenth-century royal architecture. It is not a period photograph of Emperor Fasilides."
   }
 ]
