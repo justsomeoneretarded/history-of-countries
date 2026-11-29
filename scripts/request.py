@@ -14,7 +14,8 @@ def configure():
           "youtube_urls":[x for x in re.split(r"[\s,]+",raw.get("youtube_urls","")) if x],
           "phase":raw.get("phase","full"),"resume_run":raw.get("resume_run",""),
           "resume_repository":raw.get("resume_repository") or os.environ["GITHUB_REPOSITORY"],
-          "resume_artifact":raw.get("resume_artifact","countries-checkpoint")}
+          "resume_artifact":raw.get("resume_artifact","countries-checkpoint"),
+          "footage_resume_run":raw.get("footage_resume_run","")}
     else:
         paths=subprocess.check_output(["git","diff-tree","--no-commit-id","--name-only","-r","HEAD"],text=True).splitlines()
         paths=[p for p in paths if re.fullmatch(r"production/requests/[A-Za-z0-9_.-]+\.json",p)]
@@ -23,17 +24,19 @@ def configure():
     request=validate_request(request)
     run=str(request.get("resume_run",""));repo=request.get("resume_repository") or os.environ["GITHUB_REPOSITORY"]
     artifact=request.get("resume_artifact","countries-checkpoint")
+    extra=str(request.get("footage_resume_run",""))
+    if extra and not re.fullmatch(r"[0-9]+",extra):raise SystemExit("Numeric extra footage run ID required")
     if run and not re.fullmatch(r"[0-9]+",run):raise SystemExit("Numeric resume run ID required")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",repo):raise SystemExit("owner/repository resume source required")
     if artifact not in {"countries-checkpoint","directed-checkpoint","director-audio","footage-research"}:raise SystemExit("Unsupported checkpoint artifact")
     save_json("work/input.json",request)
     with open(os.environ["GITHUB_ENV"],"a") as env:
-        env.write("VIDEO_PHASE="+request["phase"]+"\nRESUME_RUN="+run+"\nRESUME_REPOSITORY="+repo+"\nRESUME_ARTIFACT="+artifact+"\n")
+        env.write("VIDEO_PHASE="+request["phase"]+"\nRESUME_RUN="+run+"\nRESUME_REPOSITORY="+repo+"\nRESUME_ARTIFACT="+artifact+"\nEXTRA_FOOTAGE_RUN="+extra+"\n")
     print(json.dumps({k:request[k] for k in ("title","voice","minutes","phase","youtube")}))
 
-def restore():
+def restore(media_only=False):
     import shutil
-    source=Path("work/restore");destination=Path("work/countries")
+    source=Path("work/footage-restore" if media_only else "work/restore");destination=Path("work/countries")
     destination.mkdir(parents=True,exist_ok=True)
     names=["script.json","script.txt","research.json","request.json","style-profile.json",
       "writing-metrics.json","editorial-writing.json","narration-metrics.json","directed-packaging.json","speech","director-chapters","voice-auditions"]
@@ -44,6 +47,7 @@ def restore():
     request=json.loads(Path("work/input.json").read_text())
     if request.get("fresh_pictures") is True:
         names=[name for name in names if name not in {"simple-render","storyboard.json"}]
+    if media_only:names=["media"]
     for name in names:
         path=source/name
         if path.is_dir():shutil.copytree(path,destination/name,dirs_exist_ok=True)
@@ -71,5 +75,5 @@ def restore():
     print("Restored writing, available narration and licensed media; local media paths now use this run's work directory.")
 
 if __name__=="__main__":
-    parser=argparse.ArgumentParser();parser.add_argument("command",choices=("configure","restore"))
-    args=parser.parse_args();configure() if args.command=="configure" else restore()
+    parser=argparse.ArgumentParser();parser.add_argument("command",choices=("configure","restore","restore-media"))
+    args=parser.parse_args();configure() if args.command=="configure" else restore(media_only=args.command=="restore-media")

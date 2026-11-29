@@ -38,6 +38,9 @@ on:
       resume_run:
         description: Optional saved workflow run ID
         type: string
+      footage_resume_run:
+        description: Optional newer footage-research run to combine with saved narration
+        type: string
       resume_repository:
         description: Optional owner/repository for that checkpoint
         type: string
@@ -118,6 +121,17 @@ jobs:
       - name: Keep only useful checkpoint files
         if: env.RESUME_RUN != ''
         run: python scripts/request.py restore
+      - name: Recover newer inspected footage
+        if: env.EXTRA_FOOTAGE_RUN != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: footage-research
+          run-id: ${{ env.EXTRA_FOOTAGE_RUN }}
+          github-token: ${{ github.token }}
+          path: work/footage-restore
+      - name: Merge footage without replacing accepted narration
+        if: env.EXTRA_FOOTAGE_RUN != ''
+        run: python scripts/request.py restore-media
       - uses: actions/setup-node@v4
         if: env.VIDEO_PHASE != 'voice'
         with:

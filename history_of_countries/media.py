@@ -22,22 +22,22 @@ def allowed_license(label):
 def country_name(title):
     return re.sub(r"^(?:the\s+)?(?:entire\s+)?history\s+of\s+","",title,flags=re.I).split(":")[0].strip()
 
-def commons(script,directory,current,session=None,max_queries=20):
+def commons(script,directory,current,session=None,max_queries=48):
     directory=Path(directory)/"commons";directory.mkdir(parents=True,exist_ok=True)
     session=session or requests.Session()
     session.headers.update({"User-Agent":"HistoryOfCountries/1.0 (licensed documentary media)"})
     assets=[];mapping={};status=[];seen=set();queries=0
-    deadline=time.monotonic()+240
+    deadline=time.monotonic()+360
     country=country_name(script["title"])
     for scene in script["scenes"]:
         ident=str(scene["scene_id"])
-        if len(current.get(ident,[]))>=3:continue
+        if len(current.get(ident,[]))>=5:continue
         if queries>=max_queries or time.monotonic()>deadline:break
         query=(scene.get("asset_search_term") or scene.get("location") or country).strip()
         # A named cross-border event must not be over-restricted by the title country.
         params={"action":"query","format":"json","formatversion":2,"generator":"search",
-          "gsrsearch":query+" filetype:bitmap","gsrnamespace":6,"gsrlimit":5,
-          "prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1920}
+          "gsrsearch":query+" filetype:bitmap","gsrnamespace":6,"gsrlimit":12,
+          "prop":"imageinfo","iiprop":"url|size|extmetadata","iiurlwidth":1920}
         cache=directory/(key(params)+".json")
         try:
             if cache.exists():raw=read_json(cache)
@@ -45,7 +45,12 @@ def commons(script,directory,current,session=None,max_queries=20):
                 queries+=1
                 response=session.get("https://commons.wikimedia.org/w/api.php",params=params,timeout=(8,20))
                 response.raise_for_status();raw=response.json();save_json(cache,raw)
-            for page in raw.get("query",{}).get("pages",[]):
+            pages=raw.get("query",{}).get("pages",[])
+            def widescreen(page):
+                info=(page.get("imageinfo") or [{}])[0]
+                w,h=info.get("width",0),info.get("height",0)
+                return min(w/h/(16/9),(16/9)/(w/h)) if w and h else 0
+            for page in sorted(pages,key=widescreen,reverse=True):
                 info=(page.get("imageinfo") or [{}])[0];meta=info.get("extmetadata",{})
                 value=lambda k:clean(meta.get(k,{}).get("value",""))
                 license=value("LicenseShortName")
@@ -70,7 +75,7 @@ def commons(script,directory,current,session=None,max_queries=20):
                       "tags":sorted(required&matching)}
                     assets.append(record);seen.add(aid)
                 mapping.setdefault(ident,[]).append(aid)
-                if len(mapping[ident])>=3:break
+                if len(mapping[ident])>=5:break
             status.append({"provider":"Wikimedia Commons","query":query,"accepted":len(mapping.get(ident,[]))})
         except (requests.RequestException,ValueError,KeyError,OSError) as exc:
             status.append({"provider":"Wikimedia Commons","query":query,"status":"unavailable","reason":type(exc).__name__})

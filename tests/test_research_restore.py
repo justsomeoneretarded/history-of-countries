@@ -19,3 +19,24 @@ def test_research_media_paths_rebase_without_changing_source_attribution(tmp_pat
     assert Path(actual["path"]).read_bytes()==b"fixture"
     assert actual["source_url"]==url and actual["sha256"]=="unchanged"
     assert not source.exists()
+
+
+def test_newer_footage_can_merge_without_replacing_the_recorded_story(tmp_path,monkeypatch):
+    monkeypatch.chdir(tmp_path);monkeypatch.setenv("RESUME_ARTIFACT","countries-checkpoint")
+    target=tmp_path/"work/countries"
+    save_json(target/"script.json",{"fingerprint":"accepted-story"})
+    save_json(target/"speech/speech.json",{"fingerprint":"accepted-voice"})
+    save_json(target/"gemini/usage.json",{"keep":"voice-and-provider-ledger"})
+    source=tmp_path/"work/footage-restore"
+    movie=source/"media/open-footage/clips/new.mp4";movie.parent.mkdir(parents=True);movie.write_bytes(b"new camera")
+    save_json(source/"script.json",{"fingerprint":"must-not-overwrite"})
+    save_json(source/"gemini/usage.json",{"must":"not-replace"})
+    save_json(source/"media/footage-research.json",{"assets":[{"path":"/old/work/footage/media/open-footage/clips/new.mp4","sha256":"recorded"}]})
+    save_json(tmp_path/"work/input.json",{})
+    request.restore(media_only=True)
+    assert read_json(target/"script.json")["fingerprint"]=="accepted-story"
+    assert read_json(target/"speech/speech.json")["fingerprint"]=="accepted-voice"
+    assert read_json(target/"gemini/usage.json")=={"keep":"voice-and-provider-ledger"}
+    record=read_json(target/"media/footage-research.json")["assets"][0]
+    assert Path(record["path"]).read_bytes()==b"new camera"
+    assert record["sha256"]=="recorded" and not source.exists()
