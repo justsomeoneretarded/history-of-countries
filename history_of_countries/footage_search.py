@@ -6,7 +6,7 @@ import unicodedata
 from .core import PipelineError, key, read_json, save_json
 from .generic_assets import scene_period
 
-VERSION = "deep-footage-v3-subject-variations"
+VERSION = "deep-footage-v4-subject-first"
 GENERIC = {
     "history","historical","entire","documentary","footage","archive","archival","video",
     "image","images","photograph","photo","painting","portrait","scene","ancient","modern",
@@ -322,6 +322,7 @@ def plan_queries(api,script,directory,limits):
     take_rounds(queues,limits.max_queries-scenic_slots,"subject")
     take_rounds(last_resort,limits.max_queries,"last_resort")
     take_rounds(queues,limits.max_queries,"subject")
+    queries.sort(key=lambda row:row["search_tier"]=="last_resort")
     note={"fingerprint":signature,"queries":queries,"model_error":model_error,
           "capacity_results":len(queries)*limits.results_per_query,
           "legacy_capacity_results":15,"model_expanded_scenes":len(model_queries),

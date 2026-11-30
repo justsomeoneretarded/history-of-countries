@@ -29,6 +29,9 @@ def test_search_capacity_exceeds_old_capacity_by_100_times_and_spreads_first_rou
     assert len(queries)==search.Limits().max_queries
     assert note["capacity_results"]>=100*15
     assert {q["scene_id"] for q in queries[:24]}=={str(i) for i in range(1,25)}
+    tiers=[q["search_tier"] for q in queries]
+    first_scenic=tiers.index("last_resort")
+    assert all(tier=="last_resort" for tier in tiers[first_scenic:])
     # Cached planning resumes without spending another model request.
     class NoCall:
         def text(self,*args,**kwargs):raise AssertionError("Unexpected provider call")

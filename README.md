@@ -135,3 +135,5 @@ Each scene gets many short searches for its actual subject: a ruler alone and al
 The editor prefers exact subject/event footage, then related subject/event footage, then general context, then whole still images. Different-year footage can illustrate the same subject: an Ethiopian famine from another year can provide famine context. Inspection records its real source period and a concrete relationship to the spoken passage, while exact-event claims retain their stricter date checks. All accepted excerpts still receive an actual downloaded-clip visual inspection.
 
 The previous [200 YouTube search terms](reports/ethiopia-search-terms-before-contextual-fallback.md) are preserved for comparison. Every research artifact includes `footage/search-terms.json` with the actual saved query plan and `search_tier` for the new searches.
+
+Video downloads also include `search-terms.txt` grouped by scene and `search-terms.json` containing the saved plan alongside recorded provider search outcomes. A planned query is not reported as executed unless an outcome was recorded.

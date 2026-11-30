@@ -77,6 +77,16 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
       "deep_search":catalog.get("footage_research",{})})
     full=profile=="cinematic" and (request or {}).get("phase")=="full"
     if full and not .9*float(request["minutes"])*60<=narration_seconds<=1.1*float(request["minutes"])*60:raise PipelineError("The full narration missed the target duration")
+    query_path=work/"media/youtube/query-plan.json"
+    if query_path.exists():
+        plan=read_json(query_path)
+        outcomes=[row for row in catalog.get("provider_status",[]) if row.get("query")]
+        save_json(output/"search-terms.json",{"youtube_plan":plan,"provider_search_outcomes":outcomes,
+                  "scope":"Saved planned queries plus recorded search outcomes; planned is not the same as successfully searched."})
+        lines=["YOUTUBE SEARCH PLAN","Planned terms; see search-terms.json for recorded outcomes.",""]
+        lines += [f'Scene {row["scene_id"]} [{row.get("search_tier","subject")}]: {row["query"]}'
+                  for row in plan.get("queries",[])]
+        (output/"search-terms.txt").write_text("\n".join(lines)+"\n")
     save_json(output/"delivery.json",{"upload_ready":bool(full and report["passed"] and sourcing_report["passed"] and not review_cut),"preview":not full,
       "duration_seconds":expected,"voice":speech["voice"],"technical_passed":report["passed"],"sourcing_passed":sourcing_report["passed"],
       "review_cut":review_cut,
