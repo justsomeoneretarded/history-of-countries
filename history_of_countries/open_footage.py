@@ -296,7 +296,7 @@ def discover(api,script,directory,max_reviews=8):
         verified=bool(cached.get("assets")) and all(
             Path(a["path"]).exists() and Path(a["path"]).resolve().is_relative_to(directory.resolve()) and
             hashlib.sha256(Path(a["path"]).read_bytes()).hexdigest()==a.get("sha256") for a in cached["assets"])
-        if cached.get("fingerprint")==signature and verified:return cached
+        if cached.get("fingerprint")==signature and verified and os.getenv("YOUTUBE_FORCE_RESEARCH")!="true":return cached
         legacy=key("direct-footage-v2-subject-searches",script,max_reviews)
         if verified and (cached.get("script_fingerprint")==script_id or cached.get("fingerprint")==legacy):
             restored=cached

@@ -13,6 +13,7 @@ SCHEMA={"type":"object","required":["candidates"],"properties":{"candidates":{"t
 
 def shortlist(api,metadata,script,directory,limit):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    if not metadata:return [],{"mode":"no_unreviewed_camera_candidates","selected_count":0}
     by_id={item["id"]:item for item in metadata}
     allowed={str(scene["scene_id"]) for scene in script["scenes"]}
     signature=key(VERSION,metadata,script,limit)

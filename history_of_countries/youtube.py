@@ -167,7 +167,20 @@ def check_access(factory,urls=()):
                 return {"status":"available","route":route}
     return {"status":"authentication_required" if blocked else "unknown","route":None}
 
-def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factory=None,api=None,limits=None,reviewer=None,access_urls=()):
+def research_queue(metadata,previous,script):
+    """Advance through a restored research pool rather than its same top sources."""
+    if not isinstance(previous,dict) or previous.get("version")!=VERSION or previous.get("script_fingerprint")!=key(script):
+        return list(metadata),[],set()
+    reports={row.get("source_id"):row for row in previous.get("inspection_reports",[]) if isinstance(row,dict)}
+    acquired=set()
+    for asset in previous.get("assets",[]):
+        try:acquired.add(video_id(asset.get("original_source_url") or asset["source_url"]))
+        except (KeyError,TypeError,PipelineError):pass
+    fresh=[item for item in metadata if item["id"] not in reports]
+    retry=[item for item in metadata if item["id"] in reports and item["id"] not in acquired and reports[item["id"]].get("segments")]
+    return fresh,retry,set(reports)
+
+def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factory=None,api=None,limits=None,reviewer=None,access_urls=(),previous=None):
     from yt_dlp import YoutubeDL
     from .footage_review import inspect
     from .media_api import MediaAPI
@@ -307,15 +320,21 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     counters["authentication_blocked_candidates"]=blocked
     if not metadata:return checkpoint()
     from .footage_triage import shortlist as camera_shortlist
+    fresh,retry,seen_sources=research_queue(metadata,previous,script)
+    counters["previously_reviewed_sources"]=len(seen_sources)
     try:
-        ordered,triage=camera_shortlist(api,metadata,script,directory/"triage",limits.review_limit)
+        ordered,triage=camera_shortlist(api,fresh,script,directory/"triage",limits.review_limit)
     except QuotaDeferred as exc:
         status.append({"provider":"Gemini","status":"unavailable","reason":"local_request_budget_deferred" if exc.source=="local_budget" else "Gemini_free_quota_deferred"})
         return checkpoint()
     # Explicit source URLs are useful curated leads. Inspect their real video
     # even when a metadata-only model omitted them; all visual checks still apply.
-    pinned=[item for item in metadata if item["id"] in manual_ids]
-    ordered=(pinned+[item for item in ordered if item["id"] not in manual_ids])[:limits.review_limit]
+    retry=retry[:min(4,limits.review_limit)]
+    pinned=[item for item in fresh+retry if item["id"] in manual_ids]
+    chosen=[];chosen_ids=set()
+    for item in pinned+retry+ordered:
+        if item["id"] not in chosen_ids:chosen.append(item);chosen_ids.add(item["id"])
+    ordered=chosen[:limits.review_limit]
     counters["camera_shortlist_count"]=len(ordered)
     counters["camera_shortlist_mode"]=triage.get("mode")
     checkpoint()
@@ -437,7 +456,8 @@ def bounded(script,directory,urls=(),timeout=None):
             return previous
     request=directory/"request.json"
     probes=[asset.get("original_source_url") or asset["source_url"] for asset in (previous or {}).get("assets",[])] if previous and reusable_discovery(previous,script,directory) else []
-    save_json(request,{"script":script,"urls":list(urls),"access_urls":list(dict.fromkeys(probes))[:3]})
+    history=previous if previous and previous.get("script_fingerprint")==key(script) else None
+    save_json(request,{"script":script,"urls":list(urls),"access_urls":list(dict.fromkeys(probes))[:3],"previous":history})
     # A failed new attempt must never publish an old country/script discovery.
     save_json(directory/"discovery.json",{"version":VERSION,"script_fingerprint":key(script),
               "assets":[],"scenes":{},"provider_status":[]})
@@ -470,4 +490,4 @@ if __name__=="__main__":
     parser.add_argument("--request",type=Path,required=True)
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
-    request=read_json(args.request);discover(request["script"],args.output,request.get("urls",[]),access_urls=request.get("access_urls",[]))
+    request=read_json(args.request);discover(request["script"],args.output,request.get("urls",[]),access_urls=request.get("access_urls",[]),previous=request.get("previous"))
