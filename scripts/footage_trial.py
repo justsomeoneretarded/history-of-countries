@@ -9,9 +9,43 @@ import subprocess
 import shutil
 import requests
 from PIL import Image,ImageDraw
-from history_of_countries.core import ROOT,PipelineError,read_json,save_json,ffmpeg
+from history_of_countries.core import ROOT,PipelineError,read_json,save_json,ffmpeg,key,probe
 from history_of_countries import director_script,youtube,footage
 from history_of_countries.media_api import MediaAPI
+
+def print_cached_decisions(work):
+    from history_of_countries.footage_verify import VERSION,decision
+    from history_of_countries.footage_frames import contact_sheet as frames
+    assets={}
+    for name in ("youtube","open-footage"):
+        path=work/"media"/name/"discovery.json"
+        if path.exists():
+            for asset in read_json(path).get("assets",[]):assets[asset["id"]]=asset
+    records=[];detail=0
+    for asset in assets.values():
+        ident=key(VERSION,asset.get("sha256"),asset.get("subject"),asset.get("inspection",{}))
+        cache=work/"media/excerpt-verification"/(ident+".json")
+        row=read_json(cache) if cache.exists() else None
+        passed,reason=decision(row)
+        records.append({"asset_id":asset["id"],"subject":asset.get("subject"),
+            "presentation":asset.get("inspection",{}).get("presentation"),"source_url":asset.get("source_url"),
+            "passed":passed,"reason":reason,"cache_present":row is not None,
+            "checks":{field:(row or {}).get(field) for field in ("matches_observation","real_camera_motion","clean_frame",
+                "natural_image","supports_narration","confidence","observed_subject")}})
+        aid=asset["id"]
+        interesting=(aid.startswith("commons-video-143947130") or aid.startswith("archive-gov.archives.arc.39178") or
+                     aid.startswith("archive-1960-09-22") or ("archive-youtube-9bODCtcauCo" in aid and "66c75b11" in aid))
+        source=Path(asset["path"])
+        if not passed and interesting and source.exists() and source.resolve().is_relative_to(work.resolve()) and detail<8:
+            length=float(probe(source)["format"]["duration"])
+            output=work/"frame-audit"/(str(detail)+".jpg")
+            frames(source,output,[.1,length/2,max(.1,length-.1)],asset.get("source_start_seconds",0))
+            print("FOOTAGE_DETAIL_META "+json.dumps({"index":detail,"asset_id":aid,"subject":asset.get("subject")}),flush=True)
+            encoded=base64.b64encode(output.read_bytes()).decode()
+            for offset in range(0,len(encoded),6000):
+                print("FOOTAGE_DETAIL_"+str(detail)+"_CHUNK "+encoded[offset:offset+6000],flush=True)
+            detail+=1
+    print("FOOTAGE_CLIP_DECISIONS "+json.dumps(records),flush=True)
 
 def input_request():
     event=read_json(os.environ["GITHUB_EVENT_PATH"])
@@ -158,6 +192,7 @@ def main():
         return
     if request.get("evidence_only") is True:
         print_search_inventory(work)
+        print_cached_decisions(work)
         report=read_json(work/"media/footage-research.json") if (work/"media/footage-research.json").exists() else read_json(work/"media/youtube/discovery.json")
         print("FOOTAGE_REHEARSAL "+json.dumps(read_json(work/"summary.json")),flush=True)
         print_evidence(report)
