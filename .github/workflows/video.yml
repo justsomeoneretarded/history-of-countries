@@ -125,6 +125,12 @@ jobs:
       - name: Keep only useful checkpoint files
         if: env.RESUME_RUN != ''
         run: python scripts/request.py restore
+      - name: Wait for the requested footage research
+        if: env.EXTRA_FOOTAGE_RUN != ''
+        timeout-minutes: 100
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run watch "$EXTRA_FOOTAGE_RUN" --repo "$GITHUB_REPOSITORY" --interval 30 --exit-status
       - name: Recover newer inspected footage
         if: env.EXTRA_FOOTAGE_RUN != ''
         uses: actions/download-artifact@v4

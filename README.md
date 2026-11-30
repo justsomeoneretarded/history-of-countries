@@ -113,7 +113,7 @@ The [28 November 2026 fresh-download check](https://github.com/justsomeoneretard
 
 A new research attempt preserves hash-verified excerpts for the exact same script when the hosted runner cannot access YouTube. Access checks try up to three supplied or previously acquired sources. A single restricted video does not establish a runner-wide block. Actual-excerpt verification is still required for retained candidates.
 
-Latest verification on **30 November 2026**: [174 tests passed](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366199443). This includes real AAC export, complete review-cut rendering, separate narration/footage checkpoint recovery, narration relevance, bounded download retries and 3:2 video previews.
+Latest verification on **30 November 2026**: [191 tests passed](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46411159847). This includes real AAC export, complete review-cut rendering, separate narration/footage checkpoint recovery, narration relevance, bounded download retries and 3:2 video previews.
 
 The [resumed YouTube scan](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46301901500) inspected **456 metadata records** from 531 unique candidates and retained prior work. The shortlisted new clips could not be downloaded, while the acquired Gondar and processed Aksum clips failed the actual-excerpt check. Download compatibility on two earlier sources does not establish universal access.
 
@@ -141,3 +141,5 @@ Video downloads also include `search-terms.txt` grouped by scene and `search-ter
 A failed YouTube player preflight no longer cancels public search. Metadata and downloads try the configured routes per candidate. If a known CC BY YouTube work cannot be downloaded, the runner can use an explicitly reusable public Internet Archive copy, retaining both source URLs and the archive copy's actual creator and license. Actual downloaded pixels still need verification. The source-origin report distinguishes discovery from transport through acquisition records.
 
 Actual-excerpt review first watches the video and sampled frames without seeing the proposed subject or narration. A separate text pass compares that independent observation with the proposed shot and spoken idea. Obvious physical contradictions and overlapping source intervals are rejected. This permits broader relevance while keeping picture descriptions grounded in the acquired file.
+
+A production that references an in-progress `footage_resume_run` waits for that research to finish before importing its artifact. Forced research resumes advance to unreviewed sources, keep a few promising acquisition retries, and retain negative review history even when the prior batch acquired no clips. Production reuses completed actual-excerpt reviews only for the same accepted script and hash-verified files.
