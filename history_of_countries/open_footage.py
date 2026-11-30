@@ -281,6 +281,32 @@ def commons_candidates(session,script,directory,status):
             status.append({"provider":"Wikimedia Commons video","query":query,"status":"unavailable","reason":type(exc).__name__})
     return list(result.values())
 
+def store_excerpt(assets,mapping,record):
+    """A refreshed inspection replaces the old description of the same bytes."""
+    aid=record["id"]
+    assets[:]=[asset for asset in assets if asset["id"]!=aid]
+    assets.append(record)
+    for ident in list(mapping):
+        mapping[ident]=[item for item in mapping[ident] if item!=aid]
+        if not mapping[ident]:del mapping[ident]
+    mapping.setdefault(str(record["inspection"]["scene_id"]),[]).append(aid)
+
+def reconcile_excerpts(assets,mapping,reports):
+    """Recover corrected metadata if an earlier cache kept the old clip record."""
+    by_id={asset["id"]:asset for asset in assets}
+    for report in reports:
+        source=report.get("source_id")
+        if not isinstance(source,str):continue
+        for segment in report.get("segments",[]):
+            if not all(field in segment for field in ("start","end","scene_id","observed","narration_anchor","presentation")):continue
+            aid=source+"-"+key(segment["start"],segment["end"])
+            old=by_id.get(aid)
+            if old is None or (old.get("inspection")==segment and old.get("subject")==segment["observed"]):continue
+            record={**old,"subject":segment["observed"],"context":segment["observed"]+" Supports: "+segment["narration_anchor"],
+                    "footage_presentation":segment["presentation"],"inspection":segment,
+                    "inspection_mode":report.get("mode",old.get("inspection_mode"))}
+            store_excerpt(assets,mapping,record);by_id[aid]=record
+
 def discover(api,script,directory,max_reviews=8):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
     focus=tuple(x.strip() for x in os.getenv("OPEN_FOOTAGE_SOURCE_IDS","").split(",") if x.strip())
@@ -305,6 +331,7 @@ def discover(api,script,directory,max_reviews=8):
     assets=list((restored or {}).get("assets",[]))
     mapping={k:list(v) for k,v in (restored or {}).get("scenes",{}).items()}
     reports=list((restored or {}).get("inspection_reports",[]))
+    reconcile_excerpts(assets,mapping,reports)
     already_reviewed={row.get("source_id"):row for row in reports}
     started=time.monotonic()
     candidates=archive_candidates(session,script,directory/"archive",status)
@@ -359,15 +386,14 @@ def discover(api,script,directory,max_reviews=8):
                 data=probe(target);stream=next(s for s in data["streams"] if s["codec_type"]=="video")
                 if int(stream.get("width",0))<480 or int(stream.get("height",0))<270:
                     raise PipelineError("Direct archive excerpt resolution is below 480 by 270")
-                if any(a["id"]==aid for a in assets):continue
-                assets.append({"id":aid,"path":str(target.resolve()),"title":info["title"],"subject":segment["observed"],
+                record={"id":aid,"path":str(target.resolve()),"title":info["title"],"subject":segment["observed"],
                     "provider":info["provider"],"source_url":info["source_url"],"original_source_url":info.get("original_source_url"),"creator":info["creator"],
                     "license":info["license"],"license_url":info["license_url"],"medium":"video",
                     "date":"Source filming/depicted date retained in inspection evidence","context":segment["observed"]+" Supports: "+segment["narration_anchor"],
                     "footage_presentation":segment["presentation"],"inspection":segment,"inspection_mode":report["mode"],
                     "source_start_seconds":a,"source_end_seconds":b,"duration_seconds":min(b-a,float(data["format"]["duration"])),
-                    "width":int(stream["width"]),"height":int(stream["height"]),"sha256":hashlib.sha256(target.read_bytes()).hexdigest()})
-                mapping.setdefault(str(segment["scene_id"]),[]).append(aid)
+                    "width":int(stream["width"]),"height":int(stream["height"]),"sha256":hashlib.sha256(target.read_bytes()).hexdigest()}
+                store_excerpt(assets,mapping,record)
                 status.append({"provider":info["provider"],"source_id":info["id"],"status":"available","scene_id":segment["scene_id"]})
                 checkpoint()
         except QuotaDeferred:
