@@ -34,8 +34,13 @@ def compact_attribution(assets):
  """Group repeated author/license text; retain each work's title and source."""
  groups={}
  for asset in assets:
-  group=(asset.get("creator") or "Creator identified on source page",asset["license"],asset.get("license_url",""))
-  entry=(asset.get("title") or asset["subject"],asset["source_url"])
+  creator=" ".join((asset.get("creator") or "Creator identified on source page").split())
+  if re.fullmatch(r"(?:Unknown (?:author|artist)\s*)+",creator,re.I):creator="Unknown creator"
+  license_url=asset.get("license_url","")
+  if "creativecommons.org/" in license_url:license_url=license_url.rstrip("/")+"/"
+  group=(creator,asset["license"],license_url)
+  title=re.sub(r"\.(?:jpe?g|png|webp|tiff?|svg|mp4|webm|ogv)$","",asset.get("title") or asset["subject"],flags=re.I)
+  entry=(title,asset["source_url"])
   if entry not in groups.setdefault(group,[]):groups[group].append(entry)
  return "\n\n".join(
   creator+" — "+license+("\n"+url if url else "")+"\n"+
@@ -94,10 +99,12 @@ def package(api,script,speech,assets,output,work):
   while size>36 and d.textlength(line,font=font(size,True))>620:size-=2
   d.text((58,255+i*105),line,font=font(size,True),fill='white')
  im.convert('RGB').save(output/'thumbnail.jpg',quality=95)
+ chapter_names={"Hook":"Adwa","Roots":"Aksum and the highlands","Catalyst":"Menelik and Italy",
+  "Turning Point":"Occupation and revolution","Aftermath":"Federalism, war and peace"} if 'ethiop' in source_script['title'].casefold() else {}
  chapters=[];position=0;seen=set()
  for scene,spoken in zip(script['scenes'],speech['scenes']):
   if scene['chapter'] not in seen:
-   seen.add(scene['chapter']);n=int(position);chapters.append(f'{n//60:02}:{n%60:02} {scene["chapter"]}')
+   seen.add(scene['chapter']);n=int(position);chapters.append(f'{n//60:02}:{n%60:02} {chapter_names.get(scene["chapter"],scene["chapter"])}')
   position+=spoken['duration']
  text=metadata['description']+'\n\n'+'\n'.join(chapters)+'\n\nOriginal narration with licensed historical photographs and footage.\n'
  credits='\n\n'.join(f'{a["subject"]} — {a.get("creator","Historical archive")} — {a["license"]}\n{a["source_url"]}\n{a.get("license_url","")}' for a in assets['assets'])
@@ -109,7 +116,7 @@ def package(api,script,speech,assets,output,work):
  # Attribution stays in the description; repeated author/license headers are
  # shared across works, with every work title and source URL preserved.
  required=[a for a in assets["assets"] if not any(x in a["license"].casefold() for x in ("public domain","cc0"))]
- changes="Historical images resized without cropping; original media licenses apply."
+ changes="Media resized; clips trimmed and muted; dates overlaid."
  attribution=compact_attribution(required)
  description=full
  compacted=False;reference_links=True
@@ -120,7 +127,7 @@ def package(api,script,speech,assets,output,work):
   # Factual reference links remain in the complete companion credits file.
   # Required image and music credits have priority in limited upload metadata.
   reference_links=False
-  intro=metadata["description"][:240]+"\n\n"+"\n".join(chapters)+"\n"
+  intro=metadata["description"][:160]+"\n\n"+"\n".join(chapters)+"\n"
   description=intro+"\nVISUAL ATTRIBUTION\n"+changes+"\n"+attribution+"\n\nMUSIC\n"+music
  if len(description)>4900:
   raise PipelineError(f"Required attribution is {len(description)} characters after grouping; YouTube allows 5000. Reduce distinct licensed works.")

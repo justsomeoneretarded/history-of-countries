@@ -39,6 +39,7 @@ _RULES = [
     ("haile selassie", ["haile selassie", "selassie"], "historical_photo", "Twentieth century; exact portrait date unconfirmed", "Identified portrait of Haile Selassie I."),
     ("mengistu", ["mengistu", "derg", "famine"], "historical_photo", "Derg era (1974–1991); exact image date unconfirmed", "Identified Mengistu Haile Mariam portrait/propaganda image."),
     ("horn of africa", ["horn of africa", "red sea", "geography"], "satellite_image", "31 December 2021", "Modern NASA satellite geography, never a historical border map."),
+    ("dizi highlands", ["dizi"], "modern_documentary_photo", "Modern photograph of the Dizi highlands in southern Ethiopia", "Country context for the closing reflection only; not a photograph of a narrated famine, war or treaty."),
     ("simien mountains", ["simien", "highlands", "terrain"], "modern_documentary_photo", "Modern photograph; acquisition date not confirmed", "Physical landscape only; does not establish historical troop locations."),
     ("tigray", ["tigray", "tigrayan"], "modern_documentary_photo", "Modern photograph; acquisition date not confirmed", "Landscape/context only; never presented as footage of a war or famine."),
     ("danakil", ["danakil", "depression"], "modern_documentary_photo", "2019", "Modern geographic context; not historical event evidence."),

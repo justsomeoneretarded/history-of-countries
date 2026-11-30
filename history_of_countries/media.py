@@ -106,7 +106,14 @@ def build(script,directory,use_youtube=True,youtube_urls=(),fetch=True):
     # from the actual Pretoria agreement. It is never presented as war footage.
     for scene in script["scenes"]:
         if scene.get("chapter")=="Aftermath" and "2022" in scene.get("date_label","") and re.search(r"\b(?:ethiopia|country|unity)\b",scene["narration"],re.I):
-            landscapes=[a["id"] for a in result["assets"] if a.get("medium")=="modern_documentary_photo" and "simien" in a.get("subject","").casefold()]
+            candidates=[a for a in result["assets"] if a.get("medium")=="modern_documentary_photo" and
+                        any(place in a.get("subject","").casefold() for place in ("dizi highlands","simien"))]
+            landscapes=[]
+            for asset in candidates:
+                with Image.open(asset["path"]) as picture:
+                    ratio=picture.width/picture.height/(16/9)
+                if min(ratio,1/ratio)>=.75:landscapes.append(asset["id"])
+            if not landscapes:landscapes=[a["id"] for a in candidates]
             result["scenes"][str(scene["scene_id"])]=list(dict.fromkeys(result["scenes"].get(str(scene["scene_id"]),[])+landscapes))
     # Every spoken scene must have real relevant media. No generated placeholder.
     missing=[s["scene_id"] for s in script["scenes"] if not result["scenes"].get(str(s["scene_id"]))]
