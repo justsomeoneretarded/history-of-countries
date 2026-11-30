@@ -31,7 +31,10 @@ def test_three_to_two_archive_previews_encode_with_even_dimensions(tmp_path):
  ffmpeg("-f","lavfi","-i","testsrc2=size=810x540:rate=10","-t","6","-an","-c:v","libx264","-pix_fmt","yuv420p",original)
  payload={}
  parts=footage_review.local_video_parts(original,[(0,6)],tmp_path,payload)
- assert len(parts)==1 and payload["local_previews"][0]["source_start"]==0
+ assert len([p for p in parts if p.get("inlineData",{}).get("mimeType")=="video/mp4"])==1
+ assert len([p for p in parts if p.get("inlineData",{}).get("mimeType")=="image/jpeg"])==1
+ assert payload["local_previews"][0]["source_start"]==0
+ assert len(payload["local_previews"][0]["sampled_source_seconds"])==6
  preview=next(tmp_path.glob("local-*.mp4"))
  stream=next(s for s in probe(preview)["streams"] if s["codec_type"]=="video")
  assert stream["width"]%2==0 and stream["height"]%2==0

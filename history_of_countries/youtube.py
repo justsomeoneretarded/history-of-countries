@@ -177,7 +177,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     route_check=check_access(factory,list(urls)+list(access_urls))
     if route_check["status"]=="authentication_required":
         print("Some preflight videos require sign-in; public search will still run. Each candidate needs its own successful player/download access.",flush=True)
-    queries,plan=plan_queries(api,script,directory,limits)
+    queries,plan=plan_queries(None if route_check["status"]=="authentication_required" else api,script,directory,limits)
     assets=[];assignments={};status=[];candidates={};metadata=[];reviews=[]
     if route_check["status"]=="authentication_required":
         status.append({"provider":"YouTube","status":"notice","reason":"preflight_authentication_required_candidate_access_still_checked"})
@@ -298,6 +298,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                 print("Twelve consecutive candidate players require authentication; preserving public search results and using direct open sources.",flush=True)
                 break
     counters["authentication_blocked_candidates"]=blocked
+    if not metadata:return checkpoint()
     from .footage_triage import shortlist as camera_shortlist
     try:
         ordered,triage=camera_shortlist(api,metadata,script,directory/"triage",limits.review_limit)

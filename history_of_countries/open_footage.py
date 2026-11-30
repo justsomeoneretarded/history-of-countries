@@ -26,6 +26,25 @@ def license_record(value):
     if match:return {"license":"CC BY "+match[1],"license_url":match[0]}
     return None
 
+def archive_rights(metadata):
+    """Accept explicit rights declarations even when the archive omitted a URL."""
+    for field in ("licenseurl","license","rights","usage"):
+        value=metadata.get(field)
+        if not value:continue
+        rights=license_record(value)
+        if rights:return {**rights,"rights_evidence":{"field":field,"value":value}}
+        text=" ".join(str(value).strip().casefold().replace("_"," ").split())
+        if text in {"public domain","public-domain","publicdomain"}:
+            return {"license":"Public domain","license_url":"https://creativecommons.org/publicdomain/mark/1.0/",
+                    "rights_evidence":{"field":field,"value":value}}
+        if text in {"cc0","cc0 1.0"}:
+            return {"license":"CC0","license_url":"https://creativecommons.org/publicdomain/zero/1.0/",
+                    "rights_evidence":{"field":field,"value":value}}
+        match=re.fullmatch(r"(?:cc by|creative commons attribution)\s+(\d\.\d)",text)
+        if match:return {"license":"CC BY "+match[1],"license_url":"https://creativecommons.org/licenses/by/"+match[1]+"/",
+                         "rights_evidence":{"field":field,"value":value}}
+    return None
+
 def fetch_json(session,url,params,cache):
     if cache.exists():return read_json(cache)
     result=session.get(url,params=params,timeout=(8,25));result.raise_for_status()
@@ -165,7 +184,7 @@ def archive_candidates(session,script,directory,status,limit=72):
         row=rows[ident]
         try:
             data=fetch_json(session,"https://archive.org/metadata/"+quote(ident,safe=""),None,directory/"metadata"/(ident+".json"))
-            meta=data.get("metadata",{});rights=license_record(meta.get("licenseurl"))
+            meta=data.get("metadata",{});rights=archive_rights(meta)
             if not rights:continue
             title=clean(meta.get("title",ident));description=clean(meta.get("description",""))
             if source_priority({"title":title,"description":description})<=-100:continue

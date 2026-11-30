@@ -1,0 +1,2023 @@
+{
+  "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366431260",
+  "scope": "Saved expanded plan from this completed research pass. YouTube player preflight required authentication, so none of these YouTube searches executed in that run. Public Archive/Commons searches did execute. A subsequent fix lets public YouTube search proceed independently of preflight player access.",
+  "youtube_planned_queries": 400,
+  "youtube_executed_queries": 0,
+  "plan": {
+    "fingerprint": "18f5cc416a1f8c3ab23a2d6b",
+    "queries": [
+      {
+        "scene_id": "1",
+        "query": "Menelik II",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopia battle",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Tewodros II",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "Battle of Adwa",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "15",
+        "query": "Haile Selassie",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopia famine",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "1",
+        "query": "Emperor Menelik",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Axum Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopia army",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Emperor Tewodros",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "Adwa Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "15",
+        "query": "Emperor Haile Selassie",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopia famine 1980s",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "23",
+        "query": "Ethiopia famine November 2020",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "1",
+        "query": "Menelik Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopia soldiers",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Theodore II Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "Adowa battle",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "15",
+        "query": "Haile Selassie Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Ethiopia Derg",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopia famine footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Axum obelisk",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopia war 1543 AD",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Tewedros II",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Ethiopia Italy war",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "Adua battaglia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Ethiopian revolution",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopia drought",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum trade",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopia army archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Emperor Tewodros II",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Ethiopia Italy war 1935",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "Italian army against Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Ethiopia revolution 1974",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopia food relief",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopia Ethiopian medieval manuscript",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Ethiopia Fasil Ghebbi Gondar castles",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Magdala Tewodros",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Italian army Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopia famine 1984",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Ethiopia Eritrean independence referendum",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Ethiopia Abiy Ahmed Prosperity Party",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript 1270 AD",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles 1630s–1800s",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Battle of Magdala",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Ethiopia war 1880s",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Italian invasion Abyssinia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopia famine 1973",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum 1993",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party 2018–2019",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian Highlands Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Gondar Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Maqdala Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Abyssinia war 1935",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopia famine 1985",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Asmara Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Addis Ababa Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "Ethiopia war 340 AD",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Yohannes IV",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "guerra Etiopia 1935",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopia famine food distribution",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "Ethiopia war May 1991",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Emperor Yohannes",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "guerre Ethiopie 1935",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopia drought archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Ethiopia Aksum ancient coins Red Sea",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Ethiopia Lalibela rock hewn churches",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopia Ethiopian highlands Adal Portuguese",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Johannes IV Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Ethiopian army Italian invasion",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Ethiopia Mengistu Haile Mariam Red Terror",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "EPRDF Addis Ababa 1991",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "23",
+        "query": "Tigray war",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Ethiopia Pretoria peace agreement Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Ethiopia war March 1896",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea 100–350 AD",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches 12th Century",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese 1543 AD",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Gundet Ethiopia battle",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopia war 1974",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror 1977–1978",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "EPRDF Addis Ababa",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "23",
+        "query": "Ethiopia Tigray war",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia November 2022",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Gura Ethiopia battle",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Ethiopia Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "EPRDF Addis Ababa 1991 footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "23",
+        "query": "Ethiopian civil war",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Battle of Adwa footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript historical film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles historical film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Tewodros II Yohannes IV Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Ethiopia Menelik II Shewa",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopian revolution Derg Haile Selassie",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopia war 1980s",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "EPRDF Addis Ababa 1991 archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum historical film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party historical film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "23",
+        "query": "Ethiopia refugees",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Battle of Adwa archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript silent film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles silent film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Tewodros II Yohannes IV Ethiopia footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa 1880s",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Ethiopia war 1889",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "15",
+        "query": "Ethiopia war 1936",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "16",
+        "query": "Ethiopia war 1941",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopian revolution Derg Haile Selassie footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "EPRDF Addis Ababa 1991 raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum silent film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party silent film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "23",
+        "query": "Tigray conflict",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Battle of Adwa raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "Ethiopia King Ezana Aksum coin Christianity",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript original footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles original footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Tewodros II Yohannes IV Ethiopia archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Shewa Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopian revolution Derg Haile Selassie archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopian famine countryside 1984",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "EPRDF Addis Ababa 1991 newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum original footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party original footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Battle of Adwa newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity 340 AD",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript archive footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles archive footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Tewodros II Yohannes IV Ethiopia raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Taytu Betul Menelik Treaty of Wuchale",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "13",
+        "query": "Menelik II Ethiopian independence",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "Ethiopia war 1935–1936",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "15",
+        "query": "Haile Selassie Italian occupation Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "16",
+        "query": "Haile Selassie return Ethiopia 1941",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopian revolution Derg Haile Selassie raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopian famine countryside",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "Ethiopia EPRDF Addis Ababa 1991",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum archive footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party archive footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Ethiopia Battle of Adwa",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea historical film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript stock footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles stock footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Tewodros II Yohannes IV Ethiopia newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Taytu Betul Menelik Treaty of Wuchale footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "13",
+        "query": "Menelik II Ethiopian independence footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "15",
+        "query": "Haile Selassie Italian occupation Ethiopia footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "16",
+        "query": "Haile Selassie return Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopian revolution Derg Haile Selassie newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopian famine countryside 1984 footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "EPRDF Addis Ababa 1991 May 1991",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum stock footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party stock footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Battle of Adwa March 1896",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea silent film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches historical film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "6",
+        "query": "Ethiopian medieval manuscript camera footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese historical film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "8",
+        "query": "Fasil Ghebbi Gondar castles camera footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Ethiopia Tewodros II Yohannes IV Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Taytu Betul Menelik Treaty of Wuchale archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "13",
+        "query": "Menelik II Ethiopian independence archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "1935 Italian invasion Ethiopia aircraft mustard gas",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "15",
+        "query": "Haile Selassie Italian occupation Ethiopia archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "16",
+        "query": "Haile Selassie return Ethiopia 1941 footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopia Ethiopian revolution Derg Haile Selassie",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror historical film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopian famine countryside 1984 archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "21",
+        "query": "Eritrean independence referendum camera footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "22",
+        "query": "Abiy Ahmed Prosperity Party camera footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "23",
+        "query": "Ethiopia war November 2020",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia historical film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Battle of Adwa film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea original footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches silent film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese silent film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Tewodros II Yohannes IV Ethiopia 1855–1889",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Taytu Betul Menelik Treaty of Wuchale raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "13",
+        "query": "Menelik II Ethiopian independence raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "Italian invasion Ethiopia aircraft mustard gas",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "15",
+        "query": "Haile Selassie Italian occupation Ethiopia raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "16",
+        "query": "Haile Selassie return Ethiopia 1941 archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopian revolution Derg Haile Selassie 1974",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror silent film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopian famine countryside 1984 raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "EPRDF Addis Ababa 1991 film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia silent film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Battle of Adwa archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea archive footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches original footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese original footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Taytu Betul Menelik Treaty of Wuchale newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "13",
+        "query": "Menelik II Ethiopian independence newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "1935 Italian invasion Ethiopia aircraft mustard gas footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "15",
+        "query": "Haile Selassie Italian occupation Ethiopia newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "16",
+        "query": "Haile Selassie return Ethiopia 1941 raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror original footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopian famine countryside 1984 newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "EPRDF Addis Ababa 1991 archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "23",
+        "query": "Tigray region Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia original footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "1",
+        "query": "Oreste Baratieri Adwa",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Battle of Adwa Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea stock footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches archive footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese archive footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Tewodros II Yohannes IV Ethiopia film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa historical film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Ethiopia Taytu Betul Menelik Treaty of Wuchale",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "12",
+        "query": "Battle of Adwa Ethiopian",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "13",
+        "query": "Ethiopia Menelik II Ethiopian independence",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "1935 Italian invasion Ethiopia aircraft mustard gas archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "15",
+        "query": "Ethiopia Haile Selassie Italian occupation Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "16",
+        "query": "Haile Selassie return Ethiopia 1941 newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopian revolution Derg Haile Selassie film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror archive footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopia Ethiopian famine countryside 1984",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "EPRDF Addis Ababa 1991 Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "23",
+        "query": "Tigray region Ethiopia footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia archive footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "1",
+        "query": "Oreste Baratieri Adwa footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Battle of Adwa unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "3",
+        "query": "Aksum ancient coins Red Sea camera footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity historical film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches stock footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese stock footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Tewodros II Yohannes IV Ethiopia archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa silent film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Taytu Betul Menelik Treaty of Wuchale 1889",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "12",
+        "query": "Battle of Adwa Ethiopian footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "13",
+        "query": "Menelik II Ethiopian independence 1896–1900",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "1935 Italian invasion Ethiopia aircraft mustard gas raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "15",
+        "query": "Haile Selassie Italian occupation Ethiopia 1936",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "16",
+        "query": "Ethiopia Haile Selassie return Ethiopia 1941",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopian revolution Derg Haile Selassie archival film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror stock footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopian famine countryside 1984 1980s",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "1",
+        "query": "Ethiopia highlands landscape footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "2",
+        "query": "Ethiopia traditional market footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "8",
+        "query": "Ethiopia historic architecture camera footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "11",
+        "query": "Ethiopia historical archive raw footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopia traditional farming footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "20",
+        "query": "Ethiopia rural village daily life footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "1",
+        "query": "Ethiopia mountains valleys aerial footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "8",
+        "query": "Ethiopia monastery manuscripts footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "11",
+        "query": "Ethiopia traditional life footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "20",
+        "query": "Ethiopia traditional market people footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "1",
+        "query": "Ethiopia rural landscape travel footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "2",
+        "query": "Ethiopia trade port shipping footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "8",
+        "query": "Ethiopia ancient ruins walking tour",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopia farmers grain harvest footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "20",
+        "query": "Ethiopia countryside village footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "2",
+        "query": "Ethiopia traditional crafts market footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopia rural life agriculture footage",
+        "search_tier": "last_resort"
+      },
+      {
+        "scene_id": "1",
+        "query": "Oreste Baratieri Adwa archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Battle of Adwa documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity silent film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "5",
+        "query": "Lalibela rock hewn churches camera footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "7",
+        "query": "Ethiopian highlands Adal Portuguese camera footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Tewodros II Yohannes IV Ethiopia Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa original footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "12",
+        "query": "Battle of Adwa Ethiopian archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "1935 Italian invasion Ethiopia aircraft mustard gas newsreel",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "16",
+        "query": "Haile Selassie return Ethiopia 1941 1941",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopian revolution Derg Haile Selassie Creative Commons",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "18",
+        "query": "Mengistu Haile Mariam Red Terror camera footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopian countryside Ethiopia",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "EPRDF Addis Ababa 1991 unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "23",
+        "query": "Tigray region Ethiopia archive",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia stock footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "1",
+        "query": "Oreste Baratieri Adwa raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "2",
+        "query": "Battle of Adwa historical film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "4",
+        "query": "King Ezana Aksum coin Christianity original footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "9",
+        "query": "Tewodros II Yohannes IV Ethiopia unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "10",
+        "query": "Menelik II Shewa archive footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "11",
+        "query": "Taytu Betul Menelik Treaty of Wuchale film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "12",
+        "query": "Battle of Adwa Ethiopian raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "13",
+        "query": "Menelik II Ethiopian independence film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "14",
+        "query": "Ethiopia 1935 Italian invasion Ethiopia aircraft mustard gas",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "15",
+        "query": "Haile Selassie Italian occupation Ethiopia film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "17",
+        "query": "Ethiopian revolution Derg Haile Selassie unedited film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "19",
+        "query": "Ethiopian famine countryside 1984 film",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "20",
+        "query": "EPRDF Addis Ababa 1991 documentary footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "23",
+        "query": "Tigray region Ethiopia raw footage",
+        "search_tier": "subject"
+      },
+      {
+        "scene_id": "24",
+        "query": "Pretoria peace agreement Ethiopia camera footage",
+        "search_tier": "subject"
+      }
+    ],
+    "model_error": null,
+    "capacity_results": 3200,
+    "legacy_capacity_results": 15,
+    "model_expanded_scenes": 0,
+    "subject_queries": 383,
+    "last_resort_queries": 17,
+    "fallback_order": [
+      "specific_subject_footage",
+      "related_subject_or_event_footage",
+      "general_context_footage",
+      "still_image"
+    ]
+  }
+}

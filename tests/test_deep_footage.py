@@ -279,7 +279,7 @@ def test_clean_short_camera_shots_and_longer_seen_intervals_are_usable():
         assert result["segments"][0]["end"]-result["segments"][0]["start"]==expected
 
 
-def test_explicit_authentication_challenge_stops_youtube_before_model_calls(tmp_path):
+def test_authentication_preflight_saves_model_quota_but_still_attempts_public_search(tmp_path):
     class Blocked:
         def __init__(self,options):self.options=options
         def __enter__(self):return self
@@ -290,8 +290,8 @@ def test_explicit_authentication_challenge_stops_youtube_before_model_calls(tmp_
     class NoModel:
         def text(self,*args,**kwargs):raise AssertionError("No model call for inaccessible downloads")
     result=youtube.discover({"title":"Ethiopia","scenes":[scene()]},tmp_path,ydl_factory=Blocked,api=NoModel())
-    assert result["summary"]["attempted_queries"]==0
-    assert result["provider_status"][0]["reason"]=="authentication_required_on_hosted_runner"
+    assert result["summary"]["attempted_queries"]>0
+    assert result["summary"]["preflight_status"]=="authentication_required"
     assert not result["assets"]
 
 def test_primary_archive_licences_and_event_years_are_explicit():
