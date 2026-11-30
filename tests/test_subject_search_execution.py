@@ -33,3 +33,24 @@ def test_overlapping_original_source_intervals_are_not_fresh_footage():
     records=[{**base,"id":"first"},{**base,"id":"duplicate","source_start_seconds":12,"source_end_seconds":18},
              {**base,"id":"next","source_start_seconds":20,"source_end_seconds":25}]
     assert [a["id"] for a in footage.unique_excerpts(records)]==["first","next"]
+
+def test_longer_verified_interval_wins_over_a_shorter_duplicate():
+    common={"source_url":"https://example.test/work"}
+    records=[{**common,"id":"short","source_start_seconds":10,"source_end_seconds":15},
+             {**common,"id":"long","source_start_seconds":9,"source_end_seconds":25}]
+    assert [row["id"] for row in footage.unique_excerpts(records)]==["long"]
+
+def test_a_failed_earlier_proposal_cannot_suppress_an_overlapping_valid_clip(tmp_path,monkeypatch):
+    common={"source_url":"https://example.test/work","duration_seconds":10}
+    bad={**common,"id":"bad","source_start_seconds":0,"source_end_seconds":10}
+    good={**common,"id":"good","source_start_seconds":2,"source_end_seconds":12}
+    script={"title":"Ethiopia","scenes":[{"scene_id":1,"narration":"The army advanced."}]}
+    source={"assets":[bad,good],"scenes":{"1":["bad","good"]},"provider_status":[],"summary":{}}
+    monkeypatch.setattr(footage.youtube,"bounded",lambda *args:source)
+    monkeypatch.setattr(footage,"MediaAPI",lambda *args:object())
+    def actual(api,assets,directory):
+        assert {row["id"] for row in assets}=={"bad","good"}
+        return [good],[{"asset_id":"bad","passed":False},{"asset_id":"good","passed":True}]
+    monkeypatch.setattr(footage.footage_verify,"verify",actual)
+    report=footage.discover(script,tmp_path)
+    assert [row["id"] for row in report["assets"]]==["good"]

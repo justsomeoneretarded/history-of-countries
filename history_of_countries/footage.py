@@ -28,16 +28,19 @@ def cached_research(script,directory,urls=()):
     return report
 
 def unique_excerpts(assets):
-    """Do not count or replay overlapping source intervals as fresh footage."""
-    accepted=[];intervals={}
-    for asset in assets:
+    """Keep the longest verified nonoverlapping intervals, in catalogue order."""
+    accepted=set();intervals={}
+    def length(asset):
+        if asset.get("duration_seconds") is not None:return float(asset["duration_seconds"])
+        return float(asset.get("source_end_seconds",0))-float(asset.get("source_start_seconds",0))
+    for asset in sorted(assets,key=length,reverse=True):
         source=asset.get("original_source_url") or asset.get("source_url")
         start,end=asset.get("source_start_seconds"),asset.get("source_end_seconds")
         if source and isinstance(start,(int,float)) and isinstance(end,(int,float)):
             if any(min(end,b)-max(start,a)>.1 for a,b in intervals.get(source,[])):continue
             intervals.setdefault(source,[]).append((start,end))
-        accepted.append(asset)
-    return accepted
+        accepted.add(asset["id"])
+    return [asset for asset in assets if asset["id"] in accepted]
 
 def discover(script,directory,urls=()):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
@@ -60,9 +63,10 @@ def discover(script,directory,urls=()):
         combined["inspection_reports"]+=direct.get("inspection_reports",[])
         for ident,ids in direct["scenes"].items():
             combined["scenes"].setdefault(ident,[]).extend(ids)
-    acquired=unique_excerpts(combined["assets"])
+    acquired=list(combined["assets"])
     combined["excerpt_policy"]=footage_verify.VERSION
     verified,checks=footage_verify.verify(api,acquired,directory/"excerpt-verification")
+    verified=unique_excerpts(verified)
     ids={asset["id"] for asset in verified}
     combined["assets"]=verified
     combined["scenes"]={scene:[aid for aid in assigned if aid in ids] for scene,assigned in combined["scenes"].items()
