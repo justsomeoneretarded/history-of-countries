@@ -139,23 +139,22 @@
     "scope": "Transport compatibility only. Actual visual relevance and edited coverage are separate requirements."
   },
   "latest_pipeline_verification": {
-    "date": "2026-11-29",
-    "code_commit": "ba7a7d38e6b7a1bd8dc099a3d93a31a75aeeea4e",
-    "ci_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46306517902",
-    "tests_passed": 163,
-    "scope": "Real encoding, audio assembly, exact edited timing, separate checkpoint recovery, narration relevance, source dimensions and bounded transport retries. Not audience retention or a completed new film."
+    "date": "2026-11-30",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366199443",
+    "tests_passed": 174,
+    "scope": "Subject-led query variants, contextual event acceptance, actual clip inspection and the existing editor/transport tests."
   },
   "latest_footage_research": {
-    "date": "2026-11-29",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46305011406",
+    "date": "2026-11-30",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46362508306",
     "stage": "research_rehearsal",
     "upload_ready": false,
     "script_words": 1517,
-    "approved_clips": 5,
-    "approved_seconds": 33,
+    "approved_clips": 6,
+    "approved_seconds": 40,
     "scenes_with_footage": 5,
     "total_scenes": 24,
-    "qualification": "These passed the prior actual-excerpt image-quality checks. The production now additionally requires explicit narration relevance.",
+    "qualification": "Six clips passed actual downloaded-excerpt checks including narration relevance. The new archived YouTube copy supplies a verified seven-second League of Nations excerpt.",
     "youtube_candidates_passing_actual_excerpt_check": 0,
     "last_completed_search": {
       "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46301901500",
@@ -169,7 +168,16 @@
     "actual_excerpt_batch_cap_seconds": 60,
     "actual_excerpt_inline_byte_cap": 14680064,
     "narration_generated_for_new_revision": true,
-    "new_full_video_rendered": false
+    "new_full_video_rendered": true,
+    "expanded_subject_search": {
+      "status": "running",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366431260",
+      "query_cap": 400,
+      "metadata_cap": 600,
+      "source_video_review_cap": 24,
+      "scenic_queries": "last resort",
+      "different_year_related_event_context": true
+    }
   },
   "latest_narration": {
     "date": "2026-11-29",
@@ -230,10 +238,77 @@
     "scope": "Complete narration master only, not a video."
   },
   "current_production": {
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46306517904",
-    "stage": "review_cut_in_progress",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46308519079",
+    "stage": "review_cut_complete",
     "upload_ready": false,
     "uses_saved_narration": true,
-    "uses_newer_footage_checkpoint": true
+    "uses_newer_footage_checkpoint": true,
+    "next_research_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366431260"
+  },
+  "latest_review_cut": {
+    "date": "2026-11-29",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46308519079",
+    "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46308519079/artifacts/15329745958",
+    "commit": "cd73035544902da75bfb41573729064d1b5d0ccd",
+    "delivery": {
+      "upload_ready": false,
+      "preview": false,
+      "duration_seconds": 548.3900000000001,
+      "voice": "Charon",
+      "technical_passed": true,
+      "sourcing_passed": false,
+      "review_cut": true,
+      "status": "review_cut",
+      "visual_style": "Complete historical images and real footage, phrase-aligned cuts, discreet dates and no animation",
+      "source_crop": false,
+      "image_animation": false,
+      "outro_seconds": 1.2,
+      "youtube_published": false,
+      "quality_scope": "Encoded-media, timing, speech-verification and provenance checks; no animation-score approval stage"
+    },
+    "quality": {
+      "duration_seconds": 548.4,
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "fps": 30,
+      "script_words": 1517,
+      "narration_seconds": 547.19,
+      "voice": "Charon",
+      "final_audio_lufs": -16.05,
+      "final_audio_true_peak_dbfs": -2.54,
+      "technical_passed": true
+    },
+    "media": {
+      "images": 57,
+      "video_excerpts": 6,
+      "unique_source_urls": 60,
+      "shots": 131,
+      "footage_seconds": 25.667,
+      "footage_fraction": 0.0468,
+      "long_unchanged_images": [],
+      "average_image_foreground_fill": 0.6672
+    },
+    "mixed_audio_listening": {
+      "naturalness": 7,
+      "clarity": 8,
+      "rhythm": 7,
+      "issues": [
+        "Slightly mechanical cadence typical of text-to-speech generation in places."
+      ],
+      "scope": "Sampled Gemini observation, not a retention measurement."
+    },
+    "package_checks": {
+      "passed": true,
+      "title_characters": 56,
+      "description_characters": 4660,
+      "description_budget": 4900,
+      "thumbnail_bytes": 179049,
+      "required_visual_attributions": 22,
+      "grouped_credits": true,
+      "reference_links_in_description": false,
+      "complete_credits_file": "sources-and-credits.txt"
+    }
   }
 }
