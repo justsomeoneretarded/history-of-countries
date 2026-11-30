@@ -296,8 +296,11 @@ def fair_shortlist(candidates,script,limit,excluded=()):
             queried=ident in item.get("query_scene_ids",[])
             if not queried and not match["subject_terms"] and not match["contextual_eligible"]:continue
 
-            ranked.append((min(22,match["score"])+(3 if queried else 0)+quality,item["id"],item))
-        queues[ident]=[r[2] for r in sorted(ranked,key=lambda r:(-r[0],r[1]))]
+            # Compare relation first; a polished but broad source must not outrank
+            # footage whose metadata actually concerns this passage.
+            relation=2 if match["subject_terms"] else 1 if queried else 0
+            ranked.append((relation,min(22,match["score"])+quality,item["id"],item))
+        queues[ident]=[r[3] for r in sorted(ranked,key=lambda r:(-r[0],-r[1],r[2]))]
     result=[];seen=set()
     while len(result)<limit and any(queues.values()):
         for ident in scenes:

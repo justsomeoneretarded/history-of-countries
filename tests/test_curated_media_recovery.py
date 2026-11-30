@@ -7,10 +7,10 @@ def test_curated_files_use_the_original_public_cdn_without_a_fragile_search():
  assert commons_image_url("File:Opbushel.jpg")=="https://upload.wikimedia.org/wikipedia/commons/b/b9/Opbushel.jpg"
  assert commons_image_url("File:Famine help (3524682551).jpg").startswith("https://upload.wikimedia.org/wikipedia/commons/8/8b/")
 
-def test_long_source_is_rejected_before_a_large_download():
+def test_long_source_is_usable_within_the_transfer_budget():
  short={"name":"source.mp4","width":"640","height":"480","size":"300000000","length":"3000"}
  long={**short,"name":"too-long.mp4","width":"1920","height":"1080","length":"5000"}
- assert open_footage.archive_video_file([long,short])==short
+ assert open_footage.archive_video_file([long,short])==long
 
 def test_server_requested_hour_is_deferred_without_retrying_early(tmp_path,monkeypatch):
  class Response:

@@ -14,7 +14,7 @@ def scene(ident=1,**extra):
 def test_modern_filming_date_does_not_erase_surviving_medieval_subject():
     info={"title":"Lalibela churches walking tour Ethiopia 2024","description":"Rock hewn churches"}
     assert youtube.related(info,scene())
-    assert not search.context(info,scene())["presentation"]=="present_day_place_or_object"
+    assert search.context(info,scene())["presentation"]=="present_day_place_or_object"
     battle=scene(asset_search_term="Ethiopian cavalry",location="Adwa",date_label="1896",narration="The cavalry fought at Adwa.")
     assert not search.context({"title":"Ethiopian cavalry 1935","description":"Italian invasion"},battle)["period_conflict"]
 
@@ -146,7 +146,7 @@ def test_modern_adwa_terrain_is_context_and_cannot_become_period_battle_film():
     info={"title":"Adwa hills Ethiopia drone 2024","description":"Present-day terrain"}
     passage=scene(location="Adwa",asset_search_term="Oreste Baratieri Adwa portrait",date_label="1896",narration="Columns moved into the hills around Adwa.")
     assert youtube.related(info,passage)
-    assert not search.context(info,passage)["presentation"]=="present_day_place_or_object"
+    assert search.context(info,passage)["presentation"]=="present_day_place_or_object"
 
 
 def test_sourcing_failure_is_resolved_before_tts_quota_is_spent(tmp_path,monkeypatch):

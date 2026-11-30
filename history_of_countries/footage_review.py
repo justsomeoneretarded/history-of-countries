@@ -48,7 +48,7 @@ def number(value):
 
 def review_windows(info,scenes):
     total=number(info.get("duration",0))
-    if total<6:return []
+    if total<=0:return []
     if total<=210:return [(0.,total)]
     guided=info.get("guided_windows")
     if isinstance(guided,list) and guided:
@@ -57,7 +57,7 @@ def review_windows(info,scenes):
             if not isinstance(pair,(list,tuple)) or len(pair)!=2:continue
             try:a,b=number(pair[0]),number(pair[1])
             except ValueError:continue
-            if 0<=a<b<=total and 6<=b-a<=60 and not any(a<y and b>x for x,y in selected):
+            if 0<=a<b<=total and 0<b-a<=60 and not any(a<y and b>x for x,y in selected):
                 selected.append((a,b))
         if selected:return selected
     terms=set().union(*(words(s.get("asset_search_term","")+" "+s.get("location","")) for s in scenes))
@@ -70,7 +70,7 @@ def review_windows(info,scenes):
             start=max(0.,number(chapter.get("start_time",0)))
             end=min(total,number(chapter.get("end_time",start+60)),start+60)
         except ValueError:continue
-        if end-start>=6:candidates.append((start,end))
+        if end>start:candidates.append((start,end))
     # Include different parts, not a fixed eight-second excerpt.
     for fraction in (.12,.48,.80):
         start=min(max(0.,total*fraction),total-60)

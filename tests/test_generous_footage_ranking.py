@@ -42,3 +42,30 @@ def test_search_and_candidate_admission_do_not_filter_licence_or_access():
     for info in ({"id":"source"},{"id":"source","license":"Standard YouTube License"},
         {"id":"source","availability":"private","has_drm":True}):
         assert youtube.reusable(info)
+
+def test_ranked_choices_encode_into_actual_video_in_the_selected_order(tmp_path,monkeypatch):
+    from history_of_countries import editing
+    from history_of_countries.core import ffmpeg,duration
+    from PIL import Image
+    monkeypatch.setitem(editing.PROFILES,"test",(320,180,30))
+    assets=[]
+    for ident,color,relation in (("context","red","related_context"),("event","blue","exact_event")):
+        movie=tmp_path/(ident+".mp4")
+        ffmpeg("-f","lavfi","-i","color=c="+color+":s=320x180:r=30","-t","2",
+            "-an","-c:v","libx264","-pix_fmt","yuv420p",movie)
+        assets.append({**clip(ident,relation,2),"path":str(movie)})
+    still=tmp_path/"still.png";Image.new("RGB",(320,180),"green").save(still)
+    assets.append({"id":"still","path":str(still),"medium":"photo"})
+    media={"assets":assets,"scenes":{"1":["context","event","still"]}}
+    scene=passage();scene["date_label"]=""
+    shots=planning.shots({"scenes":[scene]},{"scenes":[{"scene_id":1,"duration":6}]},media,{"1":["context","event","still"]})
+    records={asset["id"]:asset for asset in assets}
+    encoded=[editing.render_shot(records[shot["asset_id"]],shot,tmp_path/"shots","test") for shot in shots]
+    movie=tmp_path/"ranked.mp4";editing.concat(encoded,movie)
+    assert duration(movie)==pytest.approx(6,abs=.04)
+    for second,channel in ((.5,2),(2.5,0),(4.5,1)):
+        frame=tmp_path/(str(second)+".png")
+        ffmpeg("-ss",str(second),"-i",movie,"-frames:v","1",frame)
+        with Image.open(frame) as picture:
+            pixel=picture.convert("RGB").getpixel((160,90))
+            assert pixel[channel]>max(value for i,value in enumerate(pixel) if i!=channel)+60

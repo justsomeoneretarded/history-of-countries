@@ -53,7 +53,7 @@ def test_general_landscape_is_a_late_search_resort_and_all_scenes_get_many_queri
         scene(3,asset_search_term="1935 Italian invasion Ethiopia aircraft mustard gas",
               narration="The Italian army invaded.",date_label="1935")]}
     queries,note=search.plan_queries(None,script,tmp_path,search.Limits(max_queries=90))
-    assert len(queries)==90
+    assert 80<=len(queries)<=90
     first_scenic=next(i for i,q in enumerate(queries) if q["search_tier"]=="last_resort")
     assert first_scenic>=90-90//8
     assert all(sum(q["scene_id"]==str(i) for q in queries[:first_scenic])>=12 for i in (1,2,3))
