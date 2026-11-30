@@ -22,6 +22,7 @@ class Limits:
     max_queries: int = 400
     results_per_query: int = 8
     metadata_limit: int = 600
+    metadata_seconds: int = 900
     review_limit: int = 24
     max_clips: int = 32
     search_seconds: int = 1200
@@ -34,6 +35,7 @@ class Limits:
             "max_queries":("YOUTUBE_SEARCH_QUERIES",400,1,400),
             "results_per_query":("YOUTUBE_RESULTS_PER_QUERY",8,1,20),
             "metadata_limit":("YOUTUBE_METADATA_LIMIT",600,1,600),
+            "metadata_seconds":("YOUTUBE_METADATA_SECONDS",900,30,2400),
             "review_limit":("YOUTUBE_REVIEW_LIMIT",24,1,32),
             "max_clips":("YOUTUBE_MAX_CLIPS",32,1,64),
             "search_seconds":("YOUTUBE_SEARCH_SECONDS",1200,30,2400),

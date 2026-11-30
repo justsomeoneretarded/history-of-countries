@@ -62,7 +62,7 @@ concurrency:
 jobs:
   video:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 240
     env:
       PYTHONUNBUFFERED: '1'
       HF_HUB_DISABLE_XET: '1'
@@ -127,10 +127,21 @@ jobs:
         run: python scripts/request.py restore
       - name: Wait for the requested footage research
         if: env.EXTRA_FOOTAGE_RUN != ''
-        timeout-minutes: 100
+        timeout-minutes: 200
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run watch "$EXTRA_FOOTAGE_RUN" --repo "$GITHUB_REPOSITORY" --interval 30 --exit-status
+        run: |
+          gh run watch "$EXTRA_FOOTAGE_RUN" --repo "$GITHUB_REPOSITORY" --interval 30
+          footage_result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$EXTRA_FOOTAGE_RUN" --jq .conclusion)
+          case "$footage_result" in
+            success|failure|timed_out)
+              echo "Research ended with $footage_result; available checkpoints will be validated."
+              ;;
+            *)
+              echo "Research did not provide a resumable completion: $footage_result"
+              exit 1
+              ;;
+          esac
       - name: Recover newer inspected footage
         if: env.EXTRA_FOOTAGE_RUN != ''
         uses: actions/download-artifact@v4

@@ -31,7 +31,7 @@ concurrency:
 jobs:
   research:
     runs-on: ubuntu-24.04
-    timeout-minutes: 110
+    timeout-minutes: 180
     env:
       PYTHONUNBUFFERED: '1'
       HF_HOME: ${{ github.workspace }}/work/models/huggingface

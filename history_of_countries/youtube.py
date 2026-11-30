@@ -301,9 +301,15 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
         save_json(path,{"checked_at":time.time(),"info":last})
         return last,error
     blocked=0;blocked_streak=0
+    metadata_started=time.monotonic()
+    reserve=min(2100.,max(0.,deadline-metadata_started)*.6)
+    metadata_deadline=min(metadata_started+limits.metadata_seconds,deadline-reserve)
+    counters["metadata_budget_seconds"]=round(max(0.,metadata_deadline-metadata_started),1)
     with ThreadPoolExecutor(max_workers=limits.workers) as pool:
         for index in range(0,len(shortlist),limits.workers):
-            if time.monotonic()>deadline:break
+            if time.monotonic()>metadata_deadline:
+                counters["metadata_stopped_for_review_reserve"]=True
+                break
             for info,error in pool.map(metadata_for,shortlist[index:index+limits.workers]):
                 counters["metadata_inspected"]+=1
                 blocked_streak=blocked_streak+1 if info.get("player_access")=="authentication_required" else 0
