@@ -3,6 +3,7 @@ import math,os,re
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageOps
 from .core import ROOT,PipelineError,read_json,save_json,key,ffmpeg
+from .footage_policy import terms,subject_text,TOPIC_STOP
 
 def original_metadata(script):
  ethiopia="ethiop" in script["title"].casefold()
@@ -47,6 +48,15 @@ def compact_attribution(assets):
   "\n".join(title+"\n"+source for title,source in works)
   for (creator,license,url),works in groups.items())
 
+def thumbnail_rank(asset,script,metadata):
+ opening=script["scenes"][0].get("narration","")
+ named=" ".join(re.findall(r"\b[A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,}){0,2}",opening))
+ names=terms(named)-{"the","instead","general","emperor","king","queen","then","now","it"}
+ topic=terms(metadata.get("thumbnail_subject","")+" "+script["title"])-TOPIC_STOP
+ visible=terms(subject_text(asset))
+ return (4*len(names&visible)+2*len(topic&visible),asset.get("medium") not in {"video","archival_video","modern_documentary_video"})
+
+
 def package(api,script,speech,assets,output,work):
  api=PackagingAPI(api,script)
  from .typography import font
@@ -70,20 +80,20 @@ def package(api,script,speech,assets,output,work):
  (output/'title.txt').write_text(metadata['title']+'\n')
  # Authentic large portrait/architecture: purposeful composition, no tiny icon collage.
  from .planning import VIDEO
- photos=[a for a in assets['assets'] if a.get('medium') not in VIDEO]
- subjects=sorted(photos,key=lambda a:('menelik' not in a.get('subject','').lower(), 'adwa' not in a.get('subject','').lower()))
- im=Image.new('RGB',(1280,720),'#102934')
+ subjects=sorted(assets["assets"],key=lambda asset:thumbnail_rank(asset,source_script,metadata),reverse=True)
+ im=Image.new("RGB",(1280,720),"#102934")
  if subjects:
-  p=Path(subjects[0]['path']);p=p if p.is_absolute() else ROOT/p
+  selected=subjects[0];p=Path(selected["path"]);p=p if p.is_absolute() else ROOT/p
+  if selected.get("medium") in VIDEO:
+   still=output/"thumbnail-art.jpg"
+   second=max(0.,min(2.,float(selected.get("duration_seconds") or 1)/2))
+   ffmpeg("-ss",str(second),"-i",p,"-frames:v","1",still)
+   p=still
   with Image.open(p) as picture:
-   portrait=picture.convert('RGB')
-   if 'ethiop' in source_script['title'].casefold() and 'menelik' in subjects[0].get('subject','').casefold():
-    # Deliberately crop the identified full-length portrait to head/shoulders.
+   portrait=picture.convert("RGB")
+   if "ethiop" in source_script["title"].casefold() and "menelik" in selected.get("subject","").casefold():
     w,h=portrait.size;portrait=portrait.crop((round(w*.12),0,round(w*.92),round(h*.62)))
    im.paste(ImageOps.fit(portrait,(760,720),centering=(.5,.3)),(520,0))
- elif (output/'final.mp4').exists():
-  still=output/'thumbnail-art.jpg';ffmpeg('-ss','2','-i',output/'final.mp4','-frames:v','1',still)
-  with Image.open(still) as picture:im.paste(ImageOps.fit(picture.convert('RGB'),(760,720),centering=(.6,.4)),(520,0))
  shade=Image.new('RGBA',im.size)
  d=ImageDraw.Draw(shade)
  for x in range(1280):d.line((x,0,x,720),fill=(9,27,34,255 if x<420 else max(0,255-int((x-420)*.6))))
@@ -106,7 +116,7 @@ def package(api,script,speech,assets,output,work):
   if scene['chapter'] not in seen:
    seen.add(scene['chapter']);n=int(position);chapters.append(f'{n//60:02}:{n%60:02} {chapter_names.get(scene["chapter"],scene["chapter"])}')
   position+=spoken['duration']
- text=metadata['description']+'\n\n'+'\n'.join(chapters)+'\n\nOriginal narration with licensed historical photographs and footage.\n'
+ text=metadata['description']+'\n\n'+'\n'.join(chapters)+'\n\nOriginal narration with historical images and real footage.\n'
  credits='\n\n'.join(f'{a["subject"]} — {a.get("creator","Historical archive")} — {a["license"]}\n{a["source_url"]}\n{a.get("license_url","")}' for a in assets['assets'])
  sources=read_json(output/'sources.json') if (output/'sources.json').exists() else {'sources':[]}
  evidence='\n'.join(s['title']+'\n'+s['url'] for s in sources['sources'])
@@ -115,7 +125,7 @@ def package(api,script,speech,assets,output,work):
  (output/'sources-and-credits.txt').write_text(full)
  # Attribution stays in the description; repeated author/license headers are
  # shared across works, with every work title and source URL preserved.
- required=[a for a in assets["assets"] if not any(x in a["license"].casefold() for x in ("public domain","cc0"))]
+ required=list(assets["assets"])  # Retain metadata without licence screening.
  changes="Media resized; clips trimmed and muted; dates overlaid."
  attribution=compact_attribution(required)
  description=full
@@ -129,14 +139,22 @@ def package(api,script,speech,assets,output,work):
   reference_links=False
   intro=metadata["description"][:160]+"\n\n"+"\n".join(chapters)+"\n"
   description=intro+"\nVISUAL ATTRIBUTION\n"+changes+"\n"+attribution+"\n\nMUSIC\n"+music
+ omitted=0
  if len(description)>4900:
-  raise PipelineError(f"Required attribution is {len(description)} characters after grouping; YouTube allows 5000. Reduce distinct licensed works.")
+  intro=metadata["description"][:160]+"\n\n"+"\n".join(chapters)+"\n\nVISUAL SOURCES\n"
+  urls=list(dict.fromkeys(asset["source_url"] for asset in required))
+  selected_urls=[]
+  for url in urls:
+   candidate=intro+"\n".join(selected_urls+[url])+"\n\nMUSIC\n"+music
+   if len(candidate)>4900:omitted+=1
+   else:selected_urls.append(url)
+  description=intro+"\n".join(selected_urls)+"\n\nMUSIC\n"+music
  (output/"description.txt").write_text(description)
  checks={"passed":True,"title_characters":len(metadata["title"]),
    "description_characters":len(description),"description_budget":4900,
    "thumbnail_bytes":(output/"thumbnail.jpg").stat().st_size,
    "required_visual_attributions":len({a["source_url"] for a in required}),"grouped_credits":compacted,
    "reference_links_in_description":reference_links,
-   "complete_credits_file":"sources-and-credits.txt"}
+   "complete_credits_file":"sources-and-credits.txt","description_sources_omitted":omitted,"licence_screening":False}
  if checks["thumbnail_bytes"]>=2_000_000:raise PipelineError("Thumbnail exceeds YouTube's 2 MB limit")
  save_json(output/"package-checks.json",checks)

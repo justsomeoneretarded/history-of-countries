@@ -118,7 +118,7 @@ def _local_order(script,media,speech):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v9-generous-ranked-footage",script,[s["duration"] for s in speech["scenes"]],
+    fingerprint=key("simple-order-v10-shared-passage-context",script,[s["duration"] for s in speech["scenes"]],
       [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection")} for a in media["assets"]],media["scenes"])
     path=directory/"storyboard.json"
     if path.exists():
@@ -163,7 +163,9 @@ def shots(script,speech,media,orders,fps=30):
     spoken={str(s["scene_id"]):s for s in speech["scenes"]}
     records={a["id"]:a for a in media["assets"]}
     result=[];position=0.;cursor=0;video_frames={}
+    previous_asset=None
     for scene in script["scenes"]:
+        scene={**scene,"_topic_title":script.get("title","")}
         ident=str(scene["scene_id"]);audio=spoken[ident]
         seconds=float(audio["duration"]);end=round((position+seconds)*fps)
         cuts=_cuts(audio,fps,end-cursor);ids=orders.get(ident,[])
@@ -182,7 +184,10 @@ def shots(script,speech,media,orders,fps=30):
                     available=frames-video_frames.get(aid,0)
                     if available>0:videos.append((aid,available))
                 if videos:
-                    aid,available=max(videos,key=lambda pair:relation_rank(records[pair[0]],scene,cue))
+                    def choice(pair):
+                        rank=relation_rank(records[pair[0]],scene,cue)
+                        return (*rank[:2],int(pair[0]!=previous_asset),*rank[2:])
+                    aid,available=max(videos,key=choice)
                     part_end=min(finish,begin+available)
                     source_start=video_frames.get(aid,0)/fps
                     video_frames[aid]=video_frames.get(aid,0)+part_end-begin
@@ -197,6 +202,7 @@ def shots(script,speech,media,orders,fps=30):
                     "music_mood":"neutral" if scene["chapter"]=="Roots" else "somber" if scene.get("bg_music_mood")=="reflective" else "tense" if scene.get("bg_music_mood")=="tense" else "neutral",
                     "events":[],"source_start":source_start,
                     "relevance_rank":list(relation_rank(records[aid],scene,cue)) if records[aid].get("medium") in VIDEO else None})
+                previous_asset=aid
                 begin=part_end
         position+=seconds;cursor=end
     return result

@@ -156,7 +156,7 @@ def subject_queries(scene,title):
     for width in (2,3):
         values += [name+" "+" ".join(parts[i:i+width]) for i in range(max(0,len(parts)-width+1))]
     values += [subject+" "+ending for ending in ("archival film","historical footage","unedited","camera footage",
-        "silent film","archive footage","recording","documentary","original film","stock footage")]
+        "video recording","archive footage","recording","documentary","original film","stock footage")]
     return list(dict.fromkeys(" ".join(q.split()) for q in values if q.strip()))
 
 def deterministic_queries(script):

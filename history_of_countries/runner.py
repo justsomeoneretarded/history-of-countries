@@ -132,7 +132,7 @@ def run(request,work,output):
     script=read_json(work/"script.json")
     if request["phase"]!="voice":
         media_script={**script,"scenes":script["scenes"][:3]} if request["phase"]=="preview" else script
-        bootstrap.ensure(script["title"])
+        bootstrap.ensure(script["title"]+" "+script.get("summary",""))
         catalogue=media.build(media_script,work/"media",use_youtube=request["youtube"],youtube_urls=request["youtube_urls"])
         if request["phase"]=="full" and request["youtube"]:
             feasibility=sourcing.preflight(catalogue,request["minutes"])

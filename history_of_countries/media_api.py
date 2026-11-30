@@ -164,9 +164,8 @@ def portable_schema(value):
 
 
 def json_text(raw,model):
- """Allow only a complete optional Markdown JSON fence on plain-text Gemma."""
- if model not in GEMMA_MODELS:return raw
- raw=raw.strip();lines=raw.splitlines();fence=chr(96)*3
+ """Normalize only a complete optional JSON fence; never repair incomplete output."""
+ raw=raw.lstrip("\ufeff").strip();lines=raw.splitlines();fence=chr(96)*3
  if len(lines)>=3 and lines[0].strip().lower() in (fence,fence+'json') and lines[-1].strip()==fence:
   return '\n'.join(lines[1:-1])
  return raw

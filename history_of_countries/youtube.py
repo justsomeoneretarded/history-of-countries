@@ -90,6 +90,10 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
         except (PipelineError,ValueError,KeyError):pass
         target.unlink(missing_ok=True)
     factory=ydl_factory or YoutubeDL
+    if ydl_factory is None:
+        # Register providers once before parallel searches; plugin loading is not thread-safe.
+        with factory(_options()):
+            pass  # Constructor initializes plugins; no source or access request.
     # Match Top10: native video+audio first, then cut the approved visual interval locally.
     selector=lambda cap:f"bv[height<={cap}]+ba/b[height<={cap}]"
     settings={**_options(route),"skip_download":False,"format":selector(height),

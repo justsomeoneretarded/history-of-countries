@@ -1,23 +1,34 @@
-"""Generous admission and comparative relevance; ranking never rejects a clip."""
+"""Broad availability; compare relevance without rejecting lower-ranked material."""
 import math
 import re
-
-VERSION = "generous-footage-v1"
-RELATION = {"exact_event": 4, "same_subject": 3, "related_context": 2, "general_context": 1}
-
-def relation_rank(asset, scene, cue=""):
-    """Compare usable alternatives for this passage, without an eligibility cutoff."""
-    inspection = asset.get("inspection", {})
-    relation = inspection.get("relation")
+VERSION="generous-footage-v1"
+RELATION={"exact_event":4,"same_subject":3,"related_context":2,"general_context":1}
+TOPIC_STOP={"the","entire","history","story","rise","fall","and","of","battle","war","explained","documentary"}
+def terms(value):
+    return set(re.findall(r"[a-z0-9]{3,}",str(value).casefold()))
+def subject_text(asset):
+    return " ".join(str(asset.get(k,"")) for k in ("subject","title","context"))+" "+" ".join((asset.get("tags") or []))
+def topic_overlap(asset,title):
+    primary=terms(title)-TOPIC_STOP
+    return len(primary&terms(subject_text(asset)))/max(1,len(primary))
+def static_backdrop(asset):
+    description=str(asset.get("subject",""))+" "+str(asset.get("inspection",{}).get("presentation",""))
+    return bool(re.search(r"static.{0,55}(?:screen|podcast|graphic)|audio.{0,35}(?:podcast|backdrop)|waveform",description,re.I))
+def relation_rank(asset,scene,cue=""):
+    inspection=asset.get("inspection",{});relation=inspection.get("relation")
     if relation not in RELATION:
-        relation = "exact_event" if inspection.get("presentation") == "period_event" else "same_subject" if inspection.get("presentation") in {"surviving_object", "present_day_place"} else "related_context"
-    terms = set(re.findall(r"[a-z0-9]{3,}", (cue or scene.get("narration", "")).casefold()))
-    visible = set(re.findall(r"[a-z0-9]{3,}", " ".join(str(asset.get(k, "")) for k in ("subject", "title", "context")).casefold()))
-    overlap = len(terms & visible) / max(1, len(terms))
-    score = inspection.get("relevance_score", 50)
-    if type(score) not in (int, float) or not math.isfinite(score): score = 50
-    shape = float(asset.get("width") or 0) / max(1, float(asset.get("height") or 1))
-    return (RELATION[relation], overlap, max(0, min(100, score)), -abs(shape - 16/9))
-
-def ranked_clips(assets, scene, cue=""):
-    return sorted(assets, key=lambda asset: relation_rank(asset, scene, cue), reverse=True)
+        relation="exact_event" if inspection.get("presentation")=="period_event" else "same_subject" if inspection.get("presentation") in {"surviving_object","present_day_place"} else "related_context"
+    primary=topic_overlap(asset,scene.get("_topic_title",""));origin=inspection.get("scene_id")
+    if origin is not None and str(origin)!=str(scene.get("scene_id")) and relation=="exact_event":
+        relation="same_subject" if primary else "related_context"
+    elif relation=="related_context" and primary:relation="same_subject"
+    # A podcast's static backdrop stays available as a lower-ranked picture.
+    if static_backdrop(asset):relation="general_context"
+    wanted=terms(cue or scene.get("narration",""));visible=terms(subject_text(asset))
+    overlap=len(wanted&visible)/max(1,len(wanted))
+    score=inspection.get("relevance_score",50)
+    if type(score) not in (int,float) or not math.isfinite(score):score=50
+    shape=float(asset.get("width") or 0)/max(1,float(asset.get("height") or 1))
+    return (RELATION[relation],primary,overlap,max(0,min(100,score)),-abs(shape-16/9))
+def ranked_clips(assets,scene,cue=""):
+    return sorted(assets,key=lambda asset:relation_rank(asset,scene,cue),reverse=True)

@@ -63,3 +63,27 @@ def test_many_licensed_images_keep_all_titles_authors_sources_and_licenses_withi
     report=json.loads((output/"package-checks.json").read_text())
     assert report["passed"] and report["required_visual_attributions"]==32
     assert report["grouped_credits"] is True
+
+def test_thumbnail_prefers_the_named_subject_over_first_generic_image():
+    from history_of_countries.packaging import thumbnail_rank
+    script={"title":"Bill Ackman","scenes":[{"narration":"Bill Ackman's position is collapsing."}]}
+    metadata={"thumbnail_subject":"BILL ACKMAN"}
+    bank={"subject":"United States Branch Bank, Wall Street","medium":"photo"}
+    person={"subject":"Bill Ackman speaking in an interview","medium":"video"}
+    assert thumbnail_rank(person,script,metadata)>thumbnail_rank(bank,script,metadata)
+
+def test_large_source_list_does_not_prevent_a_finished_package(tmp_path):
+    picture=tmp_path/"source.jpg";Image.new("RGB",(640,360),"#765b3a").save(picture)
+    output=tmp_path/"output";output.mkdir();work=tmp_path/"work";work.mkdir()
+    script={"title":"A biography","summary":"A short description.",
+      "scenes":[{"scene_id":1,"chapter":"Hook","date_label":"2020","narration":"A consequential decision."}]}
+    assets={"assets":[{"id":str(i),"path":str(picture),"subject":"Context source "+str(i),
+      "medium":"photo","creator":"Source creator "+str(i),"license":"Not screened",
+      "source_url":"https://example.test/source/"+str(i)+"/"+"x"*70} for i in range(80)]}
+    package(None,script,{"scenes":[{"duration":12}]},assets,output,work)
+    from history_of_countries.core import read_json
+    assert len((output/"description.txt").read_text())<=4900
+    assert all(asset["source_url"] in (output/"sources-and-credits.txt").read_text() for asset in assets["assets"])
+    report=read_json(output/"package-checks.json")
+    assert report["passed"] and report["description_sources_omitted"]>0
+    assert "licensed historical" not in (output/"description.txt").read_text()

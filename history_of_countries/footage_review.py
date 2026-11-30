@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from .core import PipelineError,key,read_json,save_json,ffmpeg
 from .gemini import QuotaDeferred
-from .media_api import portable_schema
+from .media_api import portable_schema,json_text
 from .footage_search import context,contextual_match,words,PLACE_WORDS
 from .footage_frames import contact_sheet
 
@@ -158,7 +158,7 @@ def _call(api,parts,payload):
           "generationConfig":{"temperature":.15,"maxOutputTokens":9000,"responseMimeType":"application/json",
                               "responseJsonSchema":portable_schema(SCHEMA),"thinkingConfig":{"thinkingLevel":"LOW"}}}
     response=api.request(model,"models/"+model+":generateContent",body,"text")
-    return json.loads("".join(p.get("text","") for p in response["candidates"][0]["content"]["parts"] if not p.get("thought")))
+    return json.loads(json_text("".join(p.get("text","") for p in response["candidates"][0]["content"]["parts"] if not p.get("thought")),model))
 
 def local_video_parts(source,windows,directory,payload):
     """Small actual-video inputs; preserve absolute source-time mappings."""

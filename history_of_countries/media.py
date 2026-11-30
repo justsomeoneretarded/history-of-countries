@@ -6,7 +6,7 @@ import re
 import time
 import requests
 from PIL import Image
-from .core import ROOT,PipelineError,key,read_json,save_json
+from .core import ROOT,PipelineError,key,read_json,save_json,ffmpeg
 from .documentary_assets import catalog,_download_image
 from .generic_assets import subject_terms,GENERIC_SUBJECT
 from . import youtube,footage
@@ -80,6 +80,39 @@ def commons(script,directory,current,session=None,max_queries=48):
             status.append({"provider":"Wikimedia Commons","query":query,"status":"unavailable","reason":type(exc).__name__})
     return {"assets":assets,"scenes":mapping,"provider_status":status}
 
+def share_context(script,catalogue,directory):
+    """Source assignments guide ranking; they never prevent broader reuse."""
+    directory=Path(directory)/"video-stills";directory.mkdir(parents=True,exist_ok=True)
+    frames=[];known={asset["id"] for asset in catalogue["assets"]}
+    for asset in list(catalogue["assets"]):
+        if asset.get("medium") not in {"video","archival_video","modern_documentary_video"}:continue
+        aid="frame-"+key(asset["id"],asset.get("sha256",""))
+        if aid in known:continue
+        target=directory/(aid+".jpg")
+        try:
+            if not target.exists():
+                second=max(0.,min(float(asset.get("duration_seconds") or asset.get("duration") or 1)/2,3.))
+                ffmpeg("-ss",str(second),"-i",asset["path"],"-frames:v","1",target,timeout=60)
+            with Image.open(target) as picture:width,height=picture.size
+            frames.append({**asset,"id":aid,"path":str(target.resolve()),"medium":"documentary_photo",
+                "subject":asset.get("subject",asset.get("title","Source footage"))+" — still frame",
+                "width":width,"height":height,"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),
+                "derived_from_video":asset["id"],"provider":asset.get("provider","Video")+" frame","duration_seconds":None})
+            known.add(aid)
+        except (PipelineError,OSError,ValueError) as exc:
+            catalogue.setdefault("provider_status",[]).append({"provider":"Video still fallback","source_id":asset["id"],
+                "status":"unavailable","reason":type(exc).__name__})
+    catalogue["assets"].extend(frames)
+    from .footage_policy import relation_rank
+    original={ident:list(ids) for ident,ids in catalogue.get("scenes",{}).items()}
+    for scene in script["scenes"]:
+        ident=str(scene["scene_id"]);context={**scene,"_topic_title":script.get("title","")}
+        ranked=sorted(catalogue["assets"],key=lambda asset:relation_rank(asset,context),reverse=True)
+        catalogue.setdefault("scenes",{})[ident]=[asset["id"] for asset in ranked]
+    catalogue["routing"]={"policy":"shared_context_ranked_per_passage","original_assignments":original,
+        "derived_still_frames":len(frames),"scope":"One source review only; no second clip inspection or sentence/date gate."}
+    return catalogue
+
 def build(script,directory,use_youtube=True,youtube_urls=(),fetch=True):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
     result=catalog(script,directory,fetch=fetch)
@@ -87,12 +120,6 @@ def build(script,directory,use_youtube=True,youtube_urls=(),fetch=True):
         _merge(result,curated(script,directory))
         extra=commons(script,directory,result["scenes"])
         _merge(result,extra)
-        people=[]
-        for scene in script["scenes"]:
-            for name in ("Tewodros","Yohannes"):
-                if re.search(r"\b"+name+r"\b",scene["narration"],re.I):
-                    people.append({**scene,"asset_search_term":name+" Ethiopia portrait"})
-        if people:_merge(result,commons({**script,"scenes":people},directory/"people",{},max_queries=4))
         missing=[s for s in script["scenes"] if not result["scenes"].get(str(s["scene_id"]))]
         if missing:
             contextual={**script,"scenes":[{**s,"asset_search_term":(s.get("location","").split(" and ")[0] or country_name(script["title"]))} for s in missing]}
@@ -101,19 +128,7 @@ def build(script,directory,use_youtube=True,youtube_urls=(),fetch=True):
             researched=footage.discover(script,directory,youtube_urls)
             _merge(result,researched)
             result["footage_research"]=researched.get("summary",{})
-    # A present-day landscape is useful for the closing reflection, separate
-    # from the actual Pretoria agreement. It is never presented as war footage.
-    for scene in script["scenes"]:
-        if scene.get("chapter")=="Aftermath" and "2022" in scene.get("date_label","") and re.search(r"\b(?:ethiopia|country|unity)\b",scene["narration"],re.I):
-            candidates=[a for a in result["assets"] if a.get("medium")=="modern_documentary_photo" and
-                        any(place in a.get("subject","").casefold() for place in ("dizi highlands","simien"))]
-            landscapes=[]
-            for asset in candidates:
-                with Image.open(asset["path"]) as picture:
-                    ratio=picture.width/picture.height/(16/9)
-                if min(ratio,1/ratio)>=.75:landscapes.append(asset["id"])
-            if not landscapes:landscapes=[a["id"] for a in candidates]
-            result["scenes"][str(scene["scene_id"])]=list(dict.fromkeys(result["scenes"].get(str(scene["scene_id"]),[])+landscapes))
+    share_context(script,result,directory)
     # Every spoken scene must have real relevant media. No generated placeholder.
     missing=[s["scene_id"] for s in script["scenes"] if not result["scenes"].get(str(s["scene_id"]))]
     for asset in result["assets"]:
