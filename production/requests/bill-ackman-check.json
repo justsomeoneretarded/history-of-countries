@@ -1,0 +1,12 @@
+{
+  "title": "Bill Ackman",
+  "brief": "Produce an original, absorbing biography of Bill Ackman's investing career through the end of 2024, centered on conviction, concentrated bets, public battles and consequences. Open inside the Valeant collapse, then rewind to Gotham Partners and the creation of Pershing Square. Explain the MBIA campaign, Target, Herbalife, Valeant, the 2020 credit hedge and the subsequent recovery in plain language. Make short selling and hedging understandable through actual decisions rather than a glossary. Give opponents and outcomes their proper context; distinguish Ackman's arguments from established results. Use varied conversational narration and understated original wit, without hype or invented dialogue. This is a business biography, not a country history. Use real footage of Ackman, the relevant companies, interviews, workplaces and related financial context. Broader useful footage is welcome when exact material is unavailable; select the closest event-related alternative when several options exist. Whole images, minimal dates, no artificial image motion.",
+  "minutes": 8.75,
+  "voice": "Charon",
+  "youtube": true,
+  "youtube_urls": [],
+  "phase": "full",
+  "review_cut": false,
+  "editorial_draft": null,
+  "purpose": "Live end-to-end general-topic test, comparable length and voice to the Adwa test; no manual factual-approval gate."
+}
