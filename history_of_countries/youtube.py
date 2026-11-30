@@ -75,6 +75,11 @@ def download_excerpt(info,start,end,target,height=1080,ydl_factory=None):
             return path
         except Exception as exc:
             failures.append(route+":"+download_failure_reason(exc))
+    if reusable(info):
+        try:
+            from .open_footage import youtube_archive_excerpt
+            return youtube_archive_excerpt(info,start,end,target)
+        except Exception as exc:failures.append("public_archive_copy:"+download_failure_reason(exc))
     raise PipelineError("Public footage download failed ("+", ".join(failures)+")") from None
 
 def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,route="direct"):
@@ -283,14 +288,16 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                 counters["metadata_inspected"]+=1
                 blocked_streak=blocked_streak+1 if info.get("player_access")=="authentication_required" else 0
                 if info.get("player_access")=="authentication_required":
-                    blocked+=1;status.append({"provider":"YouTube","video_id":info["id"],"status":"unavailable","reason":"authentication_required_on_hosted_runner"})
-                elif error:status.append({"video_id":info["id"],"status":"unavailable","reason":error})
-                elif not reusable(info):status.append({"video_id":info["id"],"status":"skipped","reason":"Explicit reusable CC BY license not established"})
+                    blocked+=1;status.append({"provider":"YouTube","video_id":info["id"],"status":"notice","reason":"player_authentication_required"})
+                if error and not reusable(info):
+                    status.append({"video_id":info["id"],"status":"unavailable","reason":error})
+                elif not reusable(info):
+                    status.append({"video_id":info["id"],"status":"skipped","reason":"Explicit reusable CC BY license not established"})
                 elif not isinstance(info.get("duration"),(int,float)) or not 6<=info["duration"]<=7200:
                     status.append({"video_id":info["id"],"status":"skipped","reason":"Source outside bounded inspection duration"})
-                elif not info.get("public_format_count"):
-                    status.append({"provider":"YouTube","video_id":info["id"],"status":"unavailable","reason":"no_downloadable_public_formats"})
                 else:
+                    if not info.get("public_format_count"):
+                        status.append({"provider":"YouTube","video_id":info["id"],"status":"notice","reason":"player_formats_unconfirmed_actual_acquisition_required"})
                     info["documentary_title"]=script["title"]
                     metadata.append(info);counters["eligible_cc_candidates"]+=1
                 checkpoint()
@@ -356,6 +363,12 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                         "acquisition":read_json(path.with_suffix(".acquisition.json")) if path.with_suffix(".acquisition.json").exists() else {},
                         "duration_seconds":min(b-a,float(meta["format"]["duration"])),
                         "sha256":hashlib.sha256(path.read_bytes()).hexdigest()}
+                mirror=record["acquisition"].get("mirror")
+                if mirror:
+                    record["original_source_url"]=record["source_url"]
+                    record.update({k:mirror[k] for k in ("source_url","title","creator","license","license_url")})
+                    record["provider"]="YouTube source / Internet Archive copy"
+                    record["discovered_via"]="YouTube"
                 assets.append(record);assignments.setdefault(str(segment["scene_id"]),[]).append(ident)
                 status.append({"video_id":info["id"],"status":"available","scene_id":segment["scene_id"],
                                "source_start":a,"source_end":b,"presentation":segment["presentation"]})
@@ -381,7 +394,7 @@ def reusable_discovery(previous,script,directory):
             if hashlib.sha256(path.read_bytes()).hexdigest()!=asset.get("sha256"):return False
             inspected=asset.get("inspection",{})
             if inspected.get("camera_origin")!="recorded_camera" or inspected.get("clean_frame") is not True:return False
-            source=video_id(asset["source_url"])
+            source=video_id(asset.get("original_source_url") or asset["source_url"])
             if reports.get(source,{}).get("source_kind") not in {"camera","mixed"}:return False
         return True
     except (KeyError,ValueError,TypeError,OSError,PipelineError):return False
@@ -423,7 +436,7 @@ def bounded(script,directory,urls=(),timeout=None):
             print("Reusing inspected camera footage for the same script; hashes and paths verified.",flush=True)
             return previous
     request=directory/"request.json"
-    probes=[asset["source_url"] for asset in (previous or {}).get("assets",[])] if previous and reusable_discovery(previous,script,directory) else []
+    probes=[asset.get("original_source_url") or asset["source_url"] for asset in (previous or {}).get("assets",[])] if previous and reusable_discovery(previous,script,directory) else []
     save_json(request,{"script":script,"urls":list(urls),"access_urls":list(dict.fromkeys(probes))[:3]})
     # A failed new attempt must never publish an old country/script discovery.
     save_json(directory/"discovery.json",{"version":VERSION,"script_fingerprint":key(script),

@@ -116,6 +116,35 @@ def archive_video_file(files):
         candidates.append(((width*height,height,efficient,-size),item))
     return max(candidates,key=lambda row:row[0])[1] if candidates else None
 
+def youtube_archive_excerpt(info,start,end,target):
+    """Use a separately public, explicitly reusable archive copy of the same work."""
+    ident=str(info.get("id",""))
+    if not re.fullmatch(r"[A-Za-z0-9_-]{11}",ident):raise PipelineError("Invalid public source ID")
+    target=Path(target);target.parent.mkdir(parents=True,exist_ok=True)
+    root=target.parent.parent/"source-cache";root.mkdir(parents=True,exist_ok=True)
+    archive_id="youtube-"+ident
+    session=requests.Session();session.headers.update({"User-Agent":UA})
+    data=fetch_json(session,"https://archive.org/metadata/"+archive_id,None,root/(archive_id+".json"))
+    metadata=data.get("metadata",{});rights=archive_rights(metadata)
+    if not rights:raise PipelineError("Public archive copy has no explicit reusable rights declaration")
+    chosen=archive_video_file(data.get("files",[]))
+    if not chosen:raise PipelineError("Public archive copy has no movie within byte/time limits")
+    source=stream_file(session,"https://archive.org/download/"+archive_id+"/"+quote(chosen["name"],safe="/"),
+        root/(archive_id+Path(chosen["name"]).suffix))
+    measured=probe(source);stream=next((s for s in measured["streams"] if s.get("codec_type")=="video"),{})
+    if int(stream.get("width",0))<480 or int(stream.get("height",0))<270:
+        raise PipelineError("Public archive copy resolution is below 480 by 270")
+    if float(measured["format"]["duration"])+.05<end:raise PipelineError("Public archive copy does not contain the requested interval")
+    ffmpeg("-ss",str(start),"-i",source,"-t",str(end-start),"-an","-c:v","libx264",
+           "-preset","veryfast","-crf","20","-pix_fmt","yuv420p","-movflags","+faststart",target,timeout=180)
+    creator=metadata.get("creator") or "Creator identified on archive page"
+    if isinstance(creator,list):creator=" / ".join(map(str,creator))
+    record={"method":"public_archive_copy_then_local_cut","source_id":ident,"start":start,"end":end,
+            "mirror":{"source_url":"https://archive.org/details/"+archive_id,"title":clean(metadata.get("title",info.get("title",ident))),
+                      "creator":clean(creator),**rights}}
+    save_json(target.with_suffix(".acquisition.json"),record)
+    return target
+
 def archive_seeds(script):
     if "ethiop" not in script["title"].casefold():return {}
     path=ROOT/"assets/footage/catalog.json";result={}

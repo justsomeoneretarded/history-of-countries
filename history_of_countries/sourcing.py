@@ -43,7 +43,7 @@ def assess(script,catalog,shots,required=True):
         if asset.get("medium") in VIDEO:
             actual=max(0.,seconds-float(shot.get("outro_hold_seconds",0)))
             moving+=actual;covered.add(str(shot["scene_id"]))
-            if asset.get("provider")=="YouTube Creative Commons":youtube_seconds+=actual
+            if asset.get("provider")=="YouTube Creative Commons" or asset.get("discovered_via")=="YouTube":youtube_seconds+=actual
             current=None
         else:
             if current and current["asset_id"]==shot["asset_id"] and abs(current["end"]-shot["global_start"])<.05:

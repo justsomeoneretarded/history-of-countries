@@ -73,7 +73,7 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
     save_json(output/"media-discovery.json",{"provider_status":catalog.get("provider_status",[]),
       "used_images":len([i for i in used if records[i].get("medium") not in planning.VIDEO]),
       "used_videos":len([i for i in used if records[i].get("medium") in planning.VIDEO]),
-      "used_youtube_videos":len([i for i in used if records[i].get("provider")=="YouTube Creative Commons"]),
+      "used_youtube_videos":len([i for i in used if records[i].get("provider")=="YouTube Creative Commons" or records[i].get("discovered_via")=="YouTube"]),
       "deep_search":catalog.get("footage_research",{})})
     full=profile=="cinematic" and (request or {}).get("phase")=="full"
     if full and not .9*float(request["minutes"])*60<=narration_seconds<=1.1*float(request["minutes"])*60:raise PipelineError("The full narration missed the target duration")
@@ -84,8 +84,11 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
         save_json(output/"search-terms.json",{"youtube_plan":plan,"provider_search_outcomes":outcomes,
                   "scope":"Saved planned queries plus recorded search outcomes; planned is not the same as successfully searched."})
         lines=["YOUTUBE SEARCH PLAN","Planned terms; see search-terms.json for recorded outcomes.",""]
-        lines += [f'Scene {row["scene_id"]} [{row.get("search_tier","subject")}]: {row["query"]}'
-                  for row in plan.get("queries",[])]
+        for scene in script["scenes"]:
+            ident=str(scene["scene_id"]);lines.append("SCENE "+ident)
+            lines += [f'[{row.get("search_tier","subject")}] {row["query"]}' for row in plan.get("queries",[])
+                      if ident in row.get("scene_ids",[row["scene_id"]])]
+            lines.append("")
         (output/"search-terms.txt").write_text("\n".join(lines)+"\n")
     save_json(output/"delivery.json",{"upload_ready":bool(full and report["passed"] and sourcing_report["passed"] and not review_cut),"preview":not full,
       "duration_seconds":expected,"voice":speech["voice"],"technical_passed":report["passed"],"sourcing_passed":sourcing_report["passed"],

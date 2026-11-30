@@ -137,3 +137,7 @@ The editor prefers exact subject/event footage, then related subject/event foota
 The previous [200 YouTube search terms](reports/ethiopia-search-terms-before-contextual-fallback.md) are preserved for comparison. Every research artifact includes `footage/search-terms.json` with the actual saved query plan and `search_tier` for the new searches.
 
 Video downloads also include `search-terms.txt` grouped by scene and `search-terms.json` containing the saved plan alongside recorded provider search outcomes. A planned query is not reported as executed unless an outcome was recorded.
+
+A failed YouTube player preflight no longer cancels public search. Metadata and downloads try the configured routes per candidate. If a known CC BY YouTube work cannot be downloaded, the runner can use an explicitly reusable public Internet Archive copy, retaining both source URLs and the archive copy's actual creator and license. Actual downloaded pixels still need verification. The source-origin report distinguishes discovery from transport through acquisition records.
+
+Actual-excerpt review first watches the video and sampled frames without seeing the proposed subject or narration. A separate text pass compares that independent observation with the proposed shot and spoken idea. Obvious physical contradictions and overlapping source intervals are rejected. This permits broader relevance while keeping picture descriptions grounded in the acquired file.
