@@ -13,6 +13,7 @@ def cached_research(script,directory,urls=()):
     if not path.exists():return None
     report=read_json(path)
     if report.get("script_fingerprint")!=key(script) or report.get("requested_urls")!=list(urls):return None
+    if report.get("excerpt_policy")!=footage_verify.VERSION:return None
     assets=report.get("assets",[])
     if not assets:return None
     checked={row.get("asset_id") for row in report.get("excerpt_verification",[]) if row.get("passed") is True}
@@ -25,6 +26,18 @@ def cached_research(script,directory,urls=()):
             if int(asset.get("width",0))<480 or int(asset.get("height",0))<270:return None
     except (OSError,KeyError,TypeError,ValueError):return None
     return report
+
+def unique_excerpts(assets):
+    """Do not count or replay overlapping source intervals as fresh footage."""
+    accepted=[];intervals={}
+    for asset in assets:
+        source=asset.get("original_source_url") or asset.get("source_url")
+        start,end=asset.get("source_start_seconds"),asset.get("source_end_seconds")
+        if source and isinstance(start,(int,float)) and isinstance(end,(int,float)):
+            if any(min(end,b)-max(start,a)>.1 for a,b in intervals.get(source,[])):continue
+            intervals.setdefault(source,[]).append((start,end))
+        accepted.append(asset)
+    return accepted
 
 def discover(script,directory,urls=()):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
@@ -47,7 +60,8 @@ def discover(script,directory,urls=()):
         combined["inspection_reports"]+=direct.get("inspection_reports",[])
         for ident,ids in direct["scenes"].items():
             combined["scenes"].setdefault(ident,[]).extend(ids)
-    acquired=list(combined["assets"])
+    acquired=unique_excerpts(combined["assets"])
+    combined["excerpt_policy"]=footage_verify.VERSION
     verified,checks=footage_verify.verify(api,acquired,directory/"excerpt-verification")
     ids={asset["id"] for asset in verified}
     combined["assets"]=verified

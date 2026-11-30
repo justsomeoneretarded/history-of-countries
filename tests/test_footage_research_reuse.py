@@ -10,7 +10,7 @@ def test_verified_research_reuses_negative_youtube_result_without_searching_agai
     movie=tmp_path/"clips/camera.mp4";movie.parent.mkdir();movie.write_bytes(b"already-reviewed-camera")
     asset={"id":"clip","path":str(movie),"sha256":hashlib.sha256(movie.read_bytes()).hexdigest(),"width":720,"height":480}
     report={"script_fingerprint":key(script),"requested_urls":[],"assets":[asset],
-            "scenes":{"1":["clip"]},"excerpt_verification":[{"asset_id":"clip","passed":True}]}
+            "scenes":{"1":["clip"]},"excerpt_policy":footage.footage_verify.VERSION,"excerpt_verification":[{"asset_id":"clip","passed":True}]}
     save_json(tmp_path/"footage-research.json",report)
     def provider(*args,**kwargs):raise RuntimeError("provider_called")
     monkeypatch.setattr(footage.youtube,"bounded",provider)

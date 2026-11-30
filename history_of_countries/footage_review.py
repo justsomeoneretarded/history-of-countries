@@ -10,8 +10,9 @@ from .core import PipelineError,key,read_json,save_json,ffmpeg
 from .gemini import QuotaDeferred
 from .media_api import portable_schema
 from .footage_search import context,contextual_match,words,PLACE_WORDS
+from .footage_frames import contact_sheet
 
-REVIEW_POLICY="camera-context-v1"
+REVIEW_POLICY="camera-context-v2-frame-index"
 
 SCHEMA={"type":"object","required":["summary","source_kind","segments"],"properties":{
     "summary":{"type":"string"},"source_kind":{"type":"string","enum":["camera","mixed","synthetic","animation","slideshow","talking_head"]},"segments":{"type":"array","items":{"type":"object",
@@ -20,7 +21,7 @@ SCHEMA={"type":"object","required":["summary","source_kind","segments"],"propert
     "properties":{"scene_id":{"type":"string"},"start":{"type":"number"},"end":{"type":"number"},
     "timebase":{"type":"string","enum":["source_absolute","clip_relative"]},"input_index":{"type":"integer","minimum":0,"maximum":2},
     "presentation":{"type":"string","enum":["period_event","present_day_place","surviving_object","contextual_broll"]},
-    "context_category":{"type":"string","enum":["geography","agriculture","trade_resources","heritage","civilian_life","related_event"]},
+    "context_category":{"type":"string","enum":["geography","agriculture","trade_resources","heritage","civilian_life","related_event","historical_actor"]},
     "context_relation":{"type":"string"},
     "observed":{"type":"string"},"narration_anchor":{"type":"string"},"anchor_id":{"type":"string"},"confidence":{"type":"number"},
     "real_moving_footage":{"type":"boolean"},"clean_frame":{"type":"boolean"},
@@ -38,7 +39,7 @@ INSTRUCTION=(
     "Review windows and any local-preview source offsets are provided. Only select times actually visible in them. "
     "Choose an anchor_id from that scene's supplied anchors. Repeat its text as narration_anchor; anchor_id is authoritative. "
     "Describe what is visibly on screen; metadata alone is insufficient. "
-    "Reject static slideshows, someone talking to camera, animated explainer sections, animation, title sequences, "
+    "Reject static slideshows, modern hosts/commentators talking to camera, animated explainer sections, animation, title sequences, "
      "promotional montages, reenactments, costume shows, fictional war films, subtitles, logos/watermarks, unrelated scenery and graphic injury. "
     "A licensed documentary or travel film can contain useful real camera sections; judge each selected interval, not its narration style. "
     "No face identification: identities must come from supplied source context. "
@@ -56,6 +57,9 @@ INSTRUCTION=(
     "Prefer the exact event where available. Record the real source event/date in period_evidence, and explain the relationship honestly in context_relation. "
     "Context does not identify another person as the named ruler or turn another event into evidence of the exact event described. "
     "Never infer an ancient camera image. Filming date and depicted historical date are separate. "
+    "Use contextual_broll with context_category historical_actor for source-identified historical leaders speaking or appearing in neutral camera portraits, "
+    "including a recording from a different year. Such footage can support a biographical or leadership passage, but does not prove a specific return, battle or ceremony. "
+    "A historical actor speech/interview is useful; a modern YouTube host discussing the actor is not. "
     "Prefer clear wide frames, visible relevant action and different compositions. "
     "Return zero segments when none qualifies; do not fill a quota or automatically praise. "
     "Classify source_kind honestly. Synthetic reconstructions are never historical camera evidence, even if photorealistic. "
@@ -144,8 +148,10 @@ def validate_segments(raw,info,scenes,windows):
         reason=None
         try:
             if not isinstance(row,dict):raise ValueError("Not a segment object")
-            if raw.get("source_kind") in {"synthetic","animation","slideshow","talking_head"}:
+            if raw.get("source_kind") in {"synthetic","animation","slideshow"}:
                 raise ValueError("Source is not camera footage")
+            if raw.get("source_kind")=="talking_head" and not (row.get("presentation")=="contextual_broll" and row.get("context_category")=="historical_actor"):
+                raise ValueError("Modern presenter/interview is not historical actor context")
             if row.get("camera_origin") in {"synthetic","uncertain"}:raise ValueError("Camera origin not established")
             if synthetic_claim(raw.get("summary","")) and not (raw.get("source_kind")=="mixed" and row.get("camera_origin")=="recorded_camera"):
                 raise ValueError("Source review describes synthetic footage")
@@ -245,7 +251,16 @@ def local_video_parts(source,windows,directory,payload):
         if total_bytes>14*1024*1024:raise PipelineError("Local video review exceeds inline byte budget")
         parts.append({"inlineData":{"mimeType":"video/mp4","data":base64.b64encode(compact.read_bytes()).decode()},
                       "videoMetadata":{"fps":1}})
-        mappings.append({"input_index":index,"source_start":a,"source_end":b,"local_player_starts_at":0})
+        grid=directory/("local-"+str(index)+"-"+key(str(source),a,b)+".jpg")
+        length=b-a
+        times=[min(length-.1,.1+fraction*length) for fraction in (0,.2,.4,.6,.8,.98)]
+        if not grid.exists():contact_sheet(compact,grid,times,source_offset=a)
+        total_bytes+=grid.stat().st_size
+        if total_bytes>14*1024*1024:raise PipelineError("Local frame/video review exceeds inline byte budget")
+        parts.extend([{"text":f"Input {index}: the following sampled-frame sheet has ORIGINAL SOURCE SECOND labels. The preceding video starts at source second {a}."},
+                      {"inlineData":{"mimeType":"image/jpeg","data":base64.b64encode(grid.read_bytes()).decode()}}])
+        mappings.append({"input_index":index,"source_start":a,"source_end":b,"local_player_starts_at":0,
+                         "sampled_source_seconds":[round(a+t,2) for t in times]})
     payload["local_previews"]=mappings
     payload["timestamp_rule"]="For each local input add its source_start to local playback seconds. Return absolute source seconds."
     return parts
@@ -254,7 +269,7 @@ def inspect(api,info,scenes,directory,download):
     """Native YouTube video review; downloaded-video fallback if URL input fails."""
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
     windows=review_windows(info,scenes)
-    identity=key("video-inspection-v5-related-context",info["id"],info.get("title"),info.get("description"),info.get("source_url"),info.get("depicted_years"),info.get("documentary_title"),scenes,windows,
+    identity=key("video-inspection-v6-source-frame-index",info["id"],info.get("title"),info.get("description"),info.get("source_url"),info.get("depicted_years"),info.get("documentary_title"),scenes,windows,
                  os.getenv("GEMINI_FOOTAGE_MODEL","gemini-3.5-flash-lite"))
     if info.get("audio_guidance"):
         identity=key(identity,info.get("guidance_version"),info["audio_guidance"])

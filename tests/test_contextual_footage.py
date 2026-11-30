@@ -60,3 +60,16 @@ def test_general_landscape_is_a_late_search_resort_and_all_scenes_get_many_queri
     assert first_scenic>=90-90//8
     assert all(sum(q["scene_id"]==str(i) for q in queries[:first_scenic])>=12 for i in (1,2,3))
     assert note["last_resort_queries"]<=90//8
+
+def test_identified_historical_actor_can_illustrate_a_biography_from_a_different_year():
+    passage=scene(location="Ethiopia",date_label="1941",asset_search_term="Haile Selassie return",
+                  narration="Haile Selassie returns, and the monarchy is restored.")
+    info={"id":"source","title":"Haile Selassie interview 1954","duration":120,"documentary_title":"Ethiopia"}
+    row=segment(context_category="historical_actor",anchor_id="1:1",
+        observed="The source-identified historical leader sits speaking and looking at papers.",
+        context_relation="A neutral later camera portrait illustrates Haile Selassie's leadership, not the exact 1941 return.",
+        period_evidence="The source identifies this as a 1954 interview.")
+    result=review.validate_segments({"source_kind":"talking_head","segments":[row]},info,[passage],[(0,60)])
+    assert result["segments"] and result["segments"][0]["presentation"]=="contextual_broll"
+    row["presentation"]="period_event";row["historical_period_supported"]=True
+    assert not review.validate_segments({"source_kind":"camera","segments":[row]},info,[passage],[(0,60)])["segments"]

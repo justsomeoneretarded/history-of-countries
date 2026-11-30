@@ -133,9 +133,10 @@ def archive_candidates(session,script,directory,status,limit=72):
     # Short subject aliases rather than conjunctions of unrelated names.
     for ident in order:
         for term in subject_queries(by_id[ident],script["title"])[:2]:
-            query="mediatype:movies AND "+'"'+term.replace('"',"")+'"'
+            tokens=re.findall(r"[A-Za-z0-9]+",term)
+            query="mediatype:movies AND "+" AND ".join('"'+token+'"' for token in tokens if len(token)>2 or token.isdigit())
             if query not in queries:queries.append(query)
-        if len(queries)>=18:break
+        if len(queries)>=28:break
     search_groups=[]
     for query in queries:
         try:

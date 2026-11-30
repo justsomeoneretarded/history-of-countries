@@ -9,24 +9,10 @@
   },
   {
     "identifier": "youtube-9bODCtcauCo",
-    "context": "Research lead: PublicResourceOrg's archived, CC BY 3.0 copy of the original U.S. Army film Why We Fight: Prelude to War. This 720x480 copy runs about 52m22s, close to the indexed 52m20s edition. The 1935–1936 Ethiopia passage is around 45:45–49:00. Approximate windows are search leads only; verify original frames, period, clean camera origin and exact spoken anchors. Reject animated maps, title cards, staged demonstrations and graphic injury. The film publication date is 1942; supplied target years apply to the Ethiopia passage, not the entire film.",
+    "context": "Research lead: PublicResourceOrg's archived CC BY 3.0 copy of Why We Fight: Prelude to War, a U.S. Army film. This copy is about 52m22s. Different editions have different timing: index THIS COPY's original audio for Ethiopia, Abyssinia, Mussolini and the League of Nations before selecting review windows. Do not borrow timecodes from another edition. The whole film also includes Japan, China and Europe: those passages do not depict Ethiopia. The publication date is 1942; the target years describe the Ethiopia passage, not every shot. Watch the actual frames and reject title cards, animations, unrelated countries and graphic injury.",
     "depicted_years": [
       1935,
       1936
-    ],
-    "review_windows": [
-      [
-        2745,
-        2805
-      ],
-      [
-        2820,
-        2880
-      ],
-      [
-        2880,
-        2940
-      ]
     ]
   }
 ]

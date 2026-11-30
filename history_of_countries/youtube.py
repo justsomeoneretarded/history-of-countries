@@ -176,21 +176,13 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     started=time.monotonic();deadline=started+limits.total_seconds
     route_check=check_access(factory,list(urls)+list(access_urls))
     if route_check["status"]=="authentication_required":
-        queries,plan=plan_queries(None,script,directory,limits)
-        result={"version":VERSION,"script_fingerprint":key(script),"requested_urls":list(urls),"assets":[],"scenes":{},
-                "provider_status":[{"provider":"YouTube","status":"unavailable","reason":"authentication_required_on_hosted_runner"}],
-                "summary":{"planned_queries":len(queries),"attempted_queries":0,"accepted_clips":0,"accepted_seconds":0,
-                           "video_reviews_started":0,"authentication_blocked_candidates":1,
-                           "search_skipped_reason":"authentication_required_on_hosted_runner",
-                           "capacity_results":limits.max_queries*limits.results_per_query},
-                "inspection_reports":[]}
-        save_json(directory/"discovery.json",result)
-        print("YouTube requires sign-in on this runner; using direct open footage without bypassing the challenge.",flush=True)
-        return result
+        print("Some preflight videos require sign-in; public search will still run. Each candidate needs its own successful player/download access.",flush=True)
     queries,plan=plan_queries(api,script,directory,limits)
     assets=[];assignments={};status=[];candidates={};metadata=[];reviews=[]
+    if route_check["status"]=="authentication_required":
+        status.append({"provider":"YouTube","status":"notice","reason":"preflight_authentication_required_candidate_access_still_checked"})
     counters={"planned_queries":len(queries),"attempted_queries":0,"cached_queries":0,"search_result_rows":0,
-              "unique_candidates":0,"metadata_inspected":0,"access_route":route_check.get("route"),"eligible_cc_candidates":0,
+              "unique_candidates":0,"metadata_inspected":0,"preflight_status":route_check["status"],"access_route":route_check.get("route"),"eligible_cc_candidates":0,
               "video_reviews_started":0,"video_reviews_completed":0}
     def checkpoint():
         summary={**counters,"accepted_clips":len(assets),
@@ -209,15 +201,18 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     def search(row):
         path=directory/"search"/(key(VERSION,row["query"],limits.results_per_query)+".json")
         if path.exists():return row,read_json(path),True,None
-        try:
-            settings={**options,"extract_flat":"in_playlist","playlistend":limits.results_per_query}
-            with factory(settings) as ydl:
-                raw=ydl.extract_info(search_url(row["query"]),download=False)
-                entries=list(islice((raw or {}).get("entries") or [],limits.results_per_query))
-            values=[{k:e.get(k) for k in ("id","title","description","duration","url","channel","uploader")}
-                    for e in entries if isinstance(e,dict) and re.fullmatch(r"[A-Za-z0-9_-]{11}",str(e.get("id","")))]
-            save_json(path,values);return row,values,False,None
-        except Exception as exc:return row,[],False,type(exc).__name__
+        last_error=None
+        for route in download_access.routes():
+            try:
+                settings={**_options(route),"extract_flat":"in_playlist","playlistend":limits.results_per_query}
+                with factory(settings) as ydl:
+                    raw=ydl.extract_info(search_url(row["query"]),download=False)
+                    entries=list(islice((raw or {}).get("entries") or [],limits.results_per_query))
+                values=[{k:e.get(k) for k in ("id","title","description","duration","url","channel","uploader")}
+                        for e in entries if isinstance(e,dict) and re.fullmatch(r"[A-Za-z0-9_-]{11}",str(e.get("id","")))]
+                save_json(path,values);return row,values,False,None
+            except Exception as exc:last_error=type(exc).__name__
+        return row,[],False,last_error
     # Small batches retain scene fairness, checkpoint every response and avoid a request burst.
     failed_streak=0
     with ThreadPoolExecutor(max_workers=limits.workers) as pool:
@@ -238,7 +233,8 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                                    "status":"searched","candidate_count":len(values),"cached":cached})
                 for item in values:
                     old=candidates.setdefault(item["id"],{**item,"query_scene_ids":[]})
-                    if row["scene_id"] not in old["query_scene_ids"]:old["query_scene_ids"].append(row["scene_id"])
+                    for scene_id in row.get("scene_ids",[row["scene_id"]]):
+                        if scene_id not in old["query_scene_ids"]:old["query_scene_ids"].append(scene_id)
                 counters["unique_candidates"]=len(candidates);checkpoint()
             print(f'YouTube research: {counters["attempted_queries"]}/{len(queries)} queries, {len(candidates)} unique candidates',flush=True)
             if failed_streak>=12:
@@ -257,16 +253,28 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
             cached=read_json(path)
             if time.time()-cached.get("checked_at",0)<86400 and cached.get("info",{}).get("player_access")=="available":
                 return {**cached["info"],"query_scene_ids":item["query_scene_ids"]},None
-        try:
+        last={**item,"player_access":"unknown"};error=None
+        for route in download_access.routes():
             access=AccessLog()
-            with factory({**options,"logger":access}) as ydl:raw=ydl.extract_info("https://www.youtube.com/watch?v="+item["id"],download=False)
-            if not isinstance(raw,dict):raise PipelineError("No video metadata")
-            fields=("id","title","description","duration","license","is_live","availability","has_drm","chapters","uploader","channel","upload_date")
-            info={k:raw.get(k) for k in fields};info["query_scene_ids"]=item["query_scene_ids"]
-            info["public_format_count"]=sum(bool(f.get("url")) and not f.get("has_drm") for f in (raw.get("formats") or []))
-            info["player_access"]="authentication_required" if access.auth_required else "available" if info["public_format_count"] else "no_public_formats"
-            save_json(path,{"checked_at":time.time(),"info":info});return info,None
-        except Exception as exc:return {**item,"player_access":"authentication_required" if access.auth_required else "unknown"},type(exc).__name__
+            try:
+                with factory({**_options(route),"logger":access}) as ydl:
+                    raw=ydl.extract_info("https://www.youtube.com/watch?v="+item["id"],download=False)
+                if not isinstance(raw,dict):raise PipelineError("No video metadata")
+                fields=("id","title","description","duration","license","is_live","availability","has_drm","chapters","uploader","channel","upload_date")
+                info={k:raw.get(k) for k in fields};info["query_scene_ids"]=item["query_scene_ids"]
+                info["public_format_count"]=sum(bool(f.get("url")) and not f.get("has_drm") for f in (raw.get("formats") or []))
+                info["player_access"]="authentication_required" if access.auth_required else "available" if info["public_format_count"] else "no_public_formats"
+                info["access_route"]=route
+                last,error=info,None
+                if info["player_access"]=="available":
+                    download_access.record_route_success(route)
+                    save_json(path,{"checked_at":time.time(),"info":info})
+                    return info,None
+            except Exception as exc:
+                last={**item,"player_access":"authentication_required" if access.auth_required else "unknown"}
+                error=type(exc).__name__
+        save_json(path,{"checked_at":time.time(),"info":last})
+        return last,error
     blocked=0;blocked_streak=0
     with ThreadPoolExecutor(max_workers=limits.workers) as pool:
         for index in range(0,len(shortlist),limits.workers):
@@ -286,8 +294,8 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                     info["documentary_title"]=script["title"]
                     metadata.append(info);counters["eligible_cc_candidates"]+=1
                 checkpoint()
-            if blocked_streak>=3:
-                print("YouTube requires authentication on this hosted runner; preserving search results and using direct open sources.",flush=True)
+            if blocked_streak>=12:
+                print("Twelve consecutive candidate players require authentication; preserving public search results and using direct open sources.",flush=True)
                 break
     counters["authentication_blocked_candidates"]=blocked
     from .footage_triage import shortlist as camera_shortlist

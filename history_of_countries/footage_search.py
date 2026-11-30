@@ -6,7 +6,7 @@ import unicodedata
 from .core import PipelineError, key, read_json, save_json
 from .generic_assets import scene_period
 
-VERSION = "deep-footage-v4-subject-first"
+VERSION = "deep-footage-v5-shared-subject-searches"
 GENERIC = {
     "history","historical","entire","documentary","footage","archive","archival","video",
     "image","images","photograph","photo","painting","portrait","scene","ancient","modern",
@@ -136,6 +136,15 @@ def contextual_match(info,scene,title="",observed=""):
     location=words(scene.get("location",""))-{"country","highlands","highland"}
     geographic_support=bool((region|location)&words(original))
     categories=[name for name in contextual_categories(scene) if tokens&CONTEXT_TOPICS[name][0]]
+    proper=words(" ".join(re.findall(r"\b[A-Z][a-z]{3,}\b",scene.get("narration",""))))
+    proper-=GENERIC|region|{"emperor","king","queen","general","president","prime","minister","italian","italy",
+                            "inside","beyond","under","nearly","instead","four","this","that","after","before"}
+    actor_names=proper&words(original)
+    actor=bool(actor_names and (len(actor_names)>=2 or re.search(r"\b(?:speech|interview|emperor|king|queen|president|prime minister|address|selassie|menelik|tewodros|yohannes|mengistu|abiy)\b",original,re.I)))
+    if actor:
+        categories.append("historical_actor")
+        geographic_support=True
+
     period=scene_period(scene);dates=dated_event_evidence(info)
     if period and re.search(r"\b(?:BC|BCE)\b",scene.get("date_label",""),re.I):period=(-period[1],-period[0])
     named_event=bool(words(info.get("title",""))&EVENT_WORDS)
@@ -147,7 +156,7 @@ def contextual_match(info,scene,title="",observed=""):
     if dates and period:
         related=[name for name in related if name=="famine" or any(period[0]-60<=y<=period[1]+60 for y in dates)]
     if related:categories.append("related_event")
-    if related:wrong_event=False
+    if related or actor:wrong_event=False
     return {"eligible":geographic_support and bool(categories) and not wrong_event,
             "categories":categories if geographic_support and not wrong_event else [],
             "geographic_support":geographic_support,"different_dated_event":wrong_event,"related_subjects":related}
@@ -323,10 +332,21 @@ def plan_queries(api,script,directory,limits):
     take_rounds(last_resort,limits.max_queries,"last_resort")
     take_rounds(queues,limits.max_queries,"subject")
     queries.sort(key=lambda row:row["search_tier"]=="last_resort")
+    # Search shared terms once, but credit and shortlist them for every scene
+    # that requested that term. Adwa scenes must not lose searches to deduplication.
+    associations={}
+    for ident,subjects,scenic in rows:
+        for query in subjects+scenic:
+            normalized=" ".join(query.casefold().split())
+            associations.setdefault(normalized,[])
+            if ident not in associations[normalized]:associations[normalized].append(ident)
+    for row in queries:
+        row["scene_ids"]=associations.get(" ".join(row["query"].casefold().split()),[row["scene_id"]])
     note={"fingerprint":signature,"queries":queries,"model_error":model_error,
           "capacity_results":len(queries)*limits.results_per_query,
           "legacy_capacity_results":15,"model_expanded_scenes":len(model_queries),
           "subject_queries":sum(q["search_tier"]=="subject" for q in queries),
+          "scene_query_counts":{str(s["scene_id"]):sum(str(s["scene_id"]) in q["scene_ids"] for q in queries) for s in script["scenes"]},
           "last_resort_queries":sum(q["search_tier"]=="last_resort" for q in queries),
           "fallback_order":["specific_subject_footage","related_subject_or_event_footage","general_context_footage","still_image"]}
     save_json(path,note);return queries,note
