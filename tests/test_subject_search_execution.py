@@ -54,3 +54,26 @@ def test_a_failed_earlier_proposal_cannot_suppress_an_overlapping_valid_clip(tmp
     monkeypatch.setattr(footage.footage_verify,"verify",actual)
     report=footage.discover(script,tmp_path)
     assert [row["id"] for row in report["assets"]]==["good"]
+
+def test_empty_legacy_search_cache_is_retried_instead_of_freezing_a_failed_search(tmp_path,monkeypatch):
+    from history_of_countries.core import key,save_json
+    monkeypatch.delenv("GEMINI_API_KEY",raising=False);monkeypatch.delenv("GEMINI_API",raising=False)
+    monkeypatch.setattr(youtube,"check_access",lambda *args:{"status":"available","route":"direct"})
+    monkeypatch.setattr(youtube.download_access,"routes",lambda:["direct"])
+    limits=replace(search.Limits(),max_queries=1,workers=1)
+    query={"scene_id":"1","query":"Ethiopia famine","search_tier":"subject"}
+    monkeypatch.setattr(youtube,"plan_queries",lambda *args:([query],{"capacity_results":8}))
+    save_json(tmp_path/"search"/(key(youtube.VERSION,query["query"],limits.results_per_query)+".json"),[])
+    calls=[]
+    class Search:
+        def __init__(self,settings):pass
+        def __enter__(self):return self
+        def __exit__(self,*args):pass
+        def extract_info(self,url,download=False):
+            calls.append(url)
+            return {"entries":[]}
+    script={"title":"Ethiopia","scenes":[{"scene_id":1,"narration":"Famine spread."}]}
+    for _ in range(2):
+        report=youtube.discover(script,tmp_path,ydl_factory=Search,api=None,limits=limits)
+        assert report["summary"]["attempted_queries"]==1 and report["summary"]["cached_queries"]==0
+    assert len(calls)==2

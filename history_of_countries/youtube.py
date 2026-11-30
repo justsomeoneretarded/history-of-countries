@@ -218,7 +218,12 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     options=_options()
     def search(row):
         path=directory/"search"/(key(VERSION,row["query"],limits.results_per_query)+".json")
-        if path.exists():return row,read_json(path),True,None
+        if path.exists():
+            try:
+                cached=read_json(path)
+                if isinstance(cached,list) and cached and all(isinstance(item,dict) and item.get("id") for item in cached):
+                    return row,cached,True,None
+            except (OSError,ValueError,TypeError):pass
         last_error=None
         for route in download_access.routes():
             try:
@@ -228,7 +233,9 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                     entries=list(islice((raw or {}).get("entries") or [],limits.results_per_query))
                 values=[{k:e.get(k) for k in ("id","title","description","duration","url","channel","uploader")}
                         for e in entries if isinstance(e,dict) and re.fullmatch(r"[A-Za-z0-9_-]{11}",str(e.get("id","")))]
-                save_json(path,values);return row,values,False,None
+                if values:save_json(path,values)
+                else:path.unlink(missing_ok=True)
+                return row,values,False,None
             except Exception as exc:last_error=type(exc).__name__
         return row,[],False,last_error
     # Small batches retain scene fairness, checkpoint every response and avoid a request burst.
