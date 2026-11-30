@@ -6,9 +6,9 @@
   "youtube_urls": [
     "https://www.youtube.com/watch?v=PJnJsHP2bzY"
   ],
-  "resume_run": "46362508306",
-  "purpose": "Expose the actual saved YouTube search queries for inspection, without new provider requests.",
-  "archive_only": true,
+  "resume_run": "46364442047",
+  "purpose": "Search many short subject, ruler, battle and famine variations; allow related-event footage from other years; keep general scenery last.",
+  "archive_only": false,
   "archive_sources": [],
-  "evidence_only": true
+  "evidence_only": false
 }

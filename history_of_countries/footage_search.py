@@ -215,7 +215,7 @@ def subject_queries(scene,title):
                    name+" famine 1985",name+" famine food distribution",name+" drought archive"]
     if "ethiop" in name.casefold():
         aliases=[
-            ({"tewodros","theodore"},["Tewodros II","Emperor Tewodros","Theodore II Ethiopia","Magdala Tewodros","Maqdala Ethiopia"]),
+            ({"tewodros","theodore"},["Tewodros II","Emperor Tewodros","Theodore II Ethiopia","Tewedros II","Emperor Tewodros II","Magdala Tewodros","Battle of Magdala","Maqdala Ethiopia"]),
             ({"yohannes","johannes"},["Yohannes IV","Emperor Yohannes","Johannes IV Ethiopia","Gundet Ethiopia battle","Gura Ethiopia battle"]),
             ({"menelik"},["Menelik II","Emperor Menelik","Menelik Ethiopia"]),
             ({"adwa"},["Battle of Adwa","Adwa Ethiopia","Adowa battle","Adua battaglia","Italian army against Ethiopia"]),

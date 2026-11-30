@@ -176,9 +176,10 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     started=time.monotonic();deadline=started+limits.total_seconds
     route_check=check_access(factory,list(urls)+list(access_urls))
     if route_check["status"]=="authentication_required":
+        queries,plan=plan_queries(None,script,directory,limits)
         result={"version":VERSION,"script_fingerprint":key(script),"requested_urls":list(urls),"assets":[],"scenes":{},
                 "provider_status":[{"provider":"YouTube","status":"unavailable","reason":"authentication_required_on_hosted_runner"}],
-                "summary":{"planned_queries":0,"attempted_queries":0,"accepted_clips":0,"accepted_seconds":0,
+                "summary":{"planned_queries":len(queries),"attempted_queries":0,"accepted_clips":0,"accepted_seconds":0,
                            "video_reviews_started":0,"authentication_blocked_candidates":1,
                            "search_skipped_reason":"authentication_required_on_hosted_runner",
                            "capacity_results":limits.max_queries*limits.results_per_query},
