@@ -52,6 +52,19 @@ def restore(media_only=False):
         path=source/name
         if path.is_dir():shutil.copytree(path,destination/name,dirs_exist_ok=True)
         elif path.is_file():shutil.copy2(path,destination/name)
+    # Workflow dispatch does not require the caller to know how the accepted
+    # story was written. Recover its draft mode only for unchanged story inputs.
+    if not media_only and request.get("editorial_draft") is None:
+        script_path=destination/"script.json";settings_path=destination/"request.json"
+        if script_path.exists() and settings_path.exists():
+            accepted=json.loads(script_path.read_text());settings=json.loads(settings_path.read_text())
+            same_story=all(request.get(k)==settings.get(k) for k in ("title","brief","minutes"))
+            if (same_story and accepted.get("title")==request.get("title")
+                and str(accepted.get("provenance","")).startswith("original_director_draft")
+                and "ethiop" in str(request.get("title","")).casefold()):
+                request["editorial_draft"]="ethiopia"
+                save_json("work/input.json",request)
+                print("Recovered the accepted Ethiopia writing mode from its checkpoint.")
     # Research checkpoints and production checkpoints have different work roots.
     # Rebase only local media-file fields; source URLs, claims and hashes stay intact.
     root=destination.resolve()
