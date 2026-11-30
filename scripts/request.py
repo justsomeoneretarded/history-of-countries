@@ -12,7 +12,7 @@ def configure():
           "voice":raw.get("voice","Charon"),"minutes":float(raw.get("minutes",8.75)),
           "youtube":str(raw.get("youtube","true")).lower()=="true",
           "youtube_urls":[x for x in re.split(r"[\s,]+",raw.get("youtube_urls","")) if x],
-          "phase":raw.get("phase","full"),"resume_run":raw.get("resume_run",""),
+          "phase":raw.get("phase","full"),"review_cut":str(raw.get("review_cut","false")).lower()=="true","resume_run":raw.get("resume_run",""),
           "resume_repository":raw.get("resume_repository") or os.environ["GITHUB_REPOSITORY"],
           "resume_artifact":raw.get("resume_artifact","countries-checkpoint"),
           "footage_resume_run":raw.get("footage_resume_run","")}

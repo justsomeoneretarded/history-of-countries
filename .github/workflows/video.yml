@@ -35,6 +35,10 @@ on:
         type: choice
         options: [full, preview, voice]
         default: full
+      review_cut:
+        description: Export a full review when footage is limited (marked not upload-ready)
+        type: boolean
+        default: false
       resume_run:
         description: Optional saved workflow run ID
         type: string

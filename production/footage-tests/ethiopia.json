@@ -6,7 +6,10 @@
   "youtube_urls": [
     "https://www.youtube.com/watch?v=PJnJsHP2bzY"
   ],
-  "resume_run": "46301901500",
-  "purpose": "Review timed passages in original newsreels, prefer actual source resolution across video formats, preserve inspected exact-script footage, and avoid repeating the completed YouTube search.",
-  "archive_only": true
+  "resume_run": "46305011406",
+  "purpose": "Inspect the licensed 720x480 archived YouTube copy of Prelude to War, preserving prior verified footage and avoiding unrelated download retries.",
+  "archive_only": true,
+  "archive_sources": [
+    "archive-youtube-9bODCtcauCo"
+  ]
 }

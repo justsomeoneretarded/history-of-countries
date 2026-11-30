@@ -155,6 +155,10 @@ def main():
         return
     if request.get("archive_only") is True:
         os.environ["YOUTUBE_FORCE_RESEARCH"]="false"
+    focus=request.get("archive_sources",[])
+    if not isinstance(focus,list) or any(not isinstance(x,str) or not re.fullmatch(r"[A-Za-z0-9_.-]+",x) for x in focus):
+        raise PipelineError("Supply valid archive source IDs")
+    if focus:os.environ["OPEN_FOOTAGE_SOURCE_IDS"]=",".join(focus)
     args=["--stage","plan","--title",request["title"],"--brief",request["brief"],
           "--minutes",str(request.get("minutes",8.75)),"--work",str(work)]
     if "ethiop" in request["title"].casefold():args+=["--draft","ethiopia"]

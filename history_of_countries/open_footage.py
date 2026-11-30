@@ -2,6 +2,7 @@
 from pathlib import Path
 from urllib.parse import quote,urlparse,urlsplit,urlunsplit,parse_qsl,urlencode
 import hashlib
+import os
 import html
 import re
 import time
@@ -167,6 +168,7 @@ def archive_candidates(session,script,directory,status,limit=36):
             result.append({"id":"archive-"+ident,"provider":"Internet Archive","title":title,"description":description,
                 "source_url":"https://archive.org/details/"+ident,
                 "download_url":"https://archive.org/download/"+quote(ident,safe="")+"/"+quote(chosen["name"],safe="/"),
+                "original_source_url":"https://www.youtube.com/watch?v="+ident.removeprefix("youtube-") if re.fullmatch(r"youtube-[A-Za-z0-9_-]{11}",ident) else None,
                 "curated_source":ident in seeds,"creator":clean(meta.get("creator") or meta.get("collection") or "Creator identified on source page"),
                 "upload_date":meta.get("date"),"depicted_years":years,"source_extension":Path(chosen["name"]).suffix,
                 "source_duration_hint":chosen.get("length"),
@@ -221,7 +223,11 @@ def commons_candidates(session,script,directory,status):
 
 def discover(api,script,directory,max_reviews=8):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    signature=key("direct-footage-v5-even-previews-and-download-retry",script,max_reviews)
+    focus=tuple(x.strip() for x in os.getenv("OPEN_FOOTAGE_SOURCE_IDS","").split(",") if x.strip())
+    if any(not re.fullmatch(r"[A-Za-z0-9_.-]+",x) for x in focus):raise PipelineError("Invalid focused source ID")
+    leads_path=ROOT/"assets/footage/archive-leads.json"
+    leads=read_json(leads_path) if "ethiop" in script["title"].casefold() and leads_path.exists() else []
+    signature=key("direct-footage-v6-curated-source-revisions",script,max_reviews,leads,focus)
     script_id=key(script)
     restored=None
     previous=directory/"discovery.json"
@@ -256,10 +262,11 @@ def discover(api,script,directory,max_reviews=8):
         result={"fingerprint":signature,"script_fingerprint":script_id,"assets":assets,"scenes":mapping,"provider_status":status,"inspection_reports":reports,
                 "summary":{"candidate_sources":len(candidates),"video_reviews":reviewed,"reused_clips":len((restored or {}).get("assets",[])),"accepted_clips":len(assets),
                            "accepted_seconds":round(sum(a["duration_seconds"] for a in assets),2),
-                           "scenes_with_footage":len(mapping),"elapsed_seconds":round(time.monotonic()-started,1)}}
+                           "scenes_with_footage":len(mapping),"focused_source_ids":list(focus),"elapsed_seconds":round(time.monotonic()-started,1)}}
         save_json(directory/"discovery.json",result);return result
     checkpoint()
     for score,info,matches in ranked:
+        if focus and info["id"] not in focus:continue
         old=already_reviewed.get(info["id"])
         try:needs_guidance=info.get("provider")=="Internet Archive" and float(info.get("source_duration_hint") or 0)>210
         except (ValueError,TypeError):needs_guidance=False
@@ -292,7 +299,7 @@ def discover(api,script,directory,max_reviews=8):
                     raise PipelineError("Direct archive excerpt resolution is below 480 by 270")
                 if any(a["id"]==aid for a in assets):continue
                 assets.append({"id":aid,"path":str(target.resolve()),"title":info["title"],"subject":segment["observed"],
-                    "provider":info["provider"],"source_url":info["source_url"],"creator":info["creator"],
+                    "provider":info["provider"],"source_url":info["source_url"],"original_source_url":info.get("original_source_url"),"creator":info["creator"],
                     "license":info["license"],"license_url":info["license_url"],"medium":"video",
                     "date":"Source filming/depicted date retained in inspection evidence","context":segment["observed"]+" Supports: "+segment["narration_anchor"],
                     "footage_presentation":segment["presentation"],"inspection":segment,"inspection_mode":report["mode"],
