@@ -233,6 +233,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                 else:
                     failed_streak=0
                     status.append({"provider":"YouTube","query":row["query"],"scene_id":row["scene_id"],
+                                   "search_tier":row.get("search_tier","specific"),
                                    "status":"searched","candidate_count":len(values),"cached":cached})
                 for item in values:
                     old=candidates.setdefault(item["id"],{**item,"query_scene_ids":[]})
@@ -280,7 +281,9 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                     status.append({"video_id":info["id"],"status":"skipped","reason":"Source outside bounded inspection duration"})
                 elif not info.get("public_format_count"):
                     status.append({"provider":"YouTube","video_id":info["id"],"status":"unavailable","reason":"no_downloadable_public_formats"})
-                else:metadata.append(info);counters["eligible_cc_candidates"]+=1
+                else:
+                    info["documentary_title"]=script["title"]
+                    metadata.append(info);counters["eligible_cc_candidates"]+=1
                 checkpoint()
             if blocked_streak>=3:
                 print("YouTube requires authentication on this hosted runner; preserving search results and using direct open sources.",flush=True)
@@ -306,7 +309,8 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
         if len(assets)>=limits.max_clips or time.monotonic()>deadline:break
         shutil.rmtree(directory/"source-cache",ignore_errors=True)
         queried=set(info.get("query_scene_ids",[]))
-        matches=[s for s in script["scenes"] if str(s["scene_id"]) in queried or context(info,s,script["title"])["subject_terms"]]
+        matches=[s for s in script["scenes"] if str(s["scene_id"]) in queried or
+                 context(info,s,script["title"])["subject_terms"] or context(info,s,script["title"])["contextual_eligible"]]
         matches=sorted(matches,key=lambda s:(
             -int(str(s["scene_id"]) in queried),-context(info,s,script["title"])["score"]))[:5]
         if api is None and reviewer is None:

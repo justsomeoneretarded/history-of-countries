@@ -8,8 +8,8 @@ import re
 import time
 import requests
 from .core import ROOT,PipelineError,key,read_json,save_json,probe,ffmpeg
-from .footage_search import context,source_priority,scene_review_order,words,PLACE_WORDS,country,dated_event_evidence
-from .footage_review import inspect,validate_segments
+from .footage_search import context,source_priority,scene_review_order,words,PLACE_WORDS,country,dated_event_evidence,subject_queries,contextual_queries
+from .footage_review import inspect,validate_segments,REVIEW_POLICY
 from .gemini import QuotaDeferred
 
 MAX_BYTES=800_000_000
@@ -117,7 +117,7 @@ def archive_seeds(script):
             if row.get("review_windows"):item["review_windows"]=row["review_windows"]
     return {ident:{"context":" ".join(v["context"]),"years":sorted(v["years"]),"review_windows":v.get("review_windows",[])} for ident,v in result.items()}
 
-def archive_candidates(session,script,directory,status,limit=36):
+def archive_candidates(session,script,directory,status,limit=72):
     seeds=archive_seeds(script);rows={ident:{"identifier":ident} for ident in seeds}
     name=country(script["title"])
     aliases=[name]+(["Abyssinia"] if "ethiop" in name.casefold() else [])
@@ -130,27 +130,38 @@ def archive_candidates(session,script,directory,status,limit=36):
         "mediatype:movies AND licenseurl:* AND ("+aliases_query+")",
     ]
     order=scene_review_order(script);by_id={str(s["scene_id"]):s for s in script["scenes"]}
+    # Short subject aliases rather than conjunctions of unrelated names.
     for ident in order:
-        scene=by_id[ident]
-        subject=scene.get("asset_search_term","")
-        if "portrait" in subject.casefold():continue
-        query="mediatype:movies AND "+'"'+name.replace('"',"")+'" AND ('+" OR ".join(sorted(words(subject)-words(name))[:5])+")"
-        if query not in queries:queries.append(query)
-        if len(queries)>=6:break
+        for term in subject_queries(by_id[ident],script["title"])[:2]:
+            query="mediatype:movies AND "+'"'+term.replace('"',"")+'"'
+            if query not in queries:queries.append(query)
+        if len(queries)>=18:break
+    search_groups=[]
     for query in queries:
         try:
             data=fetch_json(session,"https://archive.org/advancedsearch.php",
                 {"q":query,"output":"json","rows":12,"fl[]":["identifier","title","description","licenseurl","date"]},
                 directory/"search"/(key(query)+".json"))
             found=data.get("response",{}).get("docs",[])
+            search_groups.append(found)
             for row in found:
                 ident=row.get("identifier")
                 if isinstance(ident,str) and re.fullmatch(r"[A-Za-z0-9_.-]+",ident):rows.setdefault(ident,row)
             status.append({"provider":"Internet Archive","status":"searched","query":query,"candidates":len(found)})
         except (requests.RequestException,ValueError) as exc:
             status.append({"provider":"Internet Archive","status":"unavailable","reason":type(exc).__name__})
+    # Preserve curated leads, then spread metadata access across search groups.
+    # A long general-country result page must not consume every subject's slots.
+    ordered=list(seeds);seen=set(ordered)
+    for index in range(max((len(group) for group in search_groups),default=0)):
+        for group in search_groups:
+            if index>=len(group):continue
+            ident=group[index].get("identifier")
+            if ident in rows and ident not in seen:ordered.append(ident);seen.add(ident)
+    ordered.extend(ident for ident in rows if ident not in seen)
     result=[]
-    for ident,row in list(rows.items())[:limit]:
+    for ident in ordered[:limit]:
+        row=rows[ident]
         try:
             data=fetch_json(session,"https://archive.org/metadata/"+quote(ident,safe=""),None,directory/"metadata"/(ident+".json"))
             meta=data.get("metadata",{});rights=license_record(meta.get("licenseurl"))
@@ -173,29 +184,29 @@ def archive_candidates(session,script,directory,status,limit=36):
                 "upload_date":meta.get("date"),"depicted_years":years,"source_extension":Path(chosen["name"]).suffix,
                 "source_duration_hint":chosen.get("length"),
                 "guided_windows":seeds.get(ident,{}).get("review_windows",[]),
-                "guidance_version":"curated-source-windows-v1" if seeds.get(ident,{}).get("review_windows") else None,
-                "guided_review_version":"curated-source-windows-v1" if seeds.get(ident,{}).get("review_windows") else "archive-audio-guidance-v1",**rights})
+                "guidance_version":key("curated-source-windows-v2",seeds.get(ident)) if seeds.get(ident,{}).get("review_windows") else None,
+                "guided_review_version":key("curated-source-windows-v2",seeds.get(ident)) if seeds.get(ident,{}).get("review_windows") else "archive-audio-guidance-v1",**rights})
         except (requests.RequestException,ValueError,KeyError,TypeError) as exc:
             status.append({"provider":"Internet Archive","source_id":ident,"status":"unavailable","reason":type(exc).__name__})
     return result
 
 def commons_candidates(session,script,directory,status):
     result={};order=scene_review_order(script);by_id={str(s["scene_id"]):s for s in script["scenes"]}
-    used=set()
-    physical=[s for s in script["scenes"] if words(s.get("asset_search_term",""))&PLACE_WORDS]
-    ordered=[str(s["scene_id"]) for s in physical]+order
-    for ident in ordered:
-        scene=by_id[ident];query=scene.get("asset_search_term","")
-        if "portrait" in query.casefold():continue
-        if words(query)&PLACE_WORDS:
-            location=scene.get("location","").split(" and ")[0].strip()
-            if location:query=location
-        else:
-            query=re.sub(r"\b(?:painting|photograph|historical|countryside|portrait)\b","",query,flags=re.I).strip()
-        query+=" filetype:video"
+    used=set();queries=[]
+    # Search every chapter's subject before allowing scenery to fill the list.
+    for index in range(2):
+        for ident in order:
+            terms=subject_queries(by_id[ident],script["title"])
+            if index<len(terms):queries.append(terms[index])
+    scenic=[]
+    for ident in order:
+        scenic.extend(contextual_queries(by_id[ident],script["title"])[:1])
+    primary=list(dict.fromkeys(queries))[:28]
+    planned=primary+list(dict.fromkeys(scenic))[:8]
+    for term in planned:
+        query=" ".join(term.split())+" filetype:video"
         if query in used:continue
         used.add(query)
-        if len(used)>10:break
         params={"action":"query","format":"json","formatversion":2,"generator":"search","gsrsearch":query,
                 "gsrnamespace":6,"gsrlimit":5,"prop":"imageinfo","iiprop":"url|size|mime|extmetadata"}
         try:
@@ -227,7 +238,7 @@ def discover(api,script,directory,max_reviews=8):
     if any(not re.fullmatch(r"[A-Za-z0-9_.-]+",x) for x in focus):raise PipelineError("Invalid focused source ID")
     leads_path=ROOT/"assets/footage/archive-leads.json"
     leads=read_json(leads_path) if "ethiop" in script["title"].casefold() and leads_path.exists() else []
-    signature=key("direct-footage-v6-curated-source-revisions",script,max_reviews,leads,focus)
+    signature=key("direct-footage-v7-related-event-context",script,max_reviews,leads,focus)
     script_id=key(script)
     restored=None
     previous=directory/"discovery.json"
@@ -251,8 +262,9 @@ def discover(api,script,directory,max_reviews=8):
     candidates+=commons_candidates(session,script,directory/"commons",status)
     ranked=[]
     for item in candidates:
+        item["documentary_title"]=script["title"]
         scored=[(context(item,s,script["title"]),s) for s in script["scenes"]]
-        matches=[s for m,s in scored if not m["period_conflict"] and (m["subject_terms"] or item.get("depicted_years"))]
+        matches=[s for m,s in scored if (not m["period_conflict"] and (m["subject_terms"] or item.get("depicted_years"))) or m["contextual_eligible"]]
         if not matches:continue
         value=max((m["score"] for m,s in scored if s in matches),default=0)+source_priority(item)+(50 if item.get("curated_source") else 0)
         ranked.append((value,item,matches))
@@ -270,7 +282,7 @@ def discover(api,script,directory,max_reviews=8):
         old=already_reviewed.get(info["id"])
         try:needs_guidance=info.get("provider")=="Internet Archive" and float(info.get("source_duration_hint") or 0)>210
         except (ValueError,TypeError):needs_guidance=False
-        if old and (not needs_guidance or old.get("guidance_version")==info.get("guided_review_version")):continue
+        if old and old.get("review_policy")==REVIEW_POLICY and (not needs_guidance or old.get("guidance_version")==info.get("guided_review_version")):continue
         if reviewed>=max_reviews or time.monotonic()-started>1500:break
         source=None
         try:
@@ -287,6 +299,7 @@ def discover(api,script,directory,max_reviews=8):
             def unused(*args,**kwargs):raise PipelineError("Local source should not invoke YouTube downloading")
             report=inspect(api,info,matches,directory/"reviews",unused)
             report["guidance_version"]=info.get("guidance_version")
+            report["review_policy"]=REVIEW_POLICY
             reports.append(report);checkpoint()
             for segment in report["segments"]:
                 a,b=segment["start"],segment["end"];aid=info["id"]+"-"+key(a,b)

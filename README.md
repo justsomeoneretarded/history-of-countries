@@ -126,3 +126,12 @@ The **1,517-word revised Ethiopia narration is finished**: **9:07, Charon, Gemin
 - [Current complete review-cut run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46306517904).
 
 The complete revised film is being rendered with saved narration and newer footage. It is explicitly a **review cut**, not an upload-ready export. A production request with `review_cut: true` can export `review.mp4` despite insufficient footage; its delivery report remains `upload_ready: false`. The regular full runner retains its sourcing gate. [VALIDATION.json](VALIDATION.json) separates narration, footage research and the historical 9:02 baseline.
+
+
+### Footage search order
+
+Each scene gets many short searches for its actual subject: a ruler alone and aliases; a battle; country + army; famine with and without a year; and related events. The production budget is 400 queries, up to eight results each, with a bounded 24-source actual-video review pass. Gemini adds twelve subject variations per scene. General landscapes and daily-life footage occupy the final search slots and are a last resort.
+
+The editor prefers exact subject/event footage, then related subject/event footage, then general context, then whole still images. Different-year footage can illustrate the same subject: an Ethiopian famine from another year can provide famine context. Inspection records its real source period and a concrete relationship to the spoken passage, while exact-event claims retain their stricter date checks. All accepted excerpts still receive an actual downloaded-clip visual inspection.
+
+The previous [200 YouTube search terms](reports/ethiopia-search-terms-before-contextual-fallback.md) are preserved for comparison. Every research artifact includes `footage/search-terms.json` with the actual saved query plan and `search_tier` for the new searches.

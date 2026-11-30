@@ -16,17 +16,17 @@ def test_modern_filming_date_does_not_erase_surviving_medieval_subject():
     assert youtube.related(info,scene())
     assert search.context(info,scene())["presentation"]=="present_day_place_or_object"
     battle=scene(asset_search_term="Ethiopian cavalry",location="Adwa",date_label="1896",narration="The cavalry fought at Adwa.")
-    assert not youtube.related({"title":"Ethiopian cavalry 1935","description":"Italian invasion"},battle)
+    assert search.context({"title":"Ethiopian cavalry 1935","description":"Italian invasion"},battle)["period_conflict"]
 
 def test_uploaded_today_archive_preserves_its_depicted_event_year():
     info={"title":"Ethiopian cavalry 1935 newsreel uploaded 2024","description":"Archive film"}
     assert youtube.related(info,scene(asset_search_term="Ethiopian cavalry",date_label="1935"))
-    assert not youtube.related(info,scene(asset_search_term="Ethiopian cavalry",date_label="1896"))
+    assert search.context(info,scene(asset_search_term="Ethiopian cavalry",date_label="1896"))["period_conflict"]
 
 def test_search_capacity_exceeds_old_capacity_by_100_times_and_spreads_first_round(tmp_path):
     script={"title":"The Entire History of Ethiopia","scenes":[scene(i,asset_search_term=f"Lalibela churches viewpoint {i}",location=f"Site {i}") for i in range(1,25)]}
     queries,note=search.plan_queries(None,script,tmp_path,search.Limits())
-    assert len(queries)==200
+    assert len(queries)==search.Limits().max_queries
     assert note["capacity_results"]>=100*15
     assert {q["scene_id"] for q in queries[:24]}=={str(i) for i in range(1,25)}
     # Cached planning resumes without spending another model request.
@@ -179,7 +179,7 @@ def test_historical_recording_date_is_distinct_from_upload_and_remaster_year():
     match=search.context(info,passage)
     assert match["candidate_event_years"]==[1941]
     assert match["upload_date"]=="20241102"
-    assert not youtube.related(info,{**passage,"date_label":"1896"})
+    assert search.context(info,{**passage,"date_label":"1896"})["period_conflict"]
     info["title"]="Ethiopian cavalry 1941 remastered 2024"
     assert search.dated_event_evidence(info)=={1941}
 
