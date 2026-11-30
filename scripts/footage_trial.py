@@ -128,12 +128,23 @@ def probe_downloads(work,report):
     shutil.rmtree(work/"download-probe/source-cache",ignore_errors=True)
     save_json(work/"download-probe/results.json",{"results":results,"scope":"Download compatibility only; no footage accepted for production."})
 
+
+def print_search_inventory(work):
+    plans=[]
+    for path in sorted(Path(work).rglob("query-plan.json")):
+        if "youtube" not in path.parts:continue
+        plans.append({"file":str(path.relative_to(work)),"data":read_json(path)})
+    result={"scope":"Saved query plans from the actual research checkpoint; provider search outcomes remain in discovery reports.",
+            "youtube_query_plans":plans}
+    save_json(Path(work)/"search-terms.json",result)
+    print("FOOTAGE_QUERY_INVENTORY "+json.dumps(result,ensure_ascii=False),flush=True)
+
 def configure():
     request=input_request()
     resume=str(request.get("resume_run",""))
     if resume and not re.fullmatch(r"[0-9]+",resume):raise PipelineError("Numeric footage resume run ID required")
     save_json("work/footage-input.json",request)
-    with open(os.environ["GITHUB_ENV"],"a") as env:env.write("FOOTAGE_RESUME_RUN="+resume+"\n")
+    with open(os.environ["GITHUB_ENV"],"a") as env:env.write("FOOTAGE_RESUME_RUN="+resume+"\nFOOTAGE_EVIDENCE_ONLY="+str(request.get("evidence_only") is True).lower()+"\n")
 
 def main():
     request=read_json("work/footage-input.json") if Path("work/footage-input.json").exists() else input_request()
@@ -146,6 +157,7 @@ def main():
         probe_downloads(work,report)
         return
     if request.get("evidence_only") is True:
+        print_search_inventory(work)
         report=read_json(work/"media/footage-research.json") if (work/"media/footage-research.json").exists() else read_json(work/"media/youtube/discovery.json")
         print("FOOTAGE_REHEARSAL "+json.dumps(read_json(work/"summary.json")),flush=True)
         print_evidence(report)
@@ -172,6 +184,7 @@ def main():
     except (PipelineError,requests.RequestException,ValueError) as exc:
         save_json(work/"story-comparison.json",{"assessed":False,"error":str(exc)})
     report=footage.discover(script,work/"media",request.get("youtube_urls",[]))
+    print_search_inventory(work)
     save_json(work/"summary.json",{"upload_ready":False,"stage":"research_rehearsal","story_words":script["word_count"],
               "footage":report.get("summary",{}),
               "note":"These are available inspected excerpts. Actual edited footage coverage is measured separately at production."})

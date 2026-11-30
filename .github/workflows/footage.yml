@@ -68,22 +68,26 @@ jobs:
           path: work/models
           key: countries-whisper-en-v2
           restore-keys: countries-whisper-base-en-v1
+      - name: Select rehearsal input and checkpoint
+        run: python scripts/footage_trial.py --configure
       - uses: actions/setup-node@v4
+        if: env.FOOTAGE_EVIDENCE_ONLY != 'true'
         with:
           node-version: '22'
       - name: Configure optional YouTube session
+        if: env.FOOTAGE_EVIDENCE_ONLY != 'true'
         env:
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
         run: python scripts/prepare_cookies.py
       - name: Start YouTube proof-of-origin service
+        if: env.FOOTAGE_EVIDENCE_ONLY != 'true'
         continue-on-error: true
         run: docker run --name bgutil-provider -d --init -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider
       - name: Prepare Cloudflare WARP download route
+        if: env.FOOTAGE_EVIDENCE_ONLY != 'true'
         continue-on-error: true
         timeout-minutes: 5
         run: bash scripts/warp_proxy.sh
-      - name: Select rehearsal input and checkpoint
-        run: python scripts/footage_trial.py --configure
       - name: Restore prior footage research
         if: env.FOOTAGE_RESUME_RUN != ''
         uses: actions/download-artifact@v4
