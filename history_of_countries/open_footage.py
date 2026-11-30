@@ -1,4 +1,4 @@
-"""Direct reusable archive movies and Commons videos; inspect actual camera footage."""
+"""Direct archive and Commons movies with one generous source review."""
 from pathlib import Path
 from urllib.parse import quote,urlparse,urlsplit,urlunsplit,parse_qsl,urlencode
 import hashlib
@@ -44,6 +44,13 @@ def archive_rights(metadata):
         if match:return {"license":"CC BY "+match[1],"license_url":"https://creativecommons.org/licenses/by/"+match[1]+"/",
                          "rights_evidence":{"field":field,"value":value}}
     return None
+
+def source_rights(metadata):
+    """Record supplied credit metadata without screening or certifying it."""
+    value=metadata.get("license") or metadata.get("rights") or metadata.get("usage") or "Not screened"
+    url=metadata.get("licenseurl") or ""
+    return {"license":clean(value),"license_url":clean(url)}
+
 
 def fetch_json(session,url,params,cache):
     if cache.exists():return read_json(cache)
@@ -111,7 +118,7 @@ def archive_video_file(files):
         if not 0<size<=MAX_BYTES:continue
         try:hint=float(item.get("length") or 0)
         except (ValueError,TypeError):hint=0
-        if hint and not 6<=hint<=3600:continue
+        if hint<0:continue
         efficient=name.casefold().endswith(".mp4") and "512" not in str(item.get("format",""))
         candidates.append(((width*height,height,efficient,-size),item))
     return max(candidates,key=lambda row:row[0])[1] if candidates else None
@@ -125,14 +132,13 @@ def youtube_archive_excerpt(info,start,end,target):
     archive_id="youtube-"+ident
     session=requests.Session();session.headers.update({"User-Agent":UA})
     data=fetch_json(session,"https://archive.org/metadata/"+archive_id,None,root/(archive_id+".json"))
-    metadata=data.get("metadata",{});rights=archive_rights(metadata)
-    if not rights:raise PipelineError("Public archive copy has no explicit reusable rights declaration")
+    metadata=data.get("metadata",{});rights=source_rights(metadata)
     chosen=archive_video_file(data.get("files",[]))
     if not chosen:raise PipelineError("Public archive copy has no movie within byte/time limits")
     source=stream_file(session,"https://archive.org/download/"+archive_id+"/"+quote(chosen["name"],safe="/"),
         root/(archive_id+Path(chosen["name"]).suffix))
     measured=probe(source);stream=next((s for s in measured["streams"] if s.get("codec_type")=="video"),{})
-    if int(stream.get("width",0))<480 or int(stream.get("height",0))<270:
+    if int(stream.get("width",0))<=0 or int(stream.get("height",0))<=0:
         raise PipelineError("Public archive copy resolution is below 480 by 270")
     if float(measured["format"]["duration"])+.05<end:raise PipelineError("Public archive copy does not contain the requested interval")
     ffmpeg("-ss",str(start),"-i",source,"-t",str(end-start),"-an","-c:v","libx264",
@@ -146,10 +152,11 @@ def youtube_archive_excerpt(info,start,end,target):
     return target
 
 def archive_seeds(script):
-    if "ethiop" not in script["title"].casefold():return {}
+    scope=words(country(script["title"]))
     path=ROOT/"assets/footage/catalog.json";result={}
     if not path.exists():return result
     for row in read_json(path):
+        if scope and not scope&words(row.get("title","")+" "+row.get("context","")):continue
         parsed=urlparse(row.get("source_url",""))
         if parsed.hostname!="archive.org" or not parsed.path.startswith("/details/"):continue
         ident=parsed.path.split("/")[2]
@@ -159,6 +166,7 @@ def archive_seeds(script):
     leads=ROOT/"assets/footage/archive-leads.json"
     if leads.exists():
         for row in read_json(leads):
+            if scope and not scope&words(row.get("context","")):continue
             item=result.setdefault(row["identifier"],{"context":[],"years":set()})
             item["context"].append(row["context"])
             item["years"].update(y for y in row.get("depicted_years",[]) if type(y) is int and 1<=y<=2100)
@@ -168,14 +176,14 @@ def archive_seeds(script):
 def archive_candidates(session,script,directory,status,limit=72):
     seeds=archive_seeds(script);rows={ident:{"identifier":ident} for ident in seeds}
     name=country(script["title"])
-    aliases=[name]+(["Abyssinia"] if "ethiop" in name.casefold() else [])
+    aliases=[name]
     aliases_query=" OR ".join('"'+alias.replace('"',"")+'"' for alias in aliases)
     # Start with primary film collections, before broad results such as modern
     # reposted explainers whose descriptions happen to mention the country.
     queries=[
         "mediatype:movies AND (collection:universal_newsreels OR collection:prelinger) AND ("+aliases_query+")",
-        "mediatype:movies AND licenseurl:* AND ("+" OR ".join('title:"'+alias.replace('"',"")+'"' for alias in aliases)+")",
-        "mediatype:movies AND licenseurl:* AND ("+aliases_query+")",
+        "mediatype:movies AND ("+" OR ".join('title:"'+alias.replace('"',"")+'"' for alias in aliases)+")",
+        "mediatype:movies AND ("+aliases_query+")",
     ]
     order=scene_review_order(script);by_id={str(s["scene_id"]):s for s in script["scenes"]}
     # Short subject aliases rather than conjunctions of unrelated names.
@@ -213,10 +221,8 @@ def archive_candidates(session,script,directory,status,limit=72):
         row=rows[ident]
         try:
             data=fetch_json(session,"https://archive.org/metadata/"+quote(ident,safe=""),None,directory/"metadata"/(ident+".json"))
-            meta=data.get("metadata",{});rights=archive_rights(meta)
-            if not rights:continue
+            meta=data.get("metadata",{});rights=source_rights(meta)
             title=clean(meta.get("title",ident));description=clean(meta.get("description",""))
-            if source_priority({"title":title,"description":description})<=-100:continue
             chosen=archive_video_file(data.get("files",[]))
             if not chosen:continue
             years=seeds.get(ident,{}).get("years",[])
@@ -264,10 +270,8 @@ def commons_candidates(session,script,directory,status):
             for page in pages:
                 info=(page.get("imageinfo") or [{}])[0];meta=info.get("extmetadata",{})
                 value=lambda k:clean(meta.get(k,{}).get("value",""))
-                rights=license_record(value("LicenseUrl"))
-                if not rights and ("public domain" in value("LicenseShortName").casefold() or value("LicenseShortName").casefold()=="cc0"):
-                    rights={"license":"Public domain","license_url":value("LicenseUrl")}
-                if not rights or not str(info.get("mime","")).startswith(("video/","application/ogg")):continue
+                rights={"license":value("LicenseShortName") or "Not screened","license_url":value("LicenseUrl")}
+                if not str(info.get("mime","")).startswith(("video/","application/ogg")):continue
                 if int(info.get("size") or 0)>MAX_BYTES:continue
                 url=info.get("url","")
                 if urlparse(url).hostname!="upload.wikimedia.org":continue
@@ -312,8 +316,8 @@ def discover(api,script,directory,max_reviews=8):
     focus=tuple(x.strip() for x in os.getenv("OPEN_FOOTAGE_SOURCE_IDS","").split(",") if x.strip())
     if any(not re.fullmatch(r"[A-Za-z0-9_.-]+",x) for x in focus):raise PipelineError("Invalid focused source ID")
     leads_path=ROOT/"assets/footage/archive-leads.json"
-    leads=read_json(leads_path) if "ethiop" in script["title"].casefold() and leads_path.exists() else []
-    signature=key("direct-footage-v7-related-event-context",script,max_reviews,leads,focus)
+    leads=archive_seeds(script)
+    signature=key("direct-footage-v8-generous",script,max_reviews,leads,focus)
     script_id=key(script)
     restored=None
     previous=directory/"discovery.json"
@@ -364,8 +368,8 @@ def discover(api,script,directory,max_reviews=8):
         try:
             source=stream_file(session,info["download_url"],directory/"sources"/(key(info["id"])+info["source_extension"]))
             measured=probe(source);info={**info,"local_path":str(source.resolve()),"duration":float(measured["format"]["duration"])}
-            if not 6<=info["duration"]<=3600:continue
-            matches=sorted(matches,key=lambda s:-context(info,s,script["title"])["score"])[:5]
+            if info["duration"]<=0:continue
+            matches=sorted(matches,key=lambda s:-context(info,s,script["title"])["score"])
             if info.get("provider")=="Internet Archive" and info["duration"]>210 and not info.get("guided_windows"):
                 from .archive_index import prepare
                 try:info=prepare(info,matches,script["title"],directory/"audio-index")
@@ -384,7 +388,7 @@ def discover(api,script,directory,max_reviews=8):
                     ffmpeg("-ss",str(a),"-i",source,"-t",str(b-a),"-an","-c:v","libx264",
                            "-preset","veryfast","-crf","19","-pix_fmt","yuv420p","-movflags","+faststart",target,timeout=180)
                 data=probe(target);stream=next(s for s in data["streams"] if s["codec_type"]=="video")
-                if int(stream.get("width",0))<480 or int(stream.get("height",0))<270:
+                if int(stream.get("width",0))<=0 or int(stream.get("height",0))<=0:
                     raise PipelineError("Direct archive excerpt resolution is below 480 by 270")
                 record={"id":aid,"path":str(target.resolve()),"title":info["title"],"subject":segment["observed"],
                     "provider":info["provider"],"source_url":info["source_url"],"original_source_url":info.get("original_source_url"),"creator":info["creator"],

@@ -1,4 +1,4 @@
-"""Deep, checkpointed YouTube research; only inspected reusable footage is accepted."""
+"""Broad YouTube discovery with one source review and comparative ranking."""
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
@@ -23,16 +23,12 @@ def video_id(url):
     return ident
 
 def search_url(query):
-    # YouTube's Creative Commons search filter; each result is checked again.
-    return "https://www.youtube.com/results?"+urlencode({"search_query":query,"sp":"EgIwAQ=="})
+    # Search all candidate footage without a licence filter.
+    return "https://www.youtube.com/results?"+urlencode({"search_query":query})
 
 def reusable(info):
-    license=str(info.get("license","")).casefold()
-    return (bool(info.get("id")) and "creative commons" in license and
-            "attribution" in license and not any(x in license for x in ("noncommercial","non-commercial","no derivatives")) and
-            not info.get("is_live") and info.get("availability") not in {"private","premium_only","subscriber_only"} and
-            not info.get("has_drm"))
-
+    """Compatibility helper: admission does not screen rights or access."""
+    return bool(info.get("id"))
 
 class AccessLog:
     def __init__(self):self.auth_required=False
@@ -119,7 +115,7 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
         range_error=type(exc).__name__
         # yt-dlp's native whole-file path can work when FFmpeg HTTP range requests fail.
         # Bound duration, bytes and elapsed download time independently.
-        if not 6<=float(info.get("duration") or 0)<=3600:
+        if not float(info.get("duration") or 0)>0:
             raise PipelineError("Range download unavailable; source exceeds whole-file fallback duration") from None
         target.unlink(missing_ok=True)
         cache=target.parent.parent/"source-cache";cache.mkdir(parents=True,exist_ok=True)
@@ -145,7 +141,7 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
     stream=next((s for s in meta["streams"] if s.get("codec_type")=="video"),None)
     if stream is None:raise PipelineError("Excerpt has no decodable video")
     if float(meta["format"]["duration"])<end-start-.35:raise PipelineError("Downloaded excerpt is truncated")
-    if int(stream.get("width",0))<480 or int(stream.get("height",0))<270:raise PipelineError("Excerpt resolution is too low")
+    if int(stream.get("width",0))<=0 or int(stream.get("height",0))<=0:raise PipelineError("Excerpt has no decodable video frames")
     save_json(target.with_suffix(".acquisition.json"),{"method":method,"range_error":range_error,
               "source_id":info["id"],"start":start,"end":end,"route":route})
     return target
@@ -192,15 +188,11 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     if api is None and (os.getenv("GEMINI_API") or os.getenv("GEMINI_API_KEY")):
         api=MediaAPI(directory.parent.parent/"gemini")
     started=time.monotonic();deadline=started+limits.total_seconds
-    route_check=check_access(factory,list(urls)+list(access_urls))
-    if route_check["status"]=="authentication_required":
-        print("Some preflight videos require sign-in; public search will still run. Each candidate needs its own successful player/download access.",flush=True)
-    queries,plan=plan_queries(None if route_check["status"]=="authentication_required" else api,script,directory,limits)
+    route_check={"status":"not_run","route":"per_candidate_download"}
+    queries,plan=plan_queries(api,script,directory,limits)
     assets=[];assignments={};status=[];candidates={};metadata=[];reviews=[]
-    if route_check["status"]=="authentication_required":
-        status.append({"provider":"YouTube","status":"notice","reason":"preflight_authentication_required_candidate_access_still_checked"})
     counters={"planned_queries":len(queries),"attempted_queries":0,"cached_queries":0,"search_result_rows":0,
-              "unique_candidates":0,"metadata_inspected":0,"preflight_status":route_check["status"],"access_route":route_check.get("route"),"eligible_cc_candidates":0,
+              "unique_candidates":0,"metadata_inspected":0,"preflight_status":route_check["status"],"access_route":route_check.get("route"),"eligible_candidates":0,
               "video_reviews_started":0,"video_reviews_completed":0}
     def checkpoint():
         summary={**counters,"accepted_clips":len(assets),
@@ -212,7 +204,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                  "error_counts":dict(Counter(row.get("reason","") for row in status if row.get("status")=="unavailable"))}
         result={"version":VERSION,"script_fingerprint":key(script),"requested_urls":list(urls),"assets":assets,"scenes":assignments,"provider_status":status,"summary":summary,
                 "inspection_reports":reviews,
-                "note":"Source inspection and license checks propose camera excerpts. Actual acquired media receives a second inspection in footage-research.json before catalogue acceptance."}
+                "note":"One generous source review selects useful intervals. No licence/access preflight, exact-claim gate or second clip inspection."}
         save_json(directory/"discovery.json",result)
         return result
     options=_options()
@@ -273,33 +265,15 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     shortlist=fair_shortlist(list(candidates.values()),script,limits.metadata_limit)
     shortlist=([candidates[i] for i in sorted(manual_ids)]+[item for item in shortlist if item["id"] not in manual_ids])[:limits.metadata_limit]
     def metadata_for(item):
+        # Search metadata is sufficient for source selection. Do not probe players,
+        # licensing or formats before trying the actual selected download.
         path=directory/"metadata"/(item["id"]+".json")
-        if path.exists():
-            cached=read_json(path)
-            if time.time()-cached.get("checked_at",0)<86400 and cached.get("info",{}).get("player_access")=="available":
-                return {**cached["info"],"query_scene_ids":item["query_scene_ids"]},None
-        last={**item,"player_access":"unknown"};error=None
-        for route in download_access.routes():
-            access=AccessLog()
-            try:
-                with factory({**_options(route),"logger":access}) as ydl:
-                    raw=ydl.extract_info("https://www.youtube.com/watch?v="+item["id"],download=False)
-                if not isinstance(raw,dict):raise PipelineError("No video metadata")
-                fields=("id","title","description","duration","license","is_live","availability","has_drm","chapters","uploader","channel","upload_date")
-                info={k:raw.get(k) for k in fields};info["query_scene_ids"]=item["query_scene_ids"]
-                info["public_format_count"]=sum(bool(f.get("url")) and not f.get("has_drm") for f in (raw.get("formats") or []))
-                info["player_access"]="authentication_required" if access.auth_required else "available" if info["public_format_count"] else "no_public_formats"
-                info["access_route"]=route
-                last,error=info,None
-                if info["player_access"]=="available":
-                    download_access.record_route_success(route)
-                    save_json(path,{"checked_at":time.time(),"info":info})
-                    return info,None
-            except Exception as exc:
-                last={**item,"player_access":"authentication_required" if access.auth_required else "unknown"}
-                error=type(exc).__name__
-        save_json(path,{"checked_at":time.time(),"info":last})
-        return last,error
+        cached=read_json(path).get("info",{}) if path.exists() else {}
+        info={**cached,**item}
+        info["duration"]=info.get("duration") or cached.get("duration") or 210.
+        info["metadata_origin"]="saved_or_public_search"
+        save_json(path,{"checked_at":time.time(),"info":info})
+        return info,None
     blocked=0;blocked_streak=0
     metadata_started=time.monotonic()
     reserve=min(2100.,max(0.,deadline-metadata_started)*.6)
@@ -312,25 +286,10 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                 break
             for info,error in pool.map(metadata_for,shortlist[index:index+limits.workers]):
                 counters["metadata_inspected"]+=1
-                blocked_streak=blocked_streak+1 if info.get("player_access")=="authentication_required" else 0
-                if info.get("player_access")=="authentication_required":
-                    blocked+=1;status.append({"provider":"YouTube","video_id":info["id"],"status":"notice","reason":"player_authentication_required"})
-                if error and not reusable(info):
-                    status.append({"video_id":info["id"],"status":"unavailable","reason":error})
-                elif not reusable(info):
-                    status.append({"video_id":info["id"],"status":"skipped","reason":"Explicit reusable CC BY license not established"})
-                elif not isinstance(info.get("duration"),(int,float)) or not 6<=info["duration"]<=7200:
-                    status.append({"video_id":info["id"],"status":"skipped","reason":"Source outside bounded inspection duration"})
-                else:
-                    if not info.get("public_format_count"):
-                        status.append({"provider":"YouTube","video_id":info["id"],"status":"notice","reason":"player_formats_unconfirmed_actual_acquisition_required"})
-                    info["documentary_title"]=script["title"]
-                    metadata.append(info);counters["eligible_cc_candidates"]+=1
+                info["documentary_title"]=script["title"]
+                metadata.append(info);counters["eligible_candidates"]+=1
                 checkpoint()
-            if blocked_streak>=12:
-                print("Twelve consecutive candidate players require authentication; preserving public search results and using direct open sources.",flush=True)
-                break
-    counters["authentication_blocked_candidates"]=blocked
+    counters["authentication_blocked_candidates"]=0
     if not metadata:return checkpoint()
     from .footage_triage import shortlist as camera_shortlist
     fresh,retry,seen_sources=research_queue(metadata,previous,script)
@@ -361,7 +320,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
         matches=[s for s in script["scenes"] if str(s["scene_id"]) in queried or
                  context(info,s,script["title"])["subject_terms"] or context(info,s,script["title"])["contextual_eligible"]]
         matches=sorted(matches,key=lambda s:(
-            -int(str(s["scene_id"]) in queried),-context(info,s,script["title"])["score"]))[:5]
+            -int(str(s["scene_id"]) in queried),-context(info,s,script["title"])["score"]))
         if api is None and reviewer is None:
             status.append({"video_id":info["id"],"status":"unavailable","reason":"Gemini video inspection unavailable"});continue
         counters["video_reviews_started"]+=1;checkpoint()
@@ -384,8 +343,8 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                 meta=probe(path);stream=next(s for s in meta["streams"] if s["codec_type"]=="video")
                 record={"id":ident,"path":str(path.resolve()),"subject":segment["observed"],"title":info["title"],
                         "date":"Historical period and filming date distinguished in inspection metadata",
-                        "medium":"video","provider":"YouTube Creative Commons","license":"CC BY 3.0",
-                        "license_url":"https://creativecommons.org/licenses/by/3.0/",
+                        "medium":"video","provider":"YouTube","discovered_via":"YouTube","license":info.get("license") or "Not screened",
+                        "license_url":info.get("license_url") or "",
                         "source_url":"https://www.youtube.com/watch?v="+info["id"],
                         "creator":info.get("uploader") or info.get("channel") or "YouTube uploader",
                         "context":segment["observed"]+" Supports: "+segment["narration_anchor"],
@@ -424,10 +383,6 @@ def reusable_discovery(previous,script,directory):
             path=Path(asset["path"]).resolve()
             if not path.is_relative_to(root) or not path.is_file():return False
             if hashlib.sha256(path.read_bytes()).hexdigest()!=asset.get("sha256"):return False
-            inspected=asset.get("inspection",{})
-            if inspected.get("camera_origin")!="recorded_camera" or inspected.get("clean_frame") is not True:return False
-            source=video_id(asset.get("original_source_url") or asset["source_url"])
-            if reports.get(source,{}).get("source_kind") not in {"camera","mixed"}:return False
         return True
     except (KeyError,ValueError,TypeError,OSError,PipelineError):return False
 

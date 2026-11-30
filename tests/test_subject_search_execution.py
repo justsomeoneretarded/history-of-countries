@@ -18,7 +18,7 @@ def test_failed_player_preflight_does_not_cancel_public_search(tmp_path,monkeypa
     report=youtube.discover(script,tmp_path,ydl_factory=PublicSearch,
         limits=replace(search.Limits(),max_queries=3,workers=1),api=None)
     assert len(calls)==3 and report["summary"]["attempted_queries"]==3
-    assert report["summary"]["preflight_status"]=="authentication_required"
+    assert report["summary"]["preflight_status"]=="not_run"
     assert not report["assets"]
 
 def test_duplicate_queries_are_assigned_to_all_relevant_scenes(tmp_path):
@@ -40,20 +40,18 @@ def test_longer_verified_interval_wins_over_a_shorter_duplicate():
              {**common,"id":"long","source_start_seconds":9,"source_end_seconds":25}]
     assert [row["id"] for row in footage.unique_excerpts(records)]==["long"]
 
-def test_a_failed_earlier_proposal_cannot_suppress_an_overlapping_valid_clip(tmp_path,monkeypatch):
-    common={"source_url":"https://example.test/work","duration_seconds":10}
-    bad={**common,"id":"bad","source_start_seconds":0,"source_end_seconds":10}
-    good={**common,"id":"good","source_start_seconds":2,"source_end_seconds":12}
-    script={"title":"Ethiopia","scenes":[{"scene_id":1,"narration":"The army advanced."}]}
-    source={"assets":[bad,good],"scenes":{"1":["bad","good"]},"provider_status":[],"summary":{}}
+def test_downloaded_clips_are_not_sent_to_a_second_inspection(tmp_path,monkeypatch):
+    asset={"id":"useful","source_url":"https://example.test/film","duration_seconds":30}
+    script={"title":"Belgium","scenes":[{"scene_id":1,"narration":"A broad historical passage."}]}
+    source={"assets":[asset],"scenes":{"1":["useful"]},"provider_status":[],"summary":{}}
     monkeypatch.setattr(footage.youtube,"bounded",lambda *args:source)
     monkeypatch.setattr(footage,"MediaAPI",lambda *args:object())
-    def actual(api,assets,directory):
-        assert {row["id"] for row in assets}=={"bad","good"}
-        return [good],[{"asset_id":"bad","passed":False,"reason":"Wrong physical shot"},{"asset_id":"good","passed":True,"reason":"Actual shot verified"}]
-    monkeypatch.setattr(footage.footage_verify,"verify",actual)
-    report=footage.discover(script,tmp_path)
-    assert [row["id"] for row in report["assets"]]==["good"]
+    monkeypatch.setattr(footage.open_footage,"discover",lambda *args,**kwargs:{"assets":[],"scenes":{},"provider_status":[]})
+    def forbidden(*args):raise AssertionError("Second clip inspection must never run")
+    monkeypatch.setattr(footage.footage_verify,"verify",forbidden)
+    result=footage.discover(script,tmp_path)
+    assert result["assets"]==[asset] and result["second_inspection"] is False
+
 
 def test_empty_legacy_search_cache_is_retried_instead_of_freezing_a_failed_search(tmp_path,monkeypatch):
     from history_of_countries.core import key,save_json

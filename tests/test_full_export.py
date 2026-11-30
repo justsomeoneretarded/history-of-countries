@@ -38,18 +38,13 @@ def test_complete_editor_exports_muxed_video_metadata_and_preview_status(tmp_pat
       "source_url":"https://example.org/test-fixture","creator":"Test suite"}],
       "scenes":{str(i):["A"] for i in range(1,6)},"provider_status":[]}
     from history_of_countries.core import PipelineError
-    if require_footage and not review_cut:
-        with pytest.raises(PipelineError,match="insufficient moving footage"):
-            render(script,speech,assets,work,output,profile,request={"phase":phase,"minutes":.5,"youtube":True})
-        video=output/"final.mp4"
-    else:
-        video=render(script,speech,assets,work,output,profile,request={"phase":phase,"minutes":.5,"youtube":require_footage,"review_cut":review_cut})
+    video=render(script,speech,assets,work,output,profile,request={"phase":phase,"minutes":.5,"youtube":require_footage,"review_cut":review_cut})
     assert video.name==("review.mp4" if review_cut else "final.mp4")
     assert duration(video)==pytest.approx(total,abs=.03)
     streams=probe(video)["streams"]
     assert {s["codec_type"] for s in streams}=={"video","audio"}
     assert next(s for s in streams if s["codec_type"]=="video")["nb_frames"]==str(round(total*30))
     assert read_json(output/"quality.json")["passed"] is True
-    assert read_json(output/"delivery.json")["upload_ready"] is (phase=="full" and not require_footage)
+    assert read_json(output/"delivery.json")["upload_ready"] is (phase=="full" and not review_cut)
     for name in ("thumbnail.jpg","description.txt","title.txt","captions.srt","sources-and-credits.txt"):
         assert (output/name).stat().st_size>0

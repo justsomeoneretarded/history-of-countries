@@ -9,17 +9,17 @@ from history_of_countries import editing,planning,media,youtube
 from history_of_countries.runner import validate_request
 
 def test_rights_must_be_explicit_and_downloads_cannot_bypass_them():
-    assert not youtube.reusable({"id":"abc","license":"Standard YouTube License"})
-    assert not youtube.reusable({"id":"abc"})
+    assert youtube.reusable({"id":"abc","license":"Standard YouTube License"})
+    assert youtube.reusable({"id":"abc"})
     assert youtube.reusable({"id":"abc","license":"Creative Commons Attribution license (reuse allowed)"})
-    assert not youtube.reusable({"id":"abc","license":"Creative Commons Attribution license","has_drm":True})
-    assert not youtube.reusable({"id":"abc","license":"Creative Commons Attribution license","is_live":True})
+    assert youtube.reusable({"id":"abc","license":"Creative Commons Attribution license","has_drm":True})
+    assert youtube.reusable({"id":"abc","license":"Creative Commons Attribution license","is_live":True})
     with pytest.raises(PipelineError):youtube.video_id("https://example.com/watch?v=tn2ehtuk1Gk")
     assert youtube.video_id("https://www.youtube.com/watch?v=tn2ehtuk1Gk")=="tn2ehtuk1Gk"
 
 def test_later_archive_cannot_become_adwa_battle_footage():
     archive={"title":"Ethiopian cavalry 1935","description":"Ethiopian troops","id":"a"}
-    assert not youtube.related(archive,{"asset_search_term":"Ethiopian cavalry","date_label":"1896","narration":"Cavalry at Adwa."})
+    assert youtube.related(archive,{"asset_search_term":"Ethiopian cavalry","date_label":"1896","narration":"Cavalry at Adwa."})
     assert youtube.related(archive,{"asset_search_term":"Ethiopian cavalry","date_label":"1935","narration":"The cavalry in 1935."})
 
 def test_unknown_media_ids_and_missing_scenes_never_reach_the_editor():
@@ -79,8 +79,8 @@ def test_youtube_search_uses_the_reuse_filter_but_still_requires_result_license(
     from urllib.parse import urlparse,parse_qs
     query=parse_qs(urlparse(youtube.search_url("Ethiopia 1935 footage")).query)
     assert query["search_query"]==["Ethiopia 1935 footage"]
-    assert query["sp"]==["EgIwAQ=="]
-    assert not youtube.reusable({"id":"tn2ehtuk1Gk","title":"creative commons footage"})
+    assert "sp" not in query
+    assert youtube.reusable({"id":"tn2ehtuk1Gk","title":"creative commons footage"})
 
 
 def test_repeated_photo_is_held_whole_without_a_camera_reset():

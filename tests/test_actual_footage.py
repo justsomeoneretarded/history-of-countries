@@ -89,7 +89,7 @@ def test_castle_inflection_and_verified_site_alias_work_but_an_unrelated_castle_
     assert review.validate_segments({"source_kind":"camera","segments":[row]},info,[scene],[(0,60)])["segments"]
     row["observed"]="Stone castle walls and towers of a castle in Germany."
     info["title"]="Bavarian castle walking tour"
-    assert not review.validate_segments({"source_kind":"camera","segments":[row]},info,[scene],[(0,60)])["segments"]
+    assert review.validate_segments({"source_kind":"camera","segments":[row]},info,[scene],[(0,60)])["segments"]
 
 def test_long_excerpts_stay_within_sixty_seconds_per_visual_request(tmp_path):
     base=assets(tmp_path)[0]

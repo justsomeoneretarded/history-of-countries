@@ -15,9 +15,8 @@ def clean(text):
     return " ".join(html.unescape(re.sub(r"<[^>]+>"," ",str(text))).split())
 
 def allowed_license(label):
-    text=label.casefold().strip()
-    return ("public domain" in text or "cc0" in text or
-            bool(re.match(r"cc by(?:-sa)? \d",text))) and not any(x in text for x in ("-nc","-nd","noncommercial","non-commercial","no derivatives"))
+    """Keep available source metadata; do not screen licence eligibility."""
+    return True
 
 def country_name(title):
     return re.sub(r"^(?:the\s+)?(?:entire\s+)?history\s+of\s+","",title,flags=re.I).split(":")[0].strip()
@@ -122,7 +121,7 @@ def build(script,directory,use_youtube=True,youtube_urls=(),fetch=True):
         if asset.get("medium") not in {"video","archival_video","modern_documentary_video"}:
             with Image.open(asset["path"]) as picture:asset["width"],asset["height"]=picture.size
     save_json(directory/"media.json",result)
-    if missing:raise PipelineError("No relevant reusable media for scenes "+", ".join(map(str,missing))+". See work/media/media.json; add licensed URLs or refine those searches.")
+    if missing:raise PipelineError("No media could be acquired for scenes "+", ".join(map(str,missing))+". See work/media/media.json; add source URLs or refine those searches.")
     return result
 
 def _merge(target,extra):

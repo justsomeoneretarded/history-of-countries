@@ -1,5 +1,13 @@
 # History of Countries
 
+The runner accepts a title, short brief and voice, then creates a documentary from narration, real images and useful footage.
+
+Current footage policy: one generous source review; no licence screening, access preflight, exact-date or sentence-match gates, or second downloaded-clip inspection. Useful context stays eligible. When several clips can serve a passage, the editor ranks exact-event footage first, then the same people/subject, related context, and general scenery. Ranking never becomes an acceptance threshold. Coverage is reported without blocking completion at a fixed percentage. Download/decoding failures and actual GitHub/API resource limits still apply.
+
+Searches are generated from each script, with many specific and broader subject variants. No country- or event-specific acceptance exceptions are used. Images remain whole, with subtle side fill when needed; narration and source audio remain separate.
+
+# History of Countries
+
 Give GitHub Actions a **title and short brief**, choose a Gemini voice, and download a complete history video with its YouTube thumbnail, title, description and subtitles.
 
 The production style is **real historical images and footage, natural storytelling, clean cuts and minimal text**. Source images remain whole and keep their proportions. Widescreen sources are preferred; occasional portraits use subtle side fill. There are no character animations, animated maps, artificial image pans or zooms, branding overlays or chapter cards.

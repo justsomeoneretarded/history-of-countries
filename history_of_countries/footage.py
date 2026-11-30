@@ -4,6 +4,7 @@ import os
 import hashlib
 from .core import save_json,read_json,key
 from . import youtube,open_footage,footage_verify
+from .footage_policy import VERSION
 from .media_api import MediaAPI
 
 def cached_research(script,directory,urls=()):
@@ -13,17 +14,15 @@ def cached_research(script,directory,urls=()):
     if not path.exists():return None
     report=read_json(path)
     if report.get("script_fingerprint")!=key(script) or report.get("requested_urls")!=list(urls):return None
-    if report.get("excerpt_policy")!=footage_verify.VERSION:return None
+    if report.get("selection_policy")!=VERSION:return None
     assets=report.get("assets",[])
     if not assets:return None
-    checked={row.get("asset_id") for row in report.get("excerpt_verification",[]) if row.get("passed") is True}
     root=Path(directory).resolve()
     try:
         for asset in assets:
             movie=Path(asset["path"])
-            if (asset["id"] not in checked or not movie.resolve().is_relative_to(root) or not movie.is_file()
+            if (not movie.resolve().is_relative_to(root) or not movie.is_file()
                 or hashlib.sha256(movie.read_bytes()).hexdigest()!=asset["sha256"]):return None
-            if int(asset.get("width",0))<480 or int(asset.get("height",0))<270:return None
     except (OSError,KeyError,TypeError,ValueError):return None
     return report
 
@@ -57,16 +56,17 @@ def discover(script,directory,urls=()):
     direct={"summary":{}}
     if supplied<expected*.35:
         direct=open_footage.discover(api,script,directory/"open-footage",
-                                    max_reviews=int(os.getenv("OPEN_FOOTAGE_REVIEW_LIMIT","8")))
+                                    max_reviews=int(os.getenv("OPEN_FOOTAGE_REVIEW_LIMIT","24")))
         combined["assets"]+=direct["assets"]
         combined["provider_status"]+=direct["provider_status"]
         combined["inspection_reports"]+=direct.get("inspection_reports",[])
         for ident,ids in direct["scenes"].items():
             combined["scenes"].setdefault(ident,[]).extend(ids)
     acquired=list(combined["assets"])
-    combined["excerpt_policy"]=footage_verify.VERSION
-    verified,checks=footage_verify.verify(api,acquired,directory/"excerpt-verification")
-    verified=unique_excerpts(verified)
+    combined["selection_policy"]=VERSION
+    combined["second_inspection"]=False
+    checks=[]  # Source review is the only editorial inspection.
+    verified=unique_excerpts(acquired)
     ids={asset["id"] for asset in verified}
     combined["assets"]=verified
     combined["scenes"]={scene:[aid for aid in assigned if aid in ids] for scene,assigned in combined["scenes"].items()
@@ -81,7 +81,7 @@ def discover(script,directory,urls=()):
         covered={str(asset.get("inspection",{}).get("scene_id")) for asset in final if asset.get("inspection",{}).get("scene_id") is not None}
         return {**source,"acquired_clips":source.get("accepted_clips",0),"acquired_seconds":source.get("accepted_seconds",0),
                 "accepted_clips":len(final),"accepted_seconds":round(sum(asset.get("duration_seconds",0) for asset in final),2),
-                "actual_excerpt_check":True,
+                "actual_excerpt_check":False,"selection_policy":VERSION,
                 "scenes_with_footage":len(covered),
                 "uncovered_scene_ids":[str(scene["scene_id"]) for scene in script["scenes"] if str(scene["scene_id"]) not in covered]}
     combined["summary"]={"youtube":verified_summary(yt.get("summary",{}),yt_final),

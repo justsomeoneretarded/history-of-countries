@@ -18,7 +18,7 @@ def preflight(catalog,target_minutes):
     """
     from .core import duration
     minimum=minimum_fraction()
-    required=minimum*.9*float(target_minutes)*60
+    required=0.  # Coverage is reported, never a completion gate.
     unique={}
     for asset in catalog["assets"]:
         if asset.get("medium") not in VIDEO:continue
@@ -27,7 +27,7 @@ def preflight(catalog,target_minutes):
             seconds=duration(asset["path"]) if asset.get("path") else 0.
         unique[asset["id"]]=max(unique.get(asset["id"],0.),max(0.,seconds))
     supplied=sum(unique.values())
-    return {"possible":supplied+.05>=required,"status":"possible" if supplied+.05>=required else "needs_sourcing",
+    return {"possible":True,"status":"informational",
             "minimum_footage_fraction":minimum,"available_footage_seconds":round(supplied,3),
             "minimum_required_footage_seconds":round(required,3),"target_minutes":target_minutes,
             "scope":"Optimistic footage supply before TTS; actual edited coverage is checked separately."}
@@ -58,13 +58,13 @@ def assess(script,catalog,shots,required=True):
                 image_area+=min(ratio,1/ratio)*seconds;image_time+=seconds
     fraction=moving/max(total,.01);failures=[];warnings=[]
     if required and fraction<minimum:
-        failures.append(f"Moving footage covers {fraction:.1%}; required minimum is {minimum:.0%}. Export remains a draft.")
+        warnings.append(f"Moving footage covers {fraction:.1%}; reported for editorial information only.")
     long_holds=sorted((h for h in holds if h["seconds"]>10),key=lambda h:-h["seconds"])
     if long_holds:warnings.append(f"{len(long_holds)} unchanged image holds exceed 10 seconds.")
     fill=image_area/image_time if image_time else None
     if fill is not None and fill<.8:warnings.append("Many images need substantial background fill; source more frames close to 16:9.")
     if required and not youtube_seconds:warnings.append("No YouTube footage reached the actual edit; see discovery reasons.")
-    return {"passed":not failures,"required":required,"status":"needs_sourcing" if failures else "passed",
+    return {"passed":not failures,"required":False,"coverage_is_informational":True,"status":"needs_sourcing" if failures else "passed",
             "minimum_footage_fraction":minimum,"duration_seconds":round(total,3),
             "moving_footage_seconds":round(moving,3),"moving_footage_fraction":round(fraction,5),
             "youtube_footage_seconds":round(youtube_seconds,3),"scenes_with_footage":len(covered),

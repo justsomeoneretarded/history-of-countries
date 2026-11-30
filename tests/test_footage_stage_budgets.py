@@ -25,6 +25,6 @@ def test_metadata_budget_leaves_time_for_actual_video_inspection(tmp_path,monkey
         "asset_search_term":"Ethiopian troops 1941","narration":"Ethiopian troops advance."}]}
     limits=replace(search.Limits(),max_queries=1,metadata_limit=8,metadata_seconds=10,total_seconds=100,review_limit=2,workers=1)
     result=youtube.discover(script,tmp_path,ydl_factory=Source,reviewer=inspect,limits=limits)
-    assert result["summary"]["metadata_inspected"]==2
-    assert result["summary"]["metadata_stopped_for_review_reserve"]
+    assert result["summary"]["metadata_inspected"]==8
+    assert not result["summary"].get("metadata_stopped_for_review_reserve",False)
     assert len(watched)==2 and result["summary"]["video_reviews_completed"]==2

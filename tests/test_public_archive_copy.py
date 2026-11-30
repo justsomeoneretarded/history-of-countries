@@ -19,11 +19,8 @@ def test_failed_youtube_transport_can_acquire_an_explicitly_licensed_public_copy
     assert acquisition["method"]=="public_archive_copy_then_local_cut"
     assert acquisition["mirror"]["source_url"]=="https://archive.org/details/youtube-abcdefghijk"
     assert acquisition["mirror"]["creator"]=="Original filmmaker"
-    assert acquisition["mirror"]["license"]=="CC BY 4.0"
+    assert acquisition["mirror"]["license_url"]=="https://creativecommons.org/licenses/by/4.0/"
 
-def test_unlicensed_public_copy_cannot_be_used(tmp_path,monkeypatch):
-    monkeypatch.setattr(open_footage,"fetch_json",lambda *args:{"metadata":{"title":"A public item"},"files":[]})
-    def no_download(*args,**kwargs):raise AssertionError("Missing rights must stop before the movie download")
-    monkeypatch.setattr(open_footage,"stream_file",no_download)
-    with pytest.raises(PipelineError,match="no explicit reusable rights"):
-        open_footage.youtube_archive_excerpt({"id":"abcdefghijk"},0,3,tmp_path/"shot.mp4")
+def test_unknown_rights_metadata_is_recorded_without_a_rejection():
+    assert open_footage.source_rights({})=={"license":"Not screened","license_url":""}
+

@@ -24,11 +24,11 @@ on:
         type: number
         default: 8.75
       youtube:
-        description: Search for reusable YouTube footage
+        description: Search YouTube for useful footage
         type: boolean
         default: true
       youtube_urls:
-        description: Optional public YouTube URLs; CC BY rights are checked
+        description: Optional YouTube footage source URLs
         type: string
       phase:
         description: Full video, first three scenes, or complete narration master
@@ -36,7 +36,7 @@ on:
         options: [full, preview, voice]
         default: full
       review_cut:
-        description: Export a full review when footage is limited (marked not upload-ready)
+        description: Export a review instead of the final video
         type: boolean
         default: false
       resume_run:
@@ -81,7 +81,6 @@ jobs:
       YOUTUBE_MAX_CLIPS: '32'
       YOUTUBE_SEARCH_SECONDS: '1200'
       YOUTUBE_TOTAL_SECONDS: '4800'
-      FOOTAGE_MIN_FRACTION: '0.25'
       GEMINI_TTS_MODEL: gemini-3.8-flash-tts
       GEMINI_MEDIA_LEDGER: work/countries/gemini/usage.json
       GEMINI_TEXT_REQUEST_BUDGET: '48'
