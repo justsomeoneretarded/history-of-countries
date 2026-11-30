@@ -50,7 +50,7 @@ def test_a_failed_earlier_proposal_cannot_suppress_an_overlapping_valid_clip(tmp
     monkeypatch.setattr(footage,"MediaAPI",lambda *args:object())
     def actual(api,assets,directory):
         assert {row["id"] for row in assets}=={"bad","good"}
-        return [good],[{"asset_id":"bad","passed":False},{"asset_id":"good","passed":True}]
+        return [good],[{"asset_id":"bad","passed":False,"reason":"Wrong physical shot"},{"asset_id":"good","passed":True,"reason":"Actual shot verified"}]
     monkeypatch.setattr(footage.footage_verify,"verify",actual)
     report=footage.discover(script,tmp_path)
     assert [row["id"] for row in report["assets"]]==["good"]
