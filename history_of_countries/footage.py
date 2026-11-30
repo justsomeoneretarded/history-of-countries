@@ -1,14 +1,39 @@
 """Coordinate YouTube discovery with directly downloadable open footage."""
 from pathlib import Path
 import os
-from .core import save_json
+import hashlib
+from .core import save_json,read_json,key
 from . import youtube,open_footage,footage_verify
 from .media_api import MediaAPI
 
+def cached_research(script,directory,urls=()):
+    """Reuse a completed actual-clip review, including its unsuccessful searches."""
+    if os.getenv("YOUTUBE_FORCE_RESEARCH")=="true":return None
+    path=Path(directory)/"footage-research.json"
+    if not path.exists():return None
+    report=read_json(path)
+    if report.get("script_fingerprint")!=key(script) or report.get("requested_urls")!=list(urls):return None
+    assets=report.get("assets",[])
+    if not assets:return None
+    checked={row.get("asset_id") for row in report.get("excerpt_verification",[]) if row.get("passed") is True}
+    root=Path(directory).resolve()
+    try:
+        for asset in assets:
+            movie=Path(asset["path"])
+            if (asset["id"] not in checked or not movie.resolve().is_relative_to(root) or not movie.is_file()
+                or hashlib.sha256(movie.read_bytes()).hexdigest()!=asset["sha256"]):return None
+            if int(asset.get("width",0))<480 or int(asset.get("height",0))<270:return None
+    except (OSError,KeyError,TypeError,ValueError):return None
+    return report
+
 def discover(script,directory,urls=()):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    reused=cached_research(script,directory,urls)
+    if reused is not None:
+        print("Reusing completed footage research and actual-clip checks for the unchanged script; file hashes verified.",flush=True)
+        return reused
     yt=youtube.bounded(script,directory/"youtube",urls)
-    combined={"assets":list(yt["assets"]),"scenes":{k:list(v) for k,v in yt["scenes"].items()},
+    combined={"script_fingerprint":key(script),"requested_urls":list(urls),"assets":list(yt["assets"]),"scenes":{k:list(v) for k,v in yt["scenes"].items()},
               "provider_status":list(yt["provider_status"]),"inspection_reports":list(yt.get("inspection_reports",[]))}
     api=MediaAPI(directory.parent/"gemini")
     expected=sum(len(s["narration"].split()) for s in script["scenes"])/165*60

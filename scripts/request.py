@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,json,os,re,subprocess
 from history_of_countries.runner import validate_request
-from history_of_countries.core import save_json
+from history_of_countries.core import save_json,key
 
 def configure():
     event=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
@@ -84,6 +84,20 @@ def restore(media_only=False):
     for path in (destination/"media").rglob("*.json") if (destination/"media").exists() else []:
         before=json.loads(path.read_text());after=rebase(before)
         if after!=before:save_json(path,after)
+    if media_only:
+        original=source/"script.json";accepted=destination/"script.json"
+        reviewed=destination/"media/footage-research.json"
+        yt=destination/"media/youtube/discovery.json"
+        if original.exists() and accepted.exists() and reviewed.exists() and yt.exists():
+            actual=json.loads(original.read_text())
+            if key(actual)==key(json.loads(accepted.read_text())):
+                report=json.loads(reviewed.read_text())
+                query_source=json.loads(yt.read_text())
+                if query_source.get("script_fingerprint")==key(actual):
+                    report["script_fingerprint"]=key(actual)
+                    report["requested_urls"]=query_source.get("requested_urls",[])
+                    save_json(reviewed,report)
+                    print("The imported completed footage research matches the accepted script.")
     shutil.rmtree(source,ignore_errors=True)
     print("Restored writing, available narration and licensed media; local media paths now use this run's work directory.")
 
