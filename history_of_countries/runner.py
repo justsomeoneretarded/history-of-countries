@@ -64,7 +64,21 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
     used={s["asset_id"] for s in shots}
     save_json(output/"render.json",{"style":"simple-archival-editor","duration":duration(final),"profile":profile,
       "voice":speech["voice"],"credits_seconds":0,"interlude_seconds":0,"outro_seconds":outro,"source_crop":False,"image_animation":False})
-    report=quality.inspect(final,script,speech,{"film":{"assets":[{"source_url":records[i]["source_url"]} for i in used]}},output)
+    quality_assets={"film":{"assets":[{"source_url":records[i]["source_url"]} for i in used]}}
+    black_repairs=[]
+    try:
+        report=quality.inspect(final,script,speech,quality_assets,output)
+    except PipelineError:
+        failed=read_json(output/"quality.json") if (output/"quality.json").exists() else {}
+        if failed.get("failures")!=["Unexpected black interval over one second"]:raise
+        repaired,black_repairs=editing.repair_black_intervals(final,failed.get("black_intervals",[]),directory/"black-repair")
+        if not black_repairs:raise
+        repaired.replace(final)
+        report=quality.inspect(final,script,speech,quality_assets,output)
+        report["black_gap_repairs"]=black_repairs
+        report["repair_audio"]="Original encoded soundtrack copied unchanged"
+        save_json(output/"quality.json",report)
+        print("BLACK_GAP_REPAIR "+json.dumps(black_repairs),flush=True)
     evidence=read_json(work/"research.json") if (work/"research.json").exists() else {"sources":[]}
     save_json(output/"sources.json",evidence)
     selected={**catalog,"assets":[a for a in catalog["assets"] if a["id"] in used]}
@@ -76,7 +90,11 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
       "used_youtube_videos":len([i for i in used if records[i].get("provider")=="YouTube Creative Commons" or records[i].get("discovered_via")=="YouTube"]),
       "deep_search":catalog.get("footage_research",{})})
     full=profile=="cinematic" and (request or {}).get("phase")=="full"
-    if full and not .9*float(request["minutes"])*60<=narration_seconds<=1.1*float(request["minutes"])*60:raise PipelineError("The full narration missed the target duration")
+    film_seconds=duration(final)
+    target_seconds=float((request or {}).get("minutes",film_seconds/60))*60
+    # The requested runtime describes the finished film, including its short ending.
+    # Allow one second for approximate minute targets and frame rounding.
+    if full and not .9*target_seconds-1<=film_seconds<=1.1*target_seconds+1:raise PipelineError("The full film missed the target duration")
     query_path=work/"media/youtube/query-plan.json"
     if query_path.exists():
         plan=read_json(query_path)

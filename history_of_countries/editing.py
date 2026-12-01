@@ -1,7 +1,7 @@
 """Complete source images and genuine footage; clean editorial cuts, no animation."""
 from pathlib import Path
-from PIL import Image,ImageOps,ImageFilter,ImageDraw
-from .core import PipelineError,ffmpeg,duration,key
+from PIL import Image,ImageOps,ImageFilter,ImageDraw,ImageStat
+from .core import PipelineError,ffmpeg,duration,key,probe
 from .planning import VIDEO
 from .typography import font
 
@@ -79,6 +79,51 @@ def concat(paths,output):
     listing=output.with_suffix(".concat.txt")
     listing.write_text("\n".join("file '"+str(Path(p).resolve()).replace("'","'\\''")+"'" for p in paths))
     ffmpeg("-f","concat","-safe","0","-i",listing,"-c","copy",output)
+
+
+def repair_black_intervals(video,intervals,directory):
+    """Replace technical black gaps with nearby visible frames; copy audio unchanged."""
+    import math
+    video=Path(video);directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    metadata=probe(video);length=float(metadata["format"]["duration"])
+    stream=next(row for row in metadata["streams"] if row["codec_type"]=="video")
+    fps=stream.get("avg_frame_rate") or "30/1"
+    rows=[];images=[]
+    for index,row in enumerate(intervals):
+        a,b=float(row["start"]),float(row["end"])
+        if not all(math.isfinite(value) for value in (a,b)) or not 0<=a<b<=length+.1:
+            raise PipelineError("Invalid detected black interval")
+        if b-a<=1:continue
+        candidates=[]
+        for side,at in (("before",max(0.,a-.75)),("after",min(max(0.,length-.25),b+.75))):
+            picture=directory/(str(index)+"-"+side+".png")
+            ffmpeg("-ss",str(at),"-i",video,"-frames:v","1",picture,timeout=90)
+            with Image.open(picture) as image:
+                brightness=ImageStat.Stat(image.convert("L")).mean[0]
+            candidates.append((brightness,at,picture))
+        _,at,picture=max(candidates,key=lambda item:item[0])
+        rows.append({"start":a,"end":b,"held_frame_second":at})
+        images.append(picture)
+    if not rows:return video,[]
+    inputs=["-i",video]
+    for picture in images:inputs+=["-loop","1","-framerate",fps,"-i",picture]
+    filters=[];previous="0:v"
+    for index,row in enumerate(rows,1):
+        label="fixed"+str(index)
+        filters.append(f"[{previous}][{index}:v]overlay=0:0:shortest=1:enable='between(t,{row['start']},{row['end']})'[{label}]")
+        previous=label
+    target=directory/"repaired.mp4"
+    options=["-filter_complex",";".join(filters),"-map","["+previous+"]","-map","0:a?",
+        "-t",str(length),"-c:v","libx264","-preset","veryfast","-crf","18","-pix_fmt","yuv420p",
+        "-threads","2","-c:a","copy","-movflags","+faststart"]
+    if stream.get("nb_frames"):options+=["-frames:v",str(stream["nb_frames"])]
+    try:
+        ffmpeg(*inputs,*options,target,timeout=max(900,length*3))
+    finally:
+        for path in directory.glob("*-before.png"):path.unlink(missing_ok=True)
+        for path in directory.glob("*-after.png"):path.unlink(missing_ok=True)
+    if abs(duration(target)-length)>.1:raise PipelineError("Black-gap repair changed film timing")
+    return target,rows
 
 def _clock(seconds,separator=","):
     ms=round(float(seconds)*1000);h,ms=divmod(ms,3600000);m,ms=divmod(ms,60000);s,ms=divmod(ms,1000)

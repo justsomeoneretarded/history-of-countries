@@ -46,6 +46,8 @@ def inspect(video,script,speech,assets,output):
     else:
         if float(measured['input_tp'])>-1.0:failures.append('Final soundtrack exceeds the -1 dBTP headroom limit')
         if not -17.5<=float(measured['input_i'])<=-14.5:failures.append('Final soundtrack missed the narration loudness target')
+    intervals=[{"start":float(a),"end":float(b),"seconds":float(c)}
+        for a,b,c in re.findall(r'black_start:([\d.]+)\s+black_end:([\d.]+)\s+black_duration:([\d.]+)',detection.stderr)]
     black=[float(x) for x in re.findall(r'black_duration:([\d.]+)',detection.stderr)]
     if any(x>1 for x in black):failures.append('Unexpected black interval over one second')
     unique=len({x['source_url'] for entry in assets.values() for x in entry['assets']})
@@ -54,13 +56,13 @@ def inspect(video,script,speech,assets,output):
         'speech_coverage_min':min(s['verification']['coverage'] for s in speech['scenes']),
         'speech_precision_min':min(s['verification']['precision'] for s in speech['scenes']),
         'caption_interpolated_words':sum(w.get('interpolated',False) for s in speech['scenes'] for w in s['words']),
-        'black_intervals_seconds':black,'final_audio_lufs':float(measured['input_i']) if measured else None,
+        'black_intervals_seconds':black,'black_intervals':intervals,'final_audio_lufs':float(measured['input_i']) if measured else None,
         'final_audio_true_peak_dbfs':float(measured['input_tp']) if measured else None,'video':video_stream,'audio':audio_stream,
         'review_needed':['Check historical visual relevance and pronunciation in contact sheet/video.',
                          'Script source references support review; automated checks do not certify historical accuracy.']}
     save_json(output/'quality.json',report)
+    review_frames(video,output)
     if failures:
         raise PipelineError('Final quality gate failed: '+'; '.join(failures))
-    review_frames(video,output)
     return report
 
