@@ -13,6 +13,7 @@ from urllib.parse import urlparse,parse_qs,urlencode
 from .core import PipelineError,key,read_json,save_json,probe
 from .footage_search import Limits,VERSION,context,related,plan_queries,fair_shortlist
 from .gemini import QuotaDeferred
+from .footage_review import REVIEW_POLICY
 from . import download_access
 
 def video_id(url):
@@ -94,8 +95,8 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
         # Register providers once before parallel searches; plugin loading is not thread-safe.
         with factory(_options()):
             pass  # Constructor initializes plugins; no source or access request.
-    # Match Top10: native video+audio first, then cut the approved visual interval locally.
-    selector=lambda cap:f"bv[height<={cap}]+ba/b[height<={cap}]"
+    # Only source pictures are used; avoid downloading audio that editing discards.
+    selector=lambda cap:f"bv[height<={cap}]/b[height<={cap}]"
     settings={**_options(route),"skip_download":False,"format":selector(height),
               "outtmpl":str(target.with_suffix(".%(ext)s")),"merge_output_format":"mp4",
               "download_ranges":download_range_func(None,[(start,end)]),"force_keyframes_at_cuts":True,
@@ -169,7 +170,7 @@ def check_access(factory,urls=()):
 
 def research_queue(metadata,previous,script):
     """Advance through a restored research pool rather than its same top sources."""
-    if not isinstance(previous,dict) or previous.get("version")!=VERSION or previous.get("script_fingerprint")!=key(script):
+    if not isinstance(previous,dict) or previous.get("version")!=VERSION or previous.get("script_fingerprint")!=key(script) or previous.get("source_review_policy")!=REVIEW_POLICY:
         return list(metadata),[],set()
     reports={row.get("source_id"):row for row in previous.get("inspection_reports",[]) if isinstance(row,dict)}
     acquired=set()
@@ -206,7 +207,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                  "elapsed_seconds":round(time.monotonic()-started,1),
                  "uncovered_scene_ids":[str(s["scene_id"]) for s in script["scenes"] if not assignments.get(str(s["scene_id"]))],
                  "error_counts":dict(Counter(row.get("reason","") for row in status if row.get("status")=="unavailable"))}
-        result={"version":VERSION,"script_fingerprint":key(script),"requested_urls":list(urls),"assets":assets,"scenes":assignments,"provider_status":status,"summary":summary,
+        result={"version":VERSION,"source_review_policy":REVIEW_POLICY,"script_fingerprint":key(script),"requested_urls":list(urls),"assets":assets,"scenes":assignments,"provider_status":status,"summary":summary,
                 "inspection_reports":reviews,
                 "note":"One generous source review selects useful intervals. No licence/access preflight, exact-claim gate or second clip inspection."}
         save_json(directory/"discovery.json",result)
@@ -379,6 +380,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
 
 def reusable_discovery(previous,script,directory):
     """Reuse only this exact script's inspected, unchanged camera excerpts."""
+    if previous.get("source_review_policy")!=REVIEW_POLICY:return False
     if previous.get("script_fingerprint")!=key(script) or not previous.get("assets"):return False
     reports={r.get("source_id"):r for r in previous.get("inspection_reports",[])}
     root=Path(directory).resolve()
@@ -397,7 +399,7 @@ def merge_cached_discovery(current,previous,script,directory):
     new_ids={asset["id"] for asset in current.get("assets",[])}
     retained=[asset for asset in previous["assets"] if asset["id"] not in new_ids]
     if not retained:return current
-    merged={**current,"assets":list(current.get("assets",[]))+retained,
+    merged={**current,"source_review_policy":REVIEW_POLICY,"assets":list(current.get("assets",[]))+retained,
             "scenes":{ident:list(ids) for ident,ids in current.get("scenes",{}).items()}}
     retained_ids={asset["id"] for asset in retained}
     for ident,ids in previous.get("scenes",{}).items():

@@ -5,6 +5,7 @@ import hashlib
 from .core import save_json,read_json,key
 from . import youtube,open_footage,footage_verify
 from .footage_policy import VERSION
+from .footage_review import REVIEW_POLICY
 from .media_api import MediaAPI
 
 def cached_research(script,directory,urls=()):
@@ -14,7 +15,7 @@ def cached_research(script,directory,urls=()):
     if not path.exists():return None
     report=read_json(path)
     if report.get("script_fingerprint")!=key(script) or report.get("requested_urls")!=list(urls):return None
-    if report.get("selection_policy")!=VERSION:return None
+    if report.get("selection_policy")!=VERSION or report.get("source_review_policy")!=REVIEW_POLICY:return None
     assets=report.get("assets",[])
     if not assets:return None
     root=Path(directory).resolve()
@@ -64,6 +65,7 @@ def discover(script,directory,urls=()):
             combined["scenes"].setdefault(ident,[]).extend(ids)
     acquired=list(combined["assets"])
     combined["selection_policy"]=VERSION
+    combined["source_review_policy"]=REVIEW_POLICY
     combined["second_inspection"]=False
     checks=[]  # Source review is the only editorial inspection.
     verified=unique_excerpts(acquired)

@@ -78,6 +78,7 @@ def test_clean_modern_landmark_and_identified_period_archive_can_be_accepted():
     assert review.validate_segments({"segments":[row]},archive,[war],[(60,120)])["segments"]
 
 def test_native_video_request_samples_different_source_moments_and_validates_absolute_time(tmp_path,monkeypatch):
+    monkeypatch.setenv("GEMINI_FOOTAGE_INPUT","youtube")
     class Fake:
         def request(self,model,endpoint,body,kind):
             self.body=body
@@ -119,7 +120,8 @@ def test_deep_discovery_reports_failed_searches_and_does_not_invent_clips(tmp_pa
     assert report["summary"]["error_counts"]=={"RuntimeError":2}
     assert read_json(tmp_path/"discovery.json")["assets"]==[]
 
-def test_url_inspection_failure_falls_back_to_actual_downloaded_video(tmp_path):
+def test_url_inspection_failure_falls_back_to_actual_downloaded_video(tmp_path,monkeypatch):
+    monkeypatch.setenv("GEMINI_FOOTAGE_INPUT","youtube")
     import json
     path=tmp_path/"preview.mp4"
     ffmpeg("-f","lavfi","-i","testsrc2=size=320x180:rate=15","-t","60","-an","-c:v","libx264","-pix_fmt","yuv420p",path)
@@ -319,7 +321,7 @@ def test_researched_camera_excerpts_reuse_only_for_same_script_and_unchanged_byt
     from history_of_countries.core import key
     movie=tmp_path/"camera.mp4";movie.write_bytes(b"accepted-source-fixture")
     script={"title":"Ethiopia","scenes":[scene()]}
-    report={"script_fingerprint":key(script),"assets":[{"path":str(movie),"sha256":hashlib.sha256(movie.read_bytes()).hexdigest(),
+    report={"source_review_policy":youtube.REVIEW_POLICY,"script_fingerprint":key(script),"assets":[{"path":str(movie),"sha256":hashlib.sha256(movie.read_bytes()).hexdigest(),
             "source_url":"https://www.youtube.com/watch?v=abcdefghijk",
             "inspection":{"camera_origin":"recorded_camera","clean_frame":True}}],
             "inspection_reports":[{"source_id":"abcdefghijk","source_kind":"camera"}]}

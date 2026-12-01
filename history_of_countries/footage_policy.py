@@ -7,7 +7,7 @@ TOPIC_STOP={"the","entire","history","story","rise","fall","and","of","battle","
 def terms(value):
     return set(re.findall(r"[a-z0-9]{3,}",str(value).casefold()))
 def subject_text(asset):
-    return " ".join(str(asset.get(k,"")) for k in ("subject","title","context"))+" "+" ".join((asset.get("tags") or []))
+    return " ".join(str(asset.get(k,"")) for k in ("subject","title"))+" "+" ".join((asset.get("tags") or []))
 def topic_overlap(asset,title):
     primary=terms(title)-TOPIC_STOP
     return len(primary&terms(subject_text(asset)))/max(1,len(primary))

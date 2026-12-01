@@ -9,7 +9,7 @@ def test_forced_research_retains_same_story_local_clips_when_the_new_runner_is_b
     asset={"id":"camera","path":str(movie),"sha256":hashlib.sha256(movie.read_bytes()).hexdigest(),
            "source_url":"https://www.youtube.com/watch?v=abcdefghijk","duration_seconds":10,
            "inspection":{"camera_origin":"recorded_camera","clean_frame":True}}
-    previous={"script_fingerprint":key(script),"assets":[asset],"scenes":{"1":["camera"]},
+    previous={"source_review_policy":youtube.REVIEW_POLICY,"script_fingerprint":key(script),"assets":[asset],"scenes":{"1":["camera"]},
               "inspection_reports":[{"source_id":"abcdefghijk","source_kind":"camera"}]}
     save_json(tmp_path/"discovery.json",previous)
     class Blocked:

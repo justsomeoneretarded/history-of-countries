@@ -7,7 +7,7 @@ from history_of_countries.footage_review import REVIEW_POLICY
 def test_next_pass_advances_past_seen_sources_but_keeps_unacquired_promising_retries():
     script={"title":"Ethiopia","scenes":[]}
     sources=[{"id":name} for name in ("new","empty","download_failed","acquired")]
-    previous={"version":youtube.VERSION,"script_fingerprint":key(script),
+    previous={"version":youtube.VERSION,"source_review_policy":REVIEW_POLICY,"script_fingerprint":key(script),
         "inspection_reports":[{"source_id":"empty","segments":[]},{"source_id":"download_failed","segments":[{}]},
                               {"source_id":"acquired","segments":[{}]}],
         "assets":[{"source_url":"https://www.youtube.com/watch?v=abcdefghijk"}]}
