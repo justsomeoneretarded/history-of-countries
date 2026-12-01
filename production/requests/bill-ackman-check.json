@@ -8,5 +8,8 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Live end-to-end general-topic test, comparable length and voice to the Adwa test; no manual factual-approval gate."
+  "purpose": "Resume the live biography test with its accepted 1,453-word script and 32 acquired YouTube clips; use shared passage routing, derived still fallback, and current package fixes.",
+  "resume_run": "46464584080",
+  "resume_repository": "justsomeoneretarded/history-of-countries",
+  "resume_artifact": "countries-checkpoint"
 }
