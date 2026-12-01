@@ -50,7 +50,7 @@ def test_primary_review_sees_muted_source_bytes_once_and_reuses_its_result(tmp_p
 def test_narration_context_cannot_turn_an_office_worker_into_the_named_subject():
     script={"title":"Bill Ackman","scenes":[passage()]}
     metadata={"thumbnail_subject":"BILL ACKMAN"}
-    generic={"id":"office","subject":"An office worker looks at papers","medium":"video",
+    generic={"id":"office","subject":"An office worker looks at papers","title":"Bill Ackman documentary","medium":"video",
         "context":"Bill Ackman invests. Supports: Bill Ackman faces the Valeant collapse.",
         "inspection":{"relation":"related_context","narration_anchor":"Bill Ackman invests."}}
     person={"id":"person","subject":"Bill Ackman speaking during an interview","medium":"video",

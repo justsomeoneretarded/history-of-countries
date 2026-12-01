@@ -1,6 +1,7 @@
 """Gemini sees real candidate video and selects bounded, narration-linked moments."""
 import base64
 from difflib import SequenceMatcher
+from fractions import Fraction
 import json
 import math
 import os
@@ -184,8 +185,14 @@ def local_video_parts(source,windows,directory,payload):
             {"inlineData":{"mimeType":"video/mp4","data":base64.b64encode(compact.read_bytes()).decode()},
              "videoMetadata":{"fps":1}}])
         grid=directory/("local-"+str(index)+"-"+identity+".jpg")
-        length=float(probe(compact)["format"]["duration"])
-        times=[max(0,min(length-.01,.05+fraction*length)) for fraction in (0,.2,.4,.6,.8,.98)]
+        metadata=probe(compact);length=float(metadata["format"]["duration"])
+        stream=next(row for row in metadata["streams"] if row["codec_type"]=="video")
+        try:
+            rate=Fraction(stream.get("avg_frame_rate") or "0/1")
+            margin=max(.1,float(1/rate)) if rate else 1.
+        except (ValueError,ZeroDivisionError):margin=1.
+        last=max(0.,length-margin-.02)
+        times=[fraction*last for fraction in (0,.2,.4,.6,.8,1)]
         if not grid.exists():contact_sheet(compact,grid,times,source_offset=a)
         total_bytes+=grid.stat().st_size
         if total_bytes>14*1024*1024:raise PipelineError("Local review exceeds inline byte budget")
