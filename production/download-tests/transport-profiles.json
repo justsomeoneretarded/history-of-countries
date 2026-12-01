@@ -1,5 +1,6 @@
 {
   "resume_run": "46615084948",
   "transport_profiles": true,
-  "purpose": "Compare actual source transfers using current production settings and Top10-style native settings, with private and public sessions; never log credentials."
+  "attempt": 2,
+  "purpose": "Retest actual source transfers after the user refreshed YOUTUBE_COOKIES. Compare production and Top10-style native settings without exposing session data."
 }
