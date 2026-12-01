@@ -8,8 +8,9 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Resume the live biography test with its accepted 1,453-word script and 32 acquired YouTube clips; use shared passage routing, derived still fallback, and current package fixes.",
-  "resume_run": "46464584080",
+  "purpose": "Refine the completed biography using its accepted Gemini Charon narration. Replace inaccurate metadata-only source reviews with one actual muted-preview review, preserve semantic picture choices, and select the named subject for the thumbnail.",
+  "resume_run": "46605501824",
   "resume_repository": "justsomeoneretarded/history-of-countries",
-  "resume_artifact": "countries-checkpoint"
+  "resume_artifact": "countries-checkpoint",
+  "fresh_pictures": true
 }
