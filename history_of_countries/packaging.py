@@ -52,12 +52,13 @@ def thumbnail_rank(asset,script,metadata):
  opening=script["scenes"][0].get("narration","")
  named=" ".join(re.findall(r"\b[A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,}){0,2}",opening))
  names=terms(named)-{"the","instead","general","emperor","king","queen","then","now","it"}
- topic=terms(metadata.get("thumbnail_subject","")+" "+script["title"])-TOPIC_STOP
+ primary=terms(metadata.get("thumbnail_subject",""))-TOPIC_STOP
+ topic=terms(script["title"])-TOPIC_STOP
  visible=terms(subject_text(asset))
- return (4*len(names&visible)+2*len(topic&visible),asset.get("medium") not in {"video","archival_video","modern_documentary_video"})
+ return (8*len(primary&visible)+2*len(topic&visible)+len(names&visible),asset.get("medium") not in {"video","archival_video","modern_documentary_video"})
 
 
-def package(api,script,speech,assets,output,work):
+def package(api,script,speech,assets,output,work,thumbnail_pool=None):
  api=PackagingAPI(api,script)
  from .typography import font
  save_json(output/'script.json',script);save_json(output/'media-credits.json',assets)
@@ -80,10 +81,14 @@ def package(api,script,speech,assets,output,work):
  (output/'title.txt').write_text(metadata['title']+'\n')
  # Authentic large portrait/architecture: purposeful composition, no tiny icon collage.
  from .planning import VIDEO
- subjects=sorted(assets["assets"],key=lambda asset:thumbnail_rank(asset,source_script,metadata),reverse=True)
+ subjects=sorted((thumbnail_pool or assets)["assets"],key=lambda asset:thumbnail_rank(asset,source_script,metadata),reverse=True)
  im=Image.new("RGB",(1280,720),"#102934")
  if subjects:
-  selected=subjects[0];p=Path(selected["path"]);p=p if p.is_absolute() else ROOT/p
+  selected=subjects[0]
+  if selected["id"] not in {asset["id"] for asset in assets["assets"]}:
+   assets={**assets,"assets":[*assets["assets"],{**selected,"usage":"thumbnail"}]}
+   save_json(output/"media-credits.json",assets)
+  p=Path(selected["path"]);p=p if p.is_absolute() else ROOT/p
   if selected.get("medium") in VIDEO:
    still=output/"thumbnail-art.jpg"
    second=max(0.,min(2.,float(selected.get("duration_seconds") or 1)/2))

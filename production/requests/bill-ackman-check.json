@@ -8,8 +8,8 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Refine the completed biography using its accepted Gemini Charon narration. Replace inaccurate metadata-only source reviews with one actual muted-preview review, preserve semantic picture choices, and select the named subject for the thumbnail. Reuse the acquired high-resolution source windows for selected clips to reduce repeat downloading.",
-  "resume_run": "46605501824",
+  "purpose": "Refine the biography with its accepted 8:00 Gemini Charon narration. Recover saved YouTube source bytes for the single primary picture review, prioritize relevant usable footage, include the topic's source portrait, and choose a clean topical thumbnail independently of the film shot list.",
+  "resume_run": "46615084948",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
   "fresh_pictures": true
