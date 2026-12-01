@@ -128,7 +128,7 @@ def compact_media(asset):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v12-source-frame-aliases",script,[s["duration"] for s in speech["scenes"]],
+    fingerprint=key("simple-order-v13-varied-source-compositions",script,[s["duration"] for s in speech["scenes"]],
       [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection")} for a in media["assets"]],media["scenes"])
     path=directory/"storyboard.json"
     if path.exists():
@@ -153,6 +153,7 @@ def make(api,script,speech,media,directory):
                 "When multiple usable footage options exist, prefer the closest relationship to the event: exact event, same people or subject, "
                 "related context, and general scenery last. Rank alternatives without disqualifying weaker useful options. "
                 "Prefer useful moving footage and varied relevant images. Spread interviews through the film instead of using them all early. "
+                "Use different compositions on successive cues when useful alternatives exist; avoid repeating one still throughout a passage. "
                 "Video seconds are finite and clips are never looped; use their still-frame alternatives when needed. "
                 "A podcast backdrop is a fallback picture. Narration context does not identify the physical subject. "
                 "Keep images whole and use minimal dates; no artificial image motion. "

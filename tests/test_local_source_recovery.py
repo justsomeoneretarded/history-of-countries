@@ -48,6 +48,7 @@ def test_person_and_event_get_their_own_article_image_before_generic_searches(tm
             "thumbnail":{"source":"https://upload.wikimedia.org/actual-topic.jpg","width":360,"height":640}}]}}
     class Session:
         calls=0
+        headers={}
         def get(self,url,**kwargs):
             self.calls+=1
             assert kwargs["params"]["titles"]==topic

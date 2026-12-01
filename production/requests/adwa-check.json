@@ -8,8 +8,9 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Resume the focused event documentary using saved evidence, Gemini service-outage recovery and shared passage media; compare the completed film with the Bill Ackman biography.",
-  "resume_run": "46464599779",
+  "purpose": "Refine the completed event documentary with its accepted 7:51 Gemini Charon narration. Honor semantic still/footage choices, preserve whole images, acquire the topic image, repair technical black gaps without changing audio, and check finished-film duration.",
+  "resume_run": "46605663461",
   "resume_repository": "justsomeoneretarded/history-of-countries",
-  "resume_artifact": "countries-checkpoint"
+  "resume_artifact": "countries-checkpoint",
+  "fresh_pictures": true
 }

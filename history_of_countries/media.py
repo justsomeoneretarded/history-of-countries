@@ -27,10 +27,11 @@ def topic_image(script,directory,session=None):
     directory=Path(directory)/"topic";directory.mkdir(parents=True,exist_ok=True)
     topic=country_name(script["title"]);cache=directory/(key(topic)+".json")
     result={"assets":[],"scenes":{},"provider_status":[]}
+    session=session or requests.Session()
+    session.headers.update({"User-Agent":"HistoryOfCountries/1.0 (documentary source images)"})
     try:
         if cache.exists():raw=read_json(cache)
         else:
-            session=session or requests.Session()
             response=session.get("https://en.wikipedia.org/w/api.php",params={
                 "action":"query","format":"json","formatversion":2,"redirects":1,"titles":topic,
                 "prop":"pageimages|info","inprop":"url","piprop":"thumbnail|original|name","pithumbsize":1920},
@@ -41,7 +42,6 @@ def topic_image(script,directory,session=None):
             if not picture.get("source"):continue
             ident="topic-image-"+key(page.get("pageid"),picture["source"])
             target=directory/(ident+".jpg")
-            session=session or requests.Session()
             _download_image(session,picture["source"],target)
             result["assets"].append({"id":ident,"path":str(target.resolve()),
                 "subject":page.get("title",topic)+" — article lead image","medium":"documentary_photo",
