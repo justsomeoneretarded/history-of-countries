@@ -5,6 +5,7 @@ import hashlib
 import re
 import time
 import requests
+from urllib.parse import quote
 from PIL import Image
 from .core import ROOT,PipelineError,key,read_json,save_json,ffmpeg
 from .documentary_assets import catalog,_download_image
@@ -20,6 +21,39 @@ def allowed_license(label):
 
 def country_name(title):
     return re.sub(r"^(?:the\s+)?(?:entire\s+)?history\s+of\s+","",title,flags=re.I).split(":")[0].strip()
+
+def topic_image(script,directory,session=None):
+    """Acquire the topic article's representative image before broad image searches."""
+    directory=Path(directory)/"topic";directory.mkdir(parents=True,exist_ok=True)
+    topic=country_name(script["title"]);cache=directory/(key(topic)+".json")
+    result={"assets":[],"scenes":{},"provider_status":[]}
+    try:
+        if cache.exists():raw=read_json(cache)
+        else:
+            session=session or requests.Session()
+            response=session.get("https://en.wikipedia.org/w/api.php",params={
+                "action":"query","format":"json","formatversion":2,"redirects":1,"titles":topic,
+                "prop":"pageimages|info","inprop":"url","piprop":"thumbnail|original|name","pithumbsize":1920},
+                headers={"User-Agent":"HistoryOfCountries/1.0 (documentary source images)"},timeout=(8,20))
+            response.raise_for_status();raw=response.json();save_json(cache,raw)
+        for page in raw.get("query",{}).get("pages",[]):
+            picture=page.get("thumbnail") or page.get("original") or {}
+            if not picture.get("source"):continue
+            ident="topic-image-"+key(page.get("pageid"),picture["source"])
+            target=directory/(ident+".jpg")
+            session=session or requests.Session()
+            _download_image(session,picture["source"],target)
+            result["assets"].append({"id":ident,"path":str(target.resolve()),
+                "subject":page.get("title",topic)+" — article lead image","medium":"documentary_photo",
+                "provider":"Wikipedia topic image","creator":"See linked source article","license":"Not screened",
+                "source_url":page.get("fullurl") or "https://en.wikipedia.org/wiki/"+quote(page.get("title",topic)),
+                "image_url":picture["source"],"context":"Representative source image for the film's topic"})
+        if result["assets"]:
+            result["scenes"]={str(scene["scene_id"]):[asset["id"] for asset in result["assets"]] for scene in script["scenes"]}
+            result["provider_status"].append({"provider":"Topic image","status":"available","topic":topic})
+    except (requests.RequestException,OSError,ValueError,KeyError,PipelineError) as exc:
+        result["provider_status"].append({"provider":"Topic image","status":"unavailable","reason":type(exc).__name__})
+    return result
 
 def commons(script,directory,current,session=None,max_queries=48):
     directory=Path(directory)/"commons";directory.mkdir(parents=True,exist_ok=True)
@@ -117,6 +151,7 @@ def build(script,directory,use_youtube=True,youtube_urls=(),fetch=True):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
     result=catalog(script,directory,fetch=fetch)
     if fetch:
+        _merge(result,topic_image(script,directory))
         _merge(result,curated(script,directory))
         extra=commons(script,directory,result["scenes"])
         _merge(result,extra)

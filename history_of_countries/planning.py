@@ -55,7 +55,7 @@ def compact_ids(payload):
     """Short transport IDs save tokens; only this exact table can decode them."""
     aliases={a["id"]:"A"+str(i+1) for i,a in enumerate(payload["media"])}
     compact={**payload,
-      "media":[{**a,"id":aliases[a["id"]]} for a in payload["media"]],
+      "media":[{**a,"id":aliases[a["id"]],**({"derived_from_video":aliases[a["derived_from_video"]]} if a.get("derived_from_video") in aliases else {})} for a in payload["media"]],
       "scenes":[{**row,"allowed_asset_ids":[aliases[aid] for aid in row["allowed_asset_ids"]]} for row in payload["scenes"]]}
     return compact,{short:original for original,short in aliases.items()}
 
@@ -128,7 +128,7 @@ def compact_media(asset):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v11-compact-semantic-selection",script,[s["duration"] for s in speech["scenes"]],
+    fingerprint=key("simple-order-v12-source-frame-aliases",script,[s["duration"] for s in speech["scenes"]],
       [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection")} for a in media["assets"]],media["scenes"])
     path=directory/"storyboard.json"
     if path.exists():

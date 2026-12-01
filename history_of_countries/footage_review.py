@@ -207,11 +207,19 @@ def local_video_parts(source,windows,directory,payload):
 def inspect(api,info,scenes,directory,download):
     """One primary review of actual muted pictures; legacy URL input is opt-in."""
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    windows=review_windows(info,scenes)
+    cached=[]
+    for row in info.get("cached_source_windows",[]):
+        if not Path(row.get("path","")).is_file():continue
+        if len(cached)>=6:break
+        remaining=180-sum(item["end"]-item["start"] for item in cached)
+        if remaining<=0:break
+        cached.append({**row,"end":min(row["end"],row["start"]+remaining)})
+    windows=[(row["start"],row["end"]) for row in cached] if cached else review_windows(info,scenes)
     identity=key(REVIEW_POLICY,os.getenv("GEMINI_FOOTAGE_INPUT","preview"),info["id"],info.get("title"),info.get("description"),info.get("source_url"),info.get("depicted_years"),info.get("documentary_title"),scenes,windows,
                  os.getenv("GEMINI_FOOTAGE_MODEL","gemini-3.5-flash-lite"))
     if info.get("audio_guidance"):
         identity=key(identity,info.get("guidance_version"),info["audio_guidance"])
+    if cached:identity=key(identity,[(row["sha256"],row["start"],row["end"]) for row in cached])
     cache=directory/(identity+".json")
     if cache.exists():
         saved=read_json(cache)
@@ -227,6 +235,13 @@ def inspect(api,info,scenes,directory,download):
              "scenes":[{**{k:s.get(k) for k in ("scene_id","narration","date_label","location","asset_search_term")},
                         "passage_scope":"Broad relevance; no sentence or exact-date requirement"} for s in scenes]}
     if not windows:raise PipelineError("Candidate is too short for inspection")
+    if cached:
+        parts=local_video_parts([Path(row["path"]) for row in cached],windows,directory,payload)
+        raw=_call(api,parts,payload)
+        result=validate_segments(raw,info,scenes,windows)
+        result.update(mode="Gemini_cached_source_windows",review_policy=REVIEW_POLICY,source_id=info["id"],
+            model=os.getenv("GEMINI_FOOTAGE_MODEL","gemini-3.5-flash-lite"),inspected_windows=windows,native_url_error=None)
+        save_json(cache,result);return result
     if info.get("local_path"):
         parts=local_video_parts(Path(info["local_path"]),windows,directory,payload)
         raw=_call(api,parts,payload)

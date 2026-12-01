@@ -1,7 +1,7 @@
 """Broad availability; compare relevance without rejecting lower-ranked material."""
 import math
 import re
-VERSION="generous-footage-v1"
+VERSION="generous-footage-v2-local-source-recovery"
 RELATION={"exact_event":4,"same_subject":3,"related_context":2,"general_context":1}
 TOPIC_STOP={"the","entire","history","story","rise","fall","and","of","battle","war","explained","documentary"}
 def terms(value):

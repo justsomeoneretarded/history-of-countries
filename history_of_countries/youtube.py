@@ -202,6 +202,22 @@ def check_access(factory,urls=()):
                 return {"status":"available","route":route}
     return {"status":"authentication_required" if blocked else "unknown","route":None}
 
+def cached_source_windows(directory):
+    """Recover local source bytes independently of any old editorial labels."""
+    found={}
+    for path in sorted((Path(directory)/"clips").glob("youtube-*.mp4")):
+        match=re.fullmatch(r"youtube-([A-Za-z0-9_-]{11})-(\d+)-(\d+)",path.stem)
+        if not match:continue
+        ident,a,b=match.groups();a,b=int(a)/1000,int(b)/1000
+        try:
+            measured=probe(path);length=float(measured["format"]["duration"])
+            if b<=a or length<=0:continue
+            row={"path":str(path.resolve()),"start":a,"end":min(b,a+length),
+                 "sha256":hashlib.sha256(path.read_bytes()).hexdigest()}
+            found.setdefault(ident,[]).append(row)
+        except (PipelineError,OSError,ValueError,KeyError,TypeError):continue
+    return found
+
 def research_queue(metadata,previous,script):
     """Advance through a restored research pool rather than its same top sources."""
     if not isinstance(previous,dict) or previous.get("version")!=VERSION or previous.get("script_fingerprint")!=key(script) or previous.get("source_review_policy")!=REVIEW_POLICY:
@@ -226,13 +242,15 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     factory=ydl_factory or YoutubeDL
     if api is None and (os.getenv("GEMINI_API") or os.getenv("GEMINI_API_KEY")):
         api=MediaAPI(directory.parent.parent/"gemini")
+    recovered=cached_source_windows(directory)
     started=time.monotonic();deadline=started+limits.total_seconds
     route_check={"status":"not_run","route":"per_candidate_download"}
     queries,plan=plan_queries(api,script,directory,limits)
     assets=[];assignments={};status=[];candidates={};metadata=[];reviews=[]
     counters={"planned_queries":len(queries),"attempted_queries":0,"cached_queries":0,"search_result_rows":0,
               "unique_candidates":0,"metadata_inspected":0,"preflight_status":route_check["status"],"access_route":route_check.get("route"),"eligible_candidates":0,
-              "video_reviews_started":0,"video_reviews_completed":0}
+              "video_reviews_started":0,"video_reviews_completed":0,
+              "cached_source_windows":sum(len(rows) for rows in recovered.values())}
     def checkpoint():
         summary={**counters,"accepted_clips":len(assets),
                  "accepted_seconds":round(sum(a.get("duration_seconds",0) for a in assets),2),
@@ -299,10 +317,17 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     for url in list(urls)[:8]:
         ident=video_id(url)
         candidates.setdefault(ident,{"id":ident,"title":"","query_scene_ids":[str(s["scene_id"]) for s in script["scenes"]]})
+    for ident,windows in recovered.items():
+        saved=directory/"metadata"/(ident+".json")
+        metadata_hint=read_json(saved).get("info",{}) if saved.exists() else {}
+        candidates.setdefault(ident,{**metadata_hint,"id":ident,
+            "title":metadata_hint.get("title") or "Saved source footage",
+            "query_scene_ids":[str(scene["scene_id"]) for scene in script["scenes"]]})
     manual_ids={video_id(url) for url in list(urls)[:8]}
     counters["unique_candidates"]=len(candidates)
     shortlist=fair_shortlist(list(candidates.values()),script,limits.metadata_limit)
-    shortlist=([candidates[i] for i in sorted(manual_ids)]+[item for item in shortlist if item["id"] not in manual_ids])[:limits.metadata_limit]
+    priority_ids=manual_ids|set(recovered)
+    shortlist=([candidates[i] for i in sorted(priority_ids)]+[item for item in shortlist if item["id"] not in priority_ids])[:limits.metadata_limit]
     def metadata_for(item):
         # Search metadata is sufficient for source selection. Do not probe players,
         # licensing or formats before trying the actual selected download.
@@ -310,6 +335,9 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
         cached=read_json(path).get("info",{}) if path.exists() else {}
         info={**cached,**item}
         info["duration"]=info.get("duration") or cached.get("duration") or 210.
+        if item["id"] in recovered:
+            info["cached_source_windows"]=recovered[item["id"]]
+            info["duration"]=max(float(info["duration"]),max(row["end"] for row in recovered[item["id"]]))
         info["metadata_origin"]="saved_or_public_search"
         save_json(path,{"checked_at":time.time(),"info":info})
         return info,None
@@ -341,7 +369,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     # Explicit source URLs are useful curated leads. Inspect their real video
     # even when a metadata-only model omitted them; all visual checks still apply.
     retry=retry[:min(4,limits.review_limit)]
-    pinned=[item for item in fresh+retry if item["id"] in manual_ids]
+    pinned=[item for item in fresh+retry if item["id"] in manual_ids or item["id"] in recovered]
     chosen=[];chosen_ids=set()
     for item in pinned+retry+ordered:
         if item["id"] not in chosen_ids:chosen.append(item);chosen_ids.add(item["id"])
@@ -351,6 +379,10 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     checkpoint()
     download=WindowDownloads(lambda info,a,b,path,height=1080:
         download_excerpt(info,a,b,path,height,ydl_factory=factory))
+    for ident,windows in recovered.items():
+        for row in windows:
+            download.windows.append({"source_id":ident,"start":row["start"],"end":row["end"],
+                "path":Path(row["path"]),"requested_height":1080})
     review_function=reviewer or inspect
     for info in ordered:
         if len(assets)>=limits.max_clips or time.monotonic()>deadline:break
