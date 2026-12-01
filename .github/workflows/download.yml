@@ -57,7 +57,7 @@ jobs:
         timeout-minutes: 5
         run: bash scripts/warp_proxy.sh
       - name: Restore public source metadata
-        if: env.DOWNLOAD_PUBLIC_PROBE != 'true'
+        if: env.DOWNLOAD_PUBLIC_PROBE != 'true' && env.DOWNLOAD_TRANSPORT_PROFILES != 'true'
         uses: actions/download-artifact@v4
         with:
           name: footage-research

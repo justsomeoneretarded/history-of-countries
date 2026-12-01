@@ -28,6 +28,7 @@ def configure():
         stream.write("DOWNLOAD_RESUME_RUN="+resume+"\nDOWNLOAD_ARCHIVE_QUERY="+query+"\n")
         stream.write("DOWNLOAD_PUBLIC_PROBE="+str(str(request.get("public_provider_probe","false")).lower()=="true").lower()+"\n")
         stream.write("DOWNLOAD_ARCHIVE_PROBE="+str(request.get("archive_inventory") is True).lower()+"\n")
+        stream.write("DOWNLOAD_TRANSPORT_PROFILES="+str(request.get("transport_profiles") is True).lower()+"\n")
 
 
 def inspect_formats(work):
@@ -55,6 +56,10 @@ def main():
     if os.getenv("DOWNLOAD_PUBLIC_PROBE")=="true":
         from public_footage_probe import main as public_probe
         public_probe(work)
+        return
+    if os.getenv("DOWNLOAD_TRANSPORT_PROFILES")=="true":
+        from transport_profiles import run as transport_profiles
+        transport_profiles()
         return
     cookie=Path(os.environ["YOUTUBE_COOKIE_FILE"]) if os.getenv("YOUTUBE_COOKIE_FILE") else None
     print("DOWNLOAD_SESSION "+json.dumps({"cookies_configured":bool(cookie and cookie.is_file()),
