@@ -10,7 +10,7 @@ import shutil
 import time
 from itertools import islice
 from urllib.parse import urlparse,parse_qs,urlencode
-from .core import PipelineError,key,read_json,save_json,probe
+from .core import PipelineError,key,read_json,save_json,probe,ffmpeg
 from .footage_search import Limits,VERSION,context,related,plan_queries,fair_shortlist
 from .gemini import QuotaDeferred
 from .footage_review import REVIEW_POLICY
@@ -150,6 +150,40 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
     save_json(target.with_suffix(".acquisition.json"),{"method":method,"range_error":range_error,
               "source_id":info["id"],"start":start,"end":end,"route":route})
     return target
+
+class WindowDownloads:
+    """Reuse acquired source windows; this performs no additional editorial review."""
+    def __init__(self,fetch):
+        self.fetch=fetch;self.windows=[]
+
+    def __call__(self,info,start,end,target,height=1080):
+        target=Path(target)
+        for row in self.windows:
+            if (row["source_id"]!=info["id"] or row["requested_height"]<height
+                or start<row["start"]-.001 or end>row["end"]+.001 or not row["path"].is_file()):continue
+            source=row["path"]
+            if source.resolve()==target.resolve():return source
+            target.parent.mkdir(parents=True,exist_ok=True)
+            try:
+                ffmpeg("-ss",str(max(0,start-row["start"])),"-i",source,"-t",str(end-start),
+                    "-map","0:v:0","-an","-c:v","libx264","-preset","veryfast","-crf","18",
+                    "-pix_fmt","yuv420p","-movflags","+faststart",target,timeout=180)
+                if float(probe(target)["format"]["duration"])<end-start-.35:
+                    raise PipelineError("Saved source interval is truncated")
+                sidecar=source.with_suffix(".acquisition.json")
+                acquisition=read_json(sidecar) if sidecar.exists() else {}
+                save_json(target.with_suffix(".acquisition.json"),{**acquisition,
+                    "method":"reviewed_source_window_local_cut","original_method":acquisition.get("method"),
+                    "source_id":info["id"],"start":start,"end":end,
+                    "window_start":row["start"],"window_end":row["end"]})
+                return target
+            except (PipelineError,OSError,ValueError,KeyError):
+                target.unlink(missing_ok=True)
+        result=Path(self.fetch(info,start,end,target,height=height))
+        length=float(probe(result)["format"]["duration"])
+        self.windows.append({"source_id":info["id"],"start":start,"end":min(end,start+length),
+            "path":result,"requested_height":height})
+        return result
 
 def check_access(factory,urls=()):
     """Test several actual public sources; one video cannot establish a route-wide block."""
@@ -315,8 +349,8 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     counters["camera_shortlist_count"]=len(ordered)
     counters["camera_shortlist_mode"]=triage.get("mode")
     checkpoint()
-    def download(info,a,b,path,height=1080):
-        return download_excerpt(info,a,b,path,height,ydl_factory=factory)
+    download=WindowDownloads(lambda info,a,b,path,height=1080:
+        download_excerpt(info,a,b,path,height,ydl_factory=factory))
     review_function=reviewer or inspect
     for info in ordered:
         if len(assets)>=limits.max_clips or time.monotonic()>deadline:break

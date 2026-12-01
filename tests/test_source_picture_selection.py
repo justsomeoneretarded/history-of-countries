@@ -111,3 +111,36 @@ def test_old_metadata_only_source_cache_is_replaced_without_discarding_search_ca
     assert fresh==[{"id":"known"}] and not retry and not seen
     save_json(tmp_path/"footage-research.json",old)
     assert footage.cached_research(script,tmp_path) is None
+
+def test_source_window_reuse_cuts_the_right_absolute_time_without_another_download(tmp_path):
+    import shutil
+    from PIL import Image
+    source=tmp_path/"source.mp4"
+    ffmpeg("-f","lavfi","-i","color=c=red:s=320x180:r=30:d=2",
+        "-f","lavfi","-i","color=c=blue:s=320x180:r=30:d=2",
+        "-filter_complex","[0:v][1:v]concat=n=2:v=1:a=0[v]","-map","[v]",
+        "-an","-c:v","libx264","-pix_fmt","yuv420p",source)
+    calls=[]
+    def fetch(info,start,end,target,height=1080):
+        calls.append((info["id"],start,end))
+        target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(source,target)
+        save_json(target.with_suffix(".acquisition.json"),{"method":"fixture_download",
+            "mirror":{"source_url":"https://example.test/original"}})
+        return target
+    downloads=youtube.WindowDownloads(fetch)
+    info={"id":"abcdefghijk"}
+    downloads(info,100,104,tmp_path/"preview.mp4")
+    clip=downloads(info,102.25,103.25,tmp_path/"selected.mp4")
+    assert len(calls)==1
+    assert abs(float(probe(clip)["format"]["duration"])-1)<.05
+    frame=tmp_path/"selected.jpg"
+    ffmpeg("-i",clip,"-frames:v","1",frame)
+    with Image.open(frame) as picture:
+        red,green,blue=picture.convert("RGB").getpixel((160,90))
+        assert blue>red+150 and blue>green+150
+    acquisition=json.loads(clip.with_suffix(".acquisition.json").read_text())
+    assert acquisition["method"]=="reviewed_source_window_local_cut"
+    assert acquisition["mirror"]["source_url"]=="https://example.test/original"
+    downloads({"id":"differentid"},102.25,103.25,tmp_path/"other-source.mp4")
+    assert len(calls)==2

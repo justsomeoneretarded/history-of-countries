@@ -237,9 +237,9 @@ def inspect(api,info,scenes,directory,download):
     if os.getenv("GEMINI_FOOTAGE_INPUT","preview")!="youtube":
         previews=[];visible=[];unavailable=[]
         for index,(a,b) in enumerate(windows):
-            target=directory/(info["id"]+"-source-preview-"+str(index)+".mp4")
+            target=directory.parent/"source-cache"/"previews"/(info["id"]+"-source-preview-"+str(index)+".mp4")
             try:
-                height=360 if float(info.get("duration") or 0)>3600 else 720
+                height=360 if float(info.get("duration") or 0)>3600 else 1080
                 preview=download(info,a,b,target,height=height)
                 length=float(probe(preview)["format"]["duration"])
                 if length<=0:continue
