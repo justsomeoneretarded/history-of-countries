@@ -8,8 +8,8 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Polish the successful 7:52 film while keeping the accepted narration and saved media. Use actual-picture Gemini thumbnail design and the director's observations from the finished draft to choose cleaner, more useful alternatives; all source assets remain available.",
-  "resume_run": "46660476306",
+  "purpose": "Finish the successful Adwa trial with broader topic and named-entity image searches, relevance ranking that keeps broad alternatives, cleaner visual choices based on the finished-film observations, and clear Italy-focused thumbnail copy. Preserve the accepted voice, script and all saved footage.",
+  "resume_run": "46837753191",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
   "fresh_pictures": false,
@@ -20,7 +20,7 @@
     },
     {
       "asset_id": "archive-youtube-j1UmI5YCVQs-c12e6c2610fcea5726f80a1e",
-      "observation": "Observed in the finished draft: the writing-desk shot has a large central stock watermark. Keep it available, but prefer a clean related photograph or historical document when alternatives exist."
+      "observation": "Observed across this source compilation in the finished drafts: conspicuous stock-provider branding and recreated scenes. It remains usable context, but prefer the available clean historical paintings, portraits, documents or period armies when alternatives exist."
     },
     {
       "asset_id": "archive-the-minds-behind-human-safaris-run-the-world-3bf77164c21d74daba64c98d",
@@ -33,6 +33,42 @@
     {
       "asset_id": "archive-scm-227322-adwaanniversaryandethiopianpa-2ee0e950a3d92136fe4cb958",
       "observation": "This is a source intertitle. Prefer an actual picture of the subject while explaining the outcome; a title-only frame supplies little visual information."
+    },
+    {
+      "asset_id": "archive-youtube-XQTREqK5KhM-4e215977ea2ad4f80a527668",
+      "observation": "Observed across this source compilation in the finished drafts: conspicuous stock-provider branding and recreated scenes. It remains usable context, but prefer the available clean historical paintings, portraits, documents or period armies when alternatives exist."
+    },
+    {
+      "asset_id": "archive-youtube-XQTREqK5KhM-73e37c58d7ffb416d8d538a1",
+      "observation": "Observed across this source compilation in the finished drafts: conspicuous stock-provider branding and recreated scenes. It remains usable context, but prefer the available clean historical paintings, portraits, documents or period armies when alternatives exist."
+    },
+    {
+      "asset_id": "archive-youtube-XQTREqK5KhM-6ae67d51dd3c328e334bd939",
+      "observation": "Observed across this source compilation in the finished drafts: conspicuous stock-provider branding and recreated scenes. It remains usable context, but prefer the available clean historical paintings, portraits, documents or period armies when alternatives exist."
+    },
+    {
+      "asset_id": "archive-youtube-XQTREqK5KhM-8aef851a72c085ba0281c40a",
+      "observation": "Observed across this source compilation in the finished drafts: conspicuous stock-provider branding and recreated scenes. It remains usable context, but prefer the available clean historical paintings, portraits, documents or period armies when alternatives exist."
+    },
+    {
+      "asset_id": "archive-youtube-j1UmI5YCVQs-a56497394648eeea70e33d82",
+      "observation": "Observed across this source compilation in the finished drafts: conspicuous stock-provider branding and recreated scenes. It remains usable context, but prefer the available clean historical paintings, portraits, documents or period armies when alternatives exist."
+    },
+    {
+      "asset_id": "archive-youtube-j1UmI5YCVQs-a7ca0989efeb888627b48b95",
+      "observation": "Observed across this source compilation in the finished drafts: conspicuous stock-provider branding and recreated scenes. It remains usable context, but prefer the available clean historical paintings, portraits, documents or period armies when alternatives exist."
+    },
+    {
+      "asset_id": "archive-youtube-j1UmI5YCVQs-81145e7b6ae500a279deac53",
+      "observation": "Observed across this source compilation in the finished drafts: conspicuous stock-provider branding and recreated scenes. It remains usable context, but prefer the available clean historical paintings, portraits, documents or period armies when alternatives exist."
+    },
+    {
+      "asset_id": "commons-113537646",
+      "observation": "Observed in the finished draft: this is a commemorative plaque with dense lettering. Prefer an available portrait of the commander while discussing his decisions; use the plaque briefly for remembrance if useful."
     }
-  ]
+  ],
+  "thumbnail_copy": {
+    "thumbnail_subject": "BATTLE OF ADWA",
+    "thumbnail_hook": "ITALY'S FATAL MISTAKE"
+  }
 }

@@ -58,7 +58,7 @@ def thumbnail_rank(asset,script,metadata):
  return (8*len(primary&visible)+2*len(topic&visible)+len(names&visible),asset.get("medium") not in {"video","archival_video","modern_documentary_video"})
 
 
-def package(api,script,speech,assets,output,work,thumbnail_pool=None):
+def package(api,script,speech,assets,output,work,thumbnail_pool=None,thumbnail_copy=None):
  design_api=api
  api=PackagingAPI(api,script)
  from .typography import font
@@ -90,6 +90,11 @@ def package(api,script,speech,assets,output,work,thumbnail_pool=None):
  updated={**metadata}
  for field in ("thumbnail_subject","thumbnail_hook"):
   if isinstance(choice.get(field),str) and choice[field].strip():updated[field]=choice[field]
+ if isinstance(thumbnail_copy,dict):
+  for field in ("thumbnail_subject","thumbnail_hook"):
+   if isinstance(thumbnail_copy.get(field),str) and thumbnail_copy[field].strip():
+    updated[field]=thumbnail_copy[field]
+  choice={**choice,"applied_copy":{field:updated[field] for field in ("thumbnail_subject","thumbnail_hook")}}
  metadata={**normalize_metadata(updated,source_script),"fingerprint":metadata_id}
  save_json(metadata_path,metadata);save_json(output/"thumbnail-plan.json",choice)
  print("COUNTRIES_THUMBNAIL_PLAN "+__import__("json").dumps(choice),flush=True)

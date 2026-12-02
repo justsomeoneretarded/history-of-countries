@@ -117,7 +117,10 @@ def _local_order(script,media,speech):
 def compact_media(asset):
     """Narration anchors are not observations; avoid duplicating them in planning."""
     inspection=asset.get("inspection",{})
-    row={"id":asset["id"],"subject":str(asset.get("subject",""))[:220],"medium":asset.get("medium"),
+    label=str(asset.get("subject",""))
+    if asset.get("provider")=="Wikimedia Commons" and asset.get("context"):
+        label=label[:130]+" — "+str(asset["context"])[:85]
+    row={"id":asset["id"],"subject":label[:220],"medium":asset.get("medium"),
          "width":asset.get("width"),"height":asset.get("height"),"duration_seconds":asset.get("duration_seconds"),
          "source_scene_id":inspection.get("scene_id"),"relationship":inspection.get("relation"),
          "derived_from_video":asset.get("derived_from_video"),"input_method":asset.get("inspection_mode"),

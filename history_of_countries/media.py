@@ -83,7 +83,14 @@ def commons(script,directory,current,session=None,max_queries=48):
                 info=(page.get("imageinfo") or [{}])[0]
                 w,h=info.get("width",0),info.get("height",0)
                 return min(w/h/(16/9),(16/9)/(w/h)) if w and h else 0
-            for page in sorted(pages,key=widescreen,reverse=True):
+            required=subject_terms(scene.get("asset_search_term",""))-GENERIC_SUBJECT
+            def preference(page):
+                info=(page.get("imageinfo") or [{}])[0];meta=info.get("extmetadata",{})
+                caption=clean(page.get("title",""))+" "+clean(meta.get("ImageDescription",{}).get("value",""))
+                wanted=subject_terms(caption)
+                medium=any(word in query.casefold() and word in caption.casefold() for word in ("portrait","painting"))
+                return (int(medium),len(required&wanted),widescreen(page))
+            for page in sorted(pages,key=preference,reverse=True):
                 info=(page.get("imageinfo") or [{}])[0];meta=info.get("extmetadata",{})
                 value=lambda k:clean(meta.get(k,{}).get("value",""))
                 license=value("LicenseShortName")
@@ -93,7 +100,6 @@ def commons(script,directory,current,session=None,max_queries=48):
                 if re.search(r"\b(?:montage|collage|contact sheet)\b",title,re.I):continue
                 matching=subject_terms(title+" "+description)
                 required=subject_terms(scene.get("asset_search_term",""))-GENERIC_SUBJECT
-                if required and len(required&matching)<min(2,len(required)):continue
                 aid="commons-"+str(page["pageid"])
                 if aid not in seen:
                     target=directory/(aid+".jpg")
@@ -147,6 +153,24 @@ def share_context(script,catalogue,directory):
         "derived_still_frames":len(frames),"scope":"One source review only; no second clip inspection or sentence/date gate."}
     return catalogue
 
+def topic_context_images(script,directory):
+    """Broaden image supply around the topic and named people, after beat searches."""
+    from collections import Counter
+    topic=country_name(script["title"])
+    queries=[topic,topic+" painting",topic+" portrait"]
+    text=" ".join(scene.get("narration","") for scene in script["scenes"])
+    names=re.findall(r"\b[A-Z][A-Za-z]{2,}(?:\s+(?:(?:of|the|de|van)\s+)?[A-Z][A-Za-z]+|\s+[IVX]{1,4}){1,3}\b",text)
+    names=Counter(name.strip() for name in names if len(name.split())<=5)
+    for name,count in names.most_common(5):
+        queries.append(name)
+    queries=list(dict.fromkeys(queries))
+    prototype=script["scenes"][0]
+    leads={**script,"scenes":[{**prototype,"scene_id":"topic-"+str(index),"asset_search_term":query}
+        for index,query in enumerate(queries)]}
+    result=commons(leads,Path(directory)/"topic-search",{},max_queries=len(queries))
+    result["scenes"]={str(scene["scene_id"]):[asset["id"] for asset in result["assets"]] for scene in script["scenes"]}
+    return result
+
 def build(script,directory,use_youtube=True,youtube_urls=(),fetch=True):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
     result=catalog(script,directory,fetch=fetch)
@@ -155,6 +179,7 @@ def build(script,directory,use_youtube=True,youtube_urls=(),fetch=True):
         _merge(result,curated(script,directory))
         extra=commons(script,directory,result["scenes"])
         _merge(result,extra)
+        _merge(result,topic_context_images(script,directory))
         missing=[s for s in script["scenes"] if not result["scenes"].get(str(s["scene_id"]))]
         if missing:
             contextual={**script,"scenes":[{**s,"asset_search_term":(s.get("location","").split(" and ")[0] or country_name(script["title"]))} for s in missing]}

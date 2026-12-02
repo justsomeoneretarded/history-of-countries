@@ -33,8 +33,10 @@ def test_actual_picture_design_controls_thumbnail_and_reuses_its_choice_after_la
     output=tmp_path/"output";output.mkdir();work=tmp_path/"work";work.mkdir()
     for repeat in range(2):
         package(api,script,{"scenes":[{"duration":10}]},{"assets":[rows[0]]},output,work,
-            thumbnail_pool={"assets":rows})
+            thumbnail_pool={"assets":rows},thumbnail_copy={"thumbnail_subject":"THE EVENT","thumbnail_hook":"THE INVADER'S MISTAKE"})
     assert api.calls==1
+    saved=json.loads((work/"directed-packaging.json").read_text())
+    assert saved["thumbnail_hook"]=="THE INVADER'S MISTAKE"
     plan=json.loads((output/"thumbnail-plan.json").read_text())
     assert plan["asset_id"]=="person" and plan["mode"]=="Gemini_actual_candidate_images"
     with Image.open(output/"thumbnail.jpg") as picture:
