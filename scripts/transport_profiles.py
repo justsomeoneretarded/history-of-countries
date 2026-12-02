@@ -2,6 +2,7 @@
 import json,os,re,shutil
 from pathlib import Path
 import yt_dlp
+from yt_dlp.utils import download_range_func
 from history_of_countries import youtube,download_access
 from history_of_countries.core import ffmpeg,probe,save_json
 
@@ -40,17 +41,19 @@ def run():
                         "js_runtimes":{"node":{}}},route)
                     if profile=="native_public":settings.pop("cookiefile",None)
                 prefix=root/(ident+"-"+route+"-"+profile)
+                settings.pop("max_filesize",None)
                 settings.update({"socket_timeout":10,"retries":0,"extractor_retries":0,"fragment_retries":0,
                     "logger":logger,"format":"bv[height<=720]+ba/b[height<=720]",
-                    "outtmpl":str(prefix)+".%(ext)s","merge_output_format":"mp4","max_filesize":150_000_000,
+                    "outtmpl":str(prefix)+".%(ext)s","merge_output_format":"mp4",
+                    "download_ranges":download_range_func(None,[(1,8)]),"force_keyframes_at_cuts":True,
                     "postprocessors":[{"key":"FFmpegVideoRemuxer","preferedformat":"mp4"}]})
-                row={"source_id":ident,"route":route,"profile":profile}
+                row={"source_id":ident,"route":route,"profile":profile,"transfer_mode":"bounded_source_window"}
                 try:
                     with yt_dlp.YoutubeDL(settings) as client:
                         info=client.extract_info("https://www.youtube.com/watch?v="+ident,download=True)
                     source=next(p for p in root.glob(prefix.name+".*") if p.suffix in {".mp4",".webm",".mkv"})
                     final=root/(prefix.name+"-excerpt.mp4")
-                    ffmpeg("-ss","1","-i",source,"-t","6","-an","-c:v","libx264","-preset","veryfast",final,timeout=90)
+                    ffmpeg("-ss","0","-i",source,"-t","6","-an","-c:v","libx264","-preset","veryfast",final,timeout=90)
                     meta=probe(final);stream=next(s for s in meta["streams"] if s["codec_type"]=="video")
                     row.update(status="downloaded",seconds=float(meta["format"]["duration"]),
                         width=stream["width"],height=stream["height"],bytes=source.stat().st_size)

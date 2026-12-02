@@ -33,13 +33,37 @@ fi
 } >wireproxy.conf
 ./wireproxy -c wireproxy.conf >wireproxy.log 2>&1 &
 echo "$!" >proxy.pid
+read -r warp_pid <proxy.pid
 for _ in $(seq 1 18); do
+  if ! kill -0 "$warp_pid" 2>/dev/null; then break; fi
   if trace="$(curl --silent --max-time 5 --socks5-hostname "127.0.0.1:$PORT" https://www.cloudflare.com/cdn-cgi/trace)" &&
     [[ "$trace" == *"warp=on"* ]]; then
     echo "YTDLP_FALLBACK_PROXY=socks5h://127.0.0.1:$PORT" >>"$GITHUB_ENV"
     echo "::notice title=WARP ready::The history runner has the same fallback route as Top10-Movies."
+    echo "WARP_ROUTE_STATUS status=confirmed"
     exit 0
   fi
   sleep 2
 done
-echo "::warning title=WARP unavailable::The route did not become ready; direct archive sources remain enabled."
+# A blocked trace endpoint must not suppress a listening transport.
+# Actual source transfers determine whether this optional route works.
+if kill -0 "$warp_pid" 2>/dev/null && python - "$PORT" <<'PY'
+import socket,sys
+try:
+    connection=socket.create_connection(("127.0.0.1",int(sys.argv[1])),timeout=2)
+    connection.close()
+except OSError:
+    raise SystemExit(1)
+PY
+then
+  echo "YTDLP_FALLBACK_PROXY=socks5h://127.0.0.1:$PORT" >>"$GITHUB_ENV"
+  echo "WARP_ROUTE_STATUS status=listening_trace_unconfirmed"
+  echo "::notice title=WARP transfer trial::The local proxy is listening. Source downloads will test it even though the trace was not confirmed."
+  exit 0
+fi
+if kill -0 "$warp_pid" 2>/dev/null; then
+  echo "WARP_ROUTE_STATUS status=listener_unavailable"
+else
+  echo "WARP_ROUTE_STATUS status=proxy_process_exited"
+fi
+echo "::warning title=WARP unavailable::No local proxy listener; direct archive sources remain enabled."

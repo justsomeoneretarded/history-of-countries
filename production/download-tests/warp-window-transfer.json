@@ -1,0 +1,5 @@
+{
+  "resume_run": "46922909101",
+  "transport_profiles": true,
+  "purpose": "Test fresh bounded source-window transfers through all configured routes, including a listening WARP proxy when its trace endpoint is unconfirmed. Use the updated private session without Gemini calls or footage editorial screening."
+}
