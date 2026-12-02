@@ -4,12 +4,15 @@
   "minutes": 8.75,
   "voice": "Charon",
   "youtube": true,
-  "youtube_urls": [],
+  "youtube_urls": [
+    "https://www.youtube.com/watch?v=VY8PcUC3l_Y",
+    "https://www.youtube.com/watch?v=Yk-_YFJwDH4"
+  ],
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Retain the last valid Gemini scene choices if the new planner response is malformed. Use Gemini 3.5 Flash Lite for picture ordering; do not let invalid JSON become a permanent response cache or replace a valid earlier plan with generic keyword footage. Preserve accepted Charon narration, all source clips, finite footage reservations and whole source frames; no additional clip inspection.",
-  "resume_run": "46915821094",
+  "purpose": "Refresh the earlier failed YouTube acquisition through the now-tested WARP HTTP CONNECT route, using supplied Italian/Ethiopian newsreels as broad contextual leads alongside automatic searches. Retain the accepted original story and Charon narration. Keep all source frames whole and use Gemini's picture choices and reserved footage; no extra inspection of accepted clips.",
+  "resume_run": "46927104259",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
   "fresh_pictures": false,
