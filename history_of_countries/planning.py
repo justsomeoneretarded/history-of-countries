@@ -4,7 +4,7 @@ import math
 import os
 import re
 from .core import PipelineError,key,read_json,save_json
-from .footage_policy import relation_rank
+from .footage_policy import relation_rank,static_backdrop
 
 VIDEO={"video","archival_video","modern_documentary_video"}
 
@@ -132,14 +132,14 @@ def compact_media(asset):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v14-directorial-picture-observations",script,[s["duration"] for s in speech["scenes"]],
-      [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection","editorial_observation")} for a in media["assets"]],media["scenes"])
+    fingerprint=key("simple-order-v15-footage-first-balance",script,[s["duration"] for s in speech["scenes"]],
+      [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection","editorial_observation")} for a in media["assets"]],media["scenes"],media.get("visual_mode","footage_first"))
     path=directory/"storyboard.json"
     if path.exists():
         previous=read_json(path)
         if previous.get("fingerprint")==fingerprint:
             orders=validate_order(previous,script,media)
-            return shots(script,speech,media,orders,prefer_planned=previous.get("mode","").startswith("Gemini")),previous
+            return shots(script,speech,media,orders,prefer_planned=previous.get("mode","").startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first"),previous
     orders=_local_order(script,media,speech);mode="local_relevant_media";failure=None;repairs=[]
     if api is not None:
         schema={"type":"object","required":["scenes"],"properties":{"scenes":{"type":"array","items":{
@@ -158,8 +158,9 @@ def make(api,script,speech,media,directory):
                 "related context, and general scenery last. Rank alternatives without disqualifying weaker useful options. "
                 "Prefer useful moving footage and varied relevant images. Spread interviews through the film instead of using them all early. "
                 "Use different compositions on successive cues when useful alternatives exist; avoid repeating one still throughout a passage. "
-                "Editorial observations describe the last finished draft. Use them to rank alternatives; all supplied media remain available. "
-                "When useful alternatives exist, prefer clean historical pictures to prominent source logos, title cards or unrelated studio speakers. "
+                "Prioritize broadly related camera footage for a moving documentary. Use brief portraits, maps or documents as visual anchors, then return to footage when available. "
+                "Do not fill whole passages with stills while useful footage is available. Static source title cards are weaker choices than actual camera footage. "
+                "Editorial observations rank comparable options; all supplied media remain available. Ordinary archival age or source branding is not a reason to abandon footage. "
                 "Video seconds are finite and clips are never looped; use their still-frame alternatives when needed. "
                 "A podcast backdrop is a fallback picture. Narration context does not identify the physical subject. "
                 "Keep images whole and use minimal dates; no artificial image motion. "
@@ -172,12 +173,12 @@ def make(api,script,speech,media,directory):
         except PipelineError as exc:
             # Simple editing remains possible using the same approved catalogue.
             failure=str(exc);print("Shot ordering uses the validated local catalogue: "+failure,flush=True)
-    result={"fingerprint":fingerprint,"ranking_policy":"comparative_relevance_only","mode":mode,"model_error":failure,"repairs":repairs,
+    result={"fingerprint":fingerprint,"visual_mode":media.get("visual_mode","footage_first"),"ranking_policy":"comparative_relevance_only","mode":mode,"model_error":failure,"repairs":repairs,
             "scenes":[{"scene_id":ident,"asset_ids":ids} for ident,ids in orders.items()]}
     save_json(path,result)
-    return shots(script,speech,media,orders,prefer_planned=mode.startswith("Gemini")),result
+    return shots(script,speech,media,orders,prefer_planned=mode.startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first"),result
 
-def shots(script,speech,media,orders,fps=30,prefer_planned=False):
+def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=False):
     """Use the best remaining footage for each passage; keep broader fallbacks."""
     spoken={str(s["scene_id"]):s for s in speech["scenes"]}
     records={a["id"]:a for a in media["assets"]}
@@ -189,7 +190,7 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False):
         seconds=float(audio["duration"]);end=round((position+seconds)*fps)
         cuts=_cuts(audio,fps,end-cursor);ids=orders.get(ident,[])
         if not ids:raise PipelineError("Missing media for scene "+ident)
-        cues=_cues(audio)
+        cues=_cues(audio);image_cues=set()
         for index,(a,b) in enumerate(zip(cuts,cuts[1:])):
             begin=cursor+a;finish=cursor+b
             options=list(dict.fromkeys(ids[index%len(ids):]+ids[:index%len(ids)]+media.get("scenes",{}).get(ident,[])))
@@ -206,12 +207,18 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False):
                 planned_video=next((pair for pair in videos if pair[0]==desired),None)
                 planned_still=desired if records[desired].get("medium") not in VIDEO else next(
                     (aid for aid in options if records[aid].get("derived_from_video")==desired),None)
-                if prefer_planned and planned_still is not None and planned_video is None:
+                moving=[pair for pair in videos if not static_backdrop(records[pair[0]])]
+                prefer_motion=motion_first and moving and (
+                    (planned_video is not None and static_backdrop(records[planned_video[0]])) or
+                    (planned_video is None and len(image_cues)>=1))
+                if prefer_motion:
+                    videos=moving;planned_video=None;planned_still=None
+                if (prefer_planned or motion_first) and planned_still is not None and planned_video is None:
                     aid=planned_still;part_end=finish;source_start=0.
                 elif videos:
                     def choice(pair):
                         rank=relation_rank(records[pair[0]],scene,cue)
-                        return (*rank[:2],int(pair[0]!=previous_asset),*rank[2:])
+                        return (*rank[:4],int(pair[0]!=previous_asset),*rank[4:])
                     aid,available=planned_video if prefer_planned and planned_video else max(videos,key=choice)
                     part_end=min(finish,begin+available)
                     source_start=video_frames.get(aid,0)/fps
@@ -227,6 +234,7 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False):
                     "music_mood":"neutral" if scene["chapter"]=="Roots" else "somber" if scene.get("bg_music_mood")=="reflective" else "tense" if scene.get("bg_music_mood")=="tense" else "neutral",
                     "events":[],"source_start":source_start,
                     "relevance_rank":list(relation_rank(records[aid],scene,cue)) if records[aid].get("medium") in VIDEO else None})
+                if records[aid].get("medium") not in VIDEO:image_cues.add(index)
                 previous_asset=aid
                 begin=part_end
         position+=seconds;cursor=end

@@ -162,6 +162,7 @@ def run(request,work,output):
         bootstrap.ensure(script["title"]+" "+script.get("summary",""))
         catalogue=media.build(media_script,work/"media",use_youtube=request["youtube"],youtube_urls=request["youtube_urls"])
         catalogue=apply_visual_notes(catalogue,request.get("visual_notes",[]))
+        catalogue["visual_mode"]=request.get("visual_mode","footage_first")
         if request["phase"]=="full" and request["youtube"]:
             feasibility=sourcing.preflight(catalogue,request["minutes"])
             save_json(output/"sourcing-preflight.json",feasibility)

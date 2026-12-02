@@ -8,8 +8,8 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Finish the successful Adwa trial with broader topic and named-entity image searches, relevance ranking that keeps broad alternatives, cleaner visual choices based on the finished-film observations, and clear Italy-focused thumbnail copy. Preserve the accepted voice, script and all saved footage.",
-  "resume_run": "46837753191",
+  "purpose": "Correct the observed still-heavy edit using available related moving footage, with brief image anchors and ranking among usable clips. Keep all source media available and preserve the accepted narration, script, thumbnail and saved source reviews.",
+  "resume_run": "46841810578",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
   "fresh_pictures": false,
@@ -70,5 +70,6 @@
   "thumbnail_copy": {
     "thumbnail_subject": "BATTLE OF ADWA",
     "thumbnail_hook": "ITALY'S FATAL MISTAKE"
-  }
+  },
+  "visual_mode": "footage_first"
 }

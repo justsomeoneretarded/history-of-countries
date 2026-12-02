@@ -14,11 +14,11 @@ def topic_overlap(asset,title):
     return len(primary&terms(subject_text(asset)))/max(1,len(primary))
 def static_backdrop(asset):
     description=str(asset.get("subject",""))+" "+str(asset.get("inspection",{}).get("presentation",""))
-    return bool(re.search(r"static.{0,55}(?:screen|podcast|graphic)|audio.{0,35}(?:podcast|backdrop)|waveform",description,re.I))
+    return bool(re.search(r"static.{0,55}(?:screen|podcast|graphic|image|chart|display)|audio.{0,35}(?:podcast|backdrop)|waveform|\b(?:intertitle|title[ -]?card|slideshow|still[ -]montage)\b|^(?:a |an )?(?:historical )?(?:map|sketch)\b",description,re.I))
 def relation_rank(asset,scene,cue=""):
     inspection=asset.get("inspection",{});relation=inspection.get("relation")
     if relation not in RELATION:
-        relation="exact_event" if inspection.get("presentation")=="period_event" else "same_subject" if inspection.get("presentation") in {"surviving_object","present_day_place"} else "related_context"
+        relation="related_context"
     primary=topic_overlap(asset,scene.get("_topic_title",""));origin=inspection.get("scene_id")
     if origin is not None and str(origin)!=str(scene.get("scene_id")) and relation=="exact_event":
         relation="same_subject" if primary else "related_context"
@@ -26,6 +26,10 @@ def relation_rank(asset,scene,cue=""):
     # A podcast's static backdrop stays available as a lower-ranked picture.
     if static_backdrop(asset):relation="general_context"
     wanted=terms(cue or scene.get("narration",""));visible=terms(subject_text(asset))
+    geography={"landscape","scenery","mountain","mountains","highland","highlands","aerial","drone","valley","valleys","skyline","cityscape","streets"}
+    activity={"people","person","man","woman","crowd","soldier","soldiers","troops","army","warriors","worker","workers","farmers","interview","speaker","ruins","explosion","eruption"}
+    if relation!="exact_event" and geography&visible and not geography&wanted and not activity&visible:
+        relation="general_context"
     overlap=len(wanted&visible)/max(1,len(wanted))
     score=inspection.get("relevance_score",50)
     if type(score) not in (int,float) or not math.isfinite(score):score=50
