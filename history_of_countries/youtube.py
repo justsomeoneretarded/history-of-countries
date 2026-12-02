@@ -4,6 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 from dataclasses import replace
 import hashlib
+import json
+import traceback
 import os
 import re
 import shutil
@@ -62,6 +64,18 @@ def download_failure_reason(exc):
     return type(exc).__name__
 
 
+def transfer_diagnostic(info,route,stage,exc):
+    """Print categories and code locations, never signed URLs or session values."""
+    frames=traceback.extract_tb(exc.__traceback__)
+    last=frames[-1] if frames else None
+    row={"source_id":info.get("id"),"route":route,"stage":stage,
+         "reason":download_failure_reason(exc),"error_type":type(exc).__name__}
+    if last:row["site"]={"file":Path(last.filename).name,"line":last.lineno,"function":last.name}
+    missing=getattr(exc,"name",None)
+    if isinstance(missing,str) and re.fullmatch(r"[A-Za-z_]\w*",missing):row["missing_name"]=missing
+    print("YOUTUBE_TRANSFER_FAILURE "+json.dumps(row),flush=True)
+
+
 def download_excerpt(info,start,end,target,height=1080,ydl_factory=None):
     """Retry configured routes and retain safe reasons for each failed attempt."""
     failures=[]
@@ -71,6 +85,7 @@ def download_excerpt(info,start,end,target,height=1080,ydl_factory=None):
             download_access.record_route_success(route)
             return path
         except Exception as exc:
+            transfer_diagnostic(info,route,"source_download",exc)
             failures.append(route+":"+download_failure_reason(exc))
     if reusable(info):
         try:
@@ -116,6 +131,7 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
         meta=probe(target)
         if float(meta["format"]["duration"])<end-start-.35:raise PipelineError("Range excerpt is truncated")
     except Exception as exc:
+        transfer_diagnostic(info,route,"range_download",exc)
         if access.auth_required:raise PipelineError("YouTube requested authentication on this runner; download not attempted further") from None
         range_error=type(exc).__name__
         # yt-dlp's native whole-file path can work when FFmpeg HTTP range requests fail.

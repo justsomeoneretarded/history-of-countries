@@ -4,7 +4,7 @@ from pathlib import Path
 import yt_dlp
 from yt_dlp.utils import download_range_func
 from history_of_countries import youtube,download_access
-from history_of_countries.core import ffmpeg,probe,save_json
+from history_of_countries.core import ffmpeg,probe,save_json,read_json
 
 class SafeLog:
     def __init__(self):self.flags=set()
@@ -29,8 +29,9 @@ def run():
     sources=os.getenv("DOWNLOAD_SOURCE_IDS","BiFLANpidUc,PJnJsHP2bzY").split(",")
     if not all(re.fullmatch(r"[A-Za-z0-9_-]{11}",ident) for ident in sources):
         raise ValueError("Use YouTube video IDs")
-    rows=[]
+    rows=[];production=[]
     for ident in sources:
+        source_info=None
         for route in download_access.routes():
             for profile in ("production","native_session","native_public"):
                 logger=SafeLog()
@@ -59,6 +60,7 @@ def run():
                     row.update(status="downloaded",seconds=float(meta["format"]["duration"]),
                         width=stream["width"],height=stream["height"],bytes=source.stat().st_size)
                     source.unlink(missing_ok=True)
+                    source_info={k:info.get(k) for k in ("id","title","duration")}
                 except Exception as exc:
                     row.update(status="unavailable",reason=youtube.download_failure_reason(exc),error_type=type(exc).__name__)
                 row["diagnostics"]=sorted(logger.flags)
@@ -67,8 +69,26 @@ def run():
                 for path in root.glob(prefix.name+".*"):path.unlink(missing_ok=True)
                 for path in root.glob(prefix.name+"*.part*"):path.unlink(missing_ok=True)
                 if row["status"]=="downloaded":break
+        if source_info:
+            row={"source_id":ident,"method":"production_download_excerpt"}
+            try:
+                final=root/(ident+"-production-excerpt.mp4")
+                end=min(20.,float(source_info["duration"]))
+                height=360 if float(source_info["duration"])>3600 else 1080
+                youtube.download_excerpt(source_info,0.,end,final,height=height,ydl_factory=yt_dlp.YoutubeDL)
+                meta=probe(final);stream=next(s for s in meta["streams"] if s["codec_type"]=="video")
+                acquisition=read_json(final.with_suffix(".acquisition.json"))
+                row.update(status="downloaded",seconds=float(meta["format"]["duration"]),
+                    width=stream["width"],height=stream["height"],
+                    acquisition={k:acquisition.get(k) for k in ("method","route","range_error")})
+            except Exception as exc:
+                row.update(status="unavailable",reason=youtube.download_failure_reason(exc),error_type=type(exc).__name__)
+            production.append(row);save_json(root/"production-excerpts.json",{"results":production})
+            print("PRODUCTION_EXCERPT "+json.dumps(row),flush=True)
     success=sum(any(r["source_id"]==ident and r["status"]=="downloaded" for r in rows) for ident in sources)
     print("DOWNLOAD_PROFILE_SUMMARY "+json.dumps({"sources_downloaded":success,"sources_tested":len(sources)}),flush=True)
-    if success<len(sources):raise RuntimeError("Some source transfers remain unavailable; see safe per-profile diagnostics")
+    production_success=sum(row["status"]=="downloaded" for row in production)
+    print("PRODUCTION_EXCERPT_SUMMARY "+json.dumps({"downloaded":production_success,"tested":len(sources)}),flush=True)
+    if success<len(sources) or production_success<len(sources):raise RuntimeError("Some source or production excerpt transfers remain unavailable; see safe diagnostics")
 
 if __name__=="__main__":run()
