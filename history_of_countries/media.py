@@ -160,9 +160,23 @@ def topic_context_images(script,directory):
     queries=[topic,topic+" painting",topic+" portrait"]
     text=" ".join(scene.get("narration","") for scene in script["scenes"])
     names=re.findall(r"\b[A-Z][A-Za-z]{2,}(?:\s+(?:(?:of|the|de|van)\s+)?[A-Z][A-Za-z]+|\s+[IVX]{1,4}){1,3}\b",text)
-    names=Counter(name.strip() for name in names if len(name.split())<=5)
-    for name,count in names.most_common(5):
-        queries.append(name)
+    sentence_words={"The","But","And","His","Her","They","Their","This","That","These","Those",
+        "There","Then","When","After","Before","Now","What","Why","Some","One","Two","With",
+        "Yet","Instead","Once","Even","Today","During","Without","Most","Despite","For","From"}
+    cleaned=[]
+    for name in names:
+        words=name.strip().split()
+        while words and words[0] in sentence_words:words.pop(0)
+        if words and len(words)<=5:cleaned.append(" ".join(words))
+    names=Counter(cleaned)
+    multi=[name for name,count in names.most_common(5)]
+    queries.extend(multi)
+    included={word for name in multi for word in name.split()}
+    single=Counter(re.findall(r"\b[A-Z][A-Za-z]{2,}\b",text))
+    single={name:count for name,count in single.items()
+        if count>=2 and name not in included and name not in sentence_words}
+    for name,count in Counter(single).most_common(5):
+        queries.extend([name,name+" logo"])
     queries=list(dict.fromkeys(queries))
     prototype=script["scenes"][0]
     leads={**script,"scenes":[{**prototype,"scene_id":"topic-"+str(index),"asset_search_term":query}
