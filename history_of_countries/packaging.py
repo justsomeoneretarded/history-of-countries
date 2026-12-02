@@ -59,6 +59,7 @@ def thumbnail_rank(asset,script,metadata):
 
 
 def package(api,script,speech,assets,output,work,thumbnail_pool=None):
+ design_api=api
  api=PackagingAPI(api,script)
  from .typography import font
  save_json(output/'script.json',script);save_json(output/'media-credits.json',assets)
@@ -82,6 +83,16 @@ def package(api,script,speech,assets,output,work,thumbnail_pool=None):
  # Authentic large portrait/architecture: purposeful composition, no tiny icon collage.
  from .planning import VIDEO
  subjects=sorted((thumbnail_pool or assets)["assets"],key=lambda asset:thumbnail_rank(asset,source_script,metadata),reverse=True)
+ from .thumbnail_design import choose
+ choice=choose(design_api,subjects,source_script,metadata,work)
+ chosen=next((asset for asset in subjects if asset["id"]==choice.get("asset_id")),None)
+ if chosen:subjects=[chosen]+[asset for asset in subjects if asset["id"]!=chosen["id"]]
+ updated={**metadata}
+ for field in ("thumbnail_subject","thumbnail_hook"):
+  if isinstance(choice.get(field),str) and choice[field].strip():updated[field]=choice[field]
+ metadata={**normalize_metadata(updated,source_script),"fingerprint":metadata_id}
+ save_json(metadata_path,metadata);save_json(output/"thumbnail-plan.json",choice)
+ print("COUNTRIES_THUMBNAIL_PLAN "+__import__("json").dumps(choice),flush=True)
  im=Image.new("RGB",(1280,720),"#102934")
  if subjects:
   selected=subjects[0]
@@ -96,6 +107,9 @@ def package(api,script,speech,assets,output,work,thumbnail_pool=None):
    p=still
   with Image.open(p) as picture:
    portrait=picture.convert("RGB")
+   if choice.get("crop_box") and selected["id"]==choice.get("asset_id"):
+    w,h=portrait.size;l,t,r,b=choice["crop_box"]
+    portrait=portrait.crop((round(l*w),round(t*h),round(r*w),round(b*h)))
    if "ethiop" in source_script["title"].casefold() and "menelik" in selected.get("subject","").casefold():
     w,h=portrait.size;portrait=portrait.crop((round(w*.12),0,round(w*.92),round(h*.62)))
    im.paste(ImageOps.fit(portrait,(760,720),centering=(.5,.3)),(520,0))

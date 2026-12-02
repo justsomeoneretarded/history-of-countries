@@ -132,6 +132,15 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
     save_json(work/"progress.json",{"stage":"complete","complete":True,"output":str(output)})
     return final
 
+def apply_visual_notes(catalogue,notes):
+    """Carry observed editing preferences without removing any usable assets."""
+    notes=notes if isinstance(notes,list) else []
+    by_id={row["asset_id"]:row["observation"][:600] for row in notes if isinstance(row,dict)
+        and isinstance(row.get("asset_id"),str) and isinstance(row.get("observation"),str)}
+    return {**catalogue,"assets":[{**asset,"editorial_observation":by_id.get(asset["id"]) or
+        by_id.get(asset.get("derived_from_video")) or asset.get("editorial_observation")}
+        for asset in catalogue["assets"]]}
+
 def run(request,work,output):
     request=validate_request(request);work=Path(work);output=Path(output)
     work.mkdir(parents=True,exist_ok=True);output.mkdir(parents=True,exist_ok=True)
@@ -152,6 +161,7 @@ def run(request,work,output):
         media_script={**script,"scenes":script["scenes"][:3]} if request["phase"]=="preview" else script
         bootstrap.ensure(script["title"]+" "+script.get("summary",""))
         catalogue=media.build(media_script,work/"media",use_youtube=request["youtube"],youtube_urls=request["youtube_urls"])
+        catalogue=apply_visual_notes(catalogue,request.get("visual_notes",[]))
         if request["phase"]=="full" and request["youtube"]:
             feasibility=sourcing.preflight(catalogue,request["minutes"])
             save_json(output/"sourcing-preflight.json",feasibility)

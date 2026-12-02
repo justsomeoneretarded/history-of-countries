@@ -8,9 +8,31 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Refine the completed event documentary with its accepted 7:51 Gemini Charon narration. Honor semantic still/footage choices, preserve whole images, acquire the topic image, repair technical black gaps without changing audio, and check finished-film duration.",
-  "resume_run": "46605663461",
+  "purpose": "Polish the successful 7:52 film while keeping the accepted narration and saved media. Use actual-picture Gemini thumbnail design and the director's observations from the finished draft to choose cleaner, more useful alternatives; all source assets remain available.",
+  "resume_run": "46660476306",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
-  "fresh_pictures": true
+  "fresh_pictures": false,
+  "visual_notes": [
+    {
+      "asset_id": "topic-image-fee1605c3ccdb0476bce86c1",
+      "observation": "Observed in the finished draft: this is a relief terrain map. Use for brief geographical orientation; it does not show a person. Prefer people or battle imagery while describing their choices."
+    },
+    {
+      "asset_id": "archive-youtube-j1UmI5YCVQs-c12e6c2610fcea5726f80a1e",
+      "observation": "Observed in the finished draft: the writing-desk shot has a large central stock watermark. Keep it available, but prefer a clean related photograph or historical document when alternatives exist."
+    },
+    {
+      "asset_id": "archive-the-minds-behind-human-safaris-run-the-world-3bf77164c21d74daba64c98d",
+      "observation": "Observed in the finished draft: this source carries a large programme logo and modern staged imagery. It is a weaker illustration than clean historical people, armies or objects when those are available."
+    },
+    {
+      "asset_id": "archive-the-minds-behind-human-safaris-run-the-world-5926680535a159b068b07f88",
+      "observation": "This related source from the same viewed programme has prominent source branding. Prefer clean related alternatives when several usable pictures exist."
+    },
+    {
+      "asset_id": "archive-scm-227322-adwaanniversaryandethiopianpa-2ee0e950a3d92136fe4cb958",
+      "observation": "This is a source intertitle. Prefer an actual picture of the subject while explaining the outcome; a title-only frame supplies little visual information."
+    }
+  ]
 }

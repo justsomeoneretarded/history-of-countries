@@ -120,7 +120,8 @@ def compact_media(asset):
     row={"id":asset["id"],"subject":str(asset.get("subject",""))[:220],"medium":asset.get("medium"),
          "width":asset.get("width"),"height":asset.get("height"),"duration_seconds":asset.get("duration_seconds"),
          "source_scene_id":inspection.get("scene_id"),"relationship":inspection.get("relation"),
-         "derived_from_video":asset.get("derived_from_video"),"input_method":asset.get("inspection_mode")}
+         "derived_from_video":asset.get("derived_from_video"),"input_method":asset.get("inspection_mode"),
+         "editorial_observation":asset.get("editorial_observation")}
     title=str(asset.get("title",""))
     if title and title!=asset.get("subject"):row["title"]=title[:120]
     return {key:value for key,value in row.items() if value is not None}
@@ -128,8 +129,8 @@ def compact_media(asset):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v13-varied-source-compositions",script,[s["duration"] for s in speech["scenes"]],
-      [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection")} for a in media["assets"]],media["scenes"])
+    fingerprint=key("simple-order-v14-directorial-picture-observations",script,[s["duration"] for s in speech["scenes"]],
+      [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection","editorial_observation")} for a in media["assets"]],media["scenes"])
     path=directory/"storyboard.json"
     if path.exists():
         previous=read_json(path)
@@ -154,6 +155,8 @@ def make(api,script,speech,media,directory):
                 "related context, and general scenery last. Rank alternatives without disqualifying weaker useful options. "
                 "Prefer useful moving footage and varied relevant images. Spread interviews through the film instead of using them all early. "
                 "Use different compositions on successive cues when useful alternatives exist; avoid repeating one still throughout a passage. "
+                "Editorial observations describe the last finished draft. Use them to rank alternatives; all supplied media remain available. "
+                "When useful alternatives exist, prefer clean historical pictures to prominent source logos, title cards or unrelated studio speakers. "
                 "Video seconds are finite and clips are never looped; use their still-frame alternatives when needed. "
                 "A podcast backdrop is a fallback picture. Narration context does not identify the physical subject. "
                 "Keep images whole and use minimal dates; no artificial image motion. "
