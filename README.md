@@ -11,6 +11,8 @@ Create a simple history documentary from a title and a short brief using GitHub 
 
 **Charon** is the default Gemini narrator. **Puck** and **auto** are also available; auto compares actual voice recordings. A full production exports `final.mp4`. An explicitly requested review exports `review.mp4` and remains marked as a review. The runner does not upload to YouTube.
 
+Titles can name a country, battle, person or company. When resuming, enable **refresh_footage** to retry sourcing while retaining the accepted script and voice.
+
 Saved checkpoints can be resumed without regenerating accepted narration. A newer footage-research run can be combined with a prior narration checkpoint.
 
 ## Generous footage selection
@@ -34,7 +36,9 @@ When several clips can illustrate a passage, rank their relationship in this ord
 3. Related context.
 4. General scenery.
 
-Ranking is comparative: a lower-ranked useful clip remains available. The editor uses the best remaining clip, advances through its source frames, then uses the next option. It does not freeze or loop footage to inflate coverage. Whole still images fill passages where available footage runs out.
+Ranking is comparative: a lower-ranked useful clip remains available. Gemini chooses pictures and footage for each passage. The editor follows those picture choices and reserves finite footage for intended later uses. It advances through source frames without looping and uses whole images when footage runs out.
+
+Shorter playable previews remain useful when a search-duration estimate is too long. The actual viewed and acquired frame ranges are recorded. Footage coverage measures time occupied by source video files, including any stills or titles inside them.
 
 The source review records a relationship and relevance score. The edit records each selected shot's relevance rank in its storyboard evidence. Broad context can be useful even when its source date differs from the narration; source metadata is retained for reference.
 
@@ -42,7 +46,7 @@ The source review records a relationship and relevance score. The edit records e
 
 The story uses five internal chapters: Hook, Roots, Catalyst, Turning Point and Aftermath. It opens with understandable stakes, follows decisions and consequences, varies sentence rhythm, uses restrained original wit and earns its ending. There is no manual script fact-approval stage.
 
-Gemini writes and edits the story, plans footage searches, inspects sources, orders media and generates narration. Current configured models are Gemini 3.1 Flash Lite, Gemini 3.5 Flash Lite and Gemini 3.8 Flash TTS. The voice is checked for missing speech before final mixing.
+Gemini writes and edits the story, plans footage searches, inspects sources, orders media and generates narration. The picture planner uses Gemini 3.5 Flash Lite. If a new structured response fails, a still-valid earlier Gemini plan is retained; malformed response caches are retried. Current configured models are Gemini 3.1 Flash Lite, Gemini 3.5 Flash Lite and Gemini 3.8 Flash TTS. The voice is checked for missing speech before final mixing.
 
 Audio mastering uses a high-pass filter, gentle EQ, light compression, measured normalization and music ducking. The final mix targets about −16 LUFS with controlled peaks. Sampled Gemini listening reports are observations, not a guarantee of perfect pronunciation or audience retention.
 
@@ -56,7 +60,7 @@ These are adjustable resource budgets, not footage-quality thresholds or promise
 
 Gemini requests retain the existing minimum 65-second spacing, bounded retries and quota checkpoints. No paid fallback is used. Actual quotas depend on the Google project and selected model; a daily-quota response preserves completed work for a later resume.
 
-Downloads use Node, yt-dlp, the configured proof-of-origin service, optional cookies and an optional Cloudflare WARP route. If a YouTube download fails, an available public Archive copy may be tried. Original and acquired source URLs remain recorded. Large transfers retain byte/time ceilings to keep hosted runners bounded. Temporary credentials stay outside exported artifacts.
+Downloads use Node, yt-dlp, the configured proof-of-origin service, optional cookies and Cloudflare WARP through an HTTP CONNECT proxy. This route supports FFmpeg's selected-range downloads. Live transport checks exercise the production excerpt function. If a YouTube download fails, an available public Archive copy may be tried. Original and acquired source URLs remain recorded. Large transfers retain byte/time ceilings to keep hosted runners bounded. Temporary credentials stay outside exported artifacts.
 
 Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS_PER_QUERY`, `YOUTUBE_METADATA_LIMIT`, `YOUTUBE_REVIEW_LIMIT`, `YOUTUBE_MAX_CLIPS`, `YOUTUBE_SEARCH_SECONDS`, `YOUTUBE_TOTAL_SECONDS` and `OPEN_FOOTAGE_REVIEW_LIMIT`. Research jobs allow up to 180 minutes and full production jobs up to 240 minutes, including waits and uploads.
 
