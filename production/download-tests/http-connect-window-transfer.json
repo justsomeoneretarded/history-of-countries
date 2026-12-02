@@ -1,0 +1,5 @@
+{
+  "resume_run": "46922909101",
+  "transport_profiles": true,
+  "purpose": "Verify real source-window transfers using wireproxy's supported HTTP CONNECT listener. FFmpeg seeking cannot use the SOCKS route used by small full-file trailer downloads. Keep all profiles and routes observable; do not use Gemini or editorial source screening."
+}

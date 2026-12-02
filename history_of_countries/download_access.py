@@ -3,7 +3,7 @@
 Order of attempts for YouTube footage:
 1. direct runner network (with the private cookies secret when configured;
    the bgutil PO-token plugin is used automatically when its server runs);
-2. ``YTDLP_FALLBACK_PROXY`` (a Cloudflare WARP SOCKS route prepared by the
+2. ``YTDLP_FALLBACK_PROXY`` (a Cloudflare WARP HTTP CONNECT route prepared by the
    workflow), used only after the direct route meets a sign-in/bot check.
 
 Once the fallback has been needed, later downloads in the same run go straight

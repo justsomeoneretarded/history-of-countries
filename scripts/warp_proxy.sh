@@ -7,6 +7,10 @@ PORT="${WARP_SOCKS_PORT:-40000}"
 [[ "$PORT" =~ ^[0-9]+$ ]] || exit 1
 PORT=$((10#$PORT))
 (( PORT >= 1024 && PORT <= 65535 )) || exit 1
+HTTP_PORT="${WARP_HTTP_PORT:-40001}"
+[[ "$HTTP_PORT" =~ ^[0-9]+$ ]] || exit 1
+HTTP_PORT=$((10#$HTTP_PORT))
+(( HTTP_PORT >= 1024 && HTTP_PORT <= 65535 && HTTP_PORT != PORT )) || exit 1
 DIR="$RUNNER_TEMP/warp"
 mkdir -p "$DIR"
 cd "$DIR"
@@ -30,24 +34,25 @@ fi
 {
   cat wgcf-profile.conf
   printf '\n[Socks5]\nBindAddress = 127.0.0.1:%s\n' "$PORT"
+  printf '\n[http]\nBindAddress = 127.0.0.1:%s\n' "$HTTP_PORT"
 } >wireproxy.conf
 ./wireproxy -c wireproxy.conf >wireproxy.log 2>&1 &
 echo "$!" >proxy.pid
 read -r warp_pid <proxy.pid
 for _ in $(seq 1 18); do
   if ! kill -0 "$warp_pid" 2>/dev/null; then break; fi
-  if trace="$(curl --silent --max-time 5 --socks5-hostname "127.0.0.1:$PORT" https://www.cloudflare.com/cdn-cgi/trace)" &&
+  if trace="$(curl --silent --max-time 5 --proxy "http://127.0.0.1:$HTTP_PORT" https://www.cloudflare.com/cdn-cgi/trace)" &&
     [[ "$trace" == *"warp=on"* ]]; then
-    echo "YTDLP_FALLBACK_PROXY=socks5h://127.0.0.1:$PORT" >>"$GITHUB_ENV"
+    echo "YTDLP_FALLBACK_PROXY=http://127.0.0.1:$HTTP_PORT" >>"$GITHUB_ENV"
     echo "::notice title=WARP ready::The history runner has the same fallback route as Top10-Movies."
-    echo "WARP_ROUTE_STATUS status=confirmed"
+    echo "WARP_ROUTE_STATUS status=confirmed protocol=http_connect"
     exit 0
   fi
   sleep 2
 done
 # A blocked trace endpoint must not suppress a listening transport.
 # Actual source transfers determine whether this optional route works.
-if kill -0 "$warp_pid" 2>/dev/null && python - "$PORT" <<'PY'
+if kill -0 "$warp_pid" 2>/dev/null && python - "$HTTP_PORT" <<'PY'
 import socket,sys
 try:
     connection=socket.create_connection(("127.0.0.1",int(sys.argv[1])),timeout=2)
@@ -56,8 +61,8 @@ except OSError:
     raise SystemExit(1)
 PY
 then
-  echo "YTDLP_FALLBACK_PROXY=socks5h://127.0.0.1:$PORT" >>"$GITHUB_ENV"
-  echo "WARP_ROUTE_STATUS status=listening_trace_unconfirmed"
+  echo "YTDLP_FALLBACK_PROXY=http://127.0.0.1:$HTTP_PORT" >>"$GITHUB_ENV"
+  echo "WARP_ROUTE_STATUS status=listening_trace_unconfirmed protocol=http_connect"
   echo "::notice title=WARP transfer trial::The local proxy is listening. Source downloads will test it even though the trace was not confirmed."
   exit 0
 fi

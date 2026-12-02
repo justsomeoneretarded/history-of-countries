@@ -18,7 +18,8 @@ class SafeLog:
             "cookies_invalid":r"cookie.*(?:expired|invalid|no longer)|account.*cookie",
             "client_unsupported":r"client.*(?:unsupported|not support)|skipping.*client",
             "no_formats":r"no video formats|no downloadable|requested format",
-            "http_403":r"403|forbidden","rate_limited":r"429|too many requests"
+            "http_403":r"403|forbidden","rate_limited":r"429|too many requests",
+            "proxy_protocol_unsupported":r"does not support SOCKS|unsupported proxy protocol"
         }.items():
             if re.search(pattern,text):self.flags.add(name)
     def error(self,message):self.warning(message)
