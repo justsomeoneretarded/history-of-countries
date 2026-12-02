@@ -70,3 +70,12 @@ def test_unselected_clips_stay_usable_when_no_picture_alternative_exists():
     assert "interview" in {row["asset_id"] for row in rows}
     assert sum(row["frames"] for row in rows)==264
     assert sum(row["frames"] for row in rows if row["asset_id"]=="army")==30
+
+
+def test_local_fallback_also_preserves_chosen_context_instead_of_forcing_filler(tmp_path):
+    media=catalogue()
+    rows,board=planning.make(None,{"title":"A campaign","scenes":[passage(1)]},
+        {"scenes":[{"scene_id":1,"duration":18}]},media,tmp_path)
+    assert board["mode"]=="local_relevant_media"
+    assert "interview" not in {row["asset_id"] for row in rows}
+    assert sum(row["frames"] for row in rows)==540

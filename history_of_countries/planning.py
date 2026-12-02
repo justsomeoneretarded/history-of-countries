@@ -139,7 +139,7 @@ def make(api,script,speech,media,directory):
         previous=read_json(path)
         if previous.get("fingerprint")==fingerprint:
             orders=validate_order(previous,script,media)
-            return shots(script,speech,media,orders,prefer_planned=previous.get("mode","").startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first",respect_choices=previous.get("mode","").startswith("Gemini")),{**previous,"timing_policy":"reserve-planned-footage-v1"}
+            return shots(script,speech,media,orders,prefer_planned=previous.get("mode","").startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first",respect_choices=True),{**previous,"timing_policy":"reserve-planned-footage-v1"}
     orders=_local_order(script,media,speech);mode="local_relevant_media";failure=None;repairs=[]
     if api is not None:
         schema={"type":"object","required":["scenes"],"properties":{"scenes":{"type":"array","items":{
@@ -176,7 +176,7 @@ def make(api,script,speech,media,directory):
     result={"fingerprint":fingerprint,"visual_mode":media.get("visual_mode","footage_first"),"ranking_policy":"comparative_relevance_only","mode":mode,"model_error":failure,"repairs":repairs,
             "scenes":[{"scene_id":ident,"asset_ids":ids} for ident,ids in orders.items()]}
     save_json(path,result)
-    return shots(script,speech,media,orders,prefer_planned=mode.startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first",respect_choices=mode.startswith("Gemini")),{**result,"timing_policy":"reserve-planned-footage-v1"}
+    return shots(script,speech,media,orders,prefer_planned=mode.startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first",respect_choices=True),{**result,"timing_policy":"reserve-planned-footage-v1"}
 
 def _footage_reservations(script,speech,orders,records,fps):
     """Spread the model's finite footage choices across its intended passages.
