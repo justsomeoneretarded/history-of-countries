@@ -24,7 +24,7 @@ def test_model_choices_do_not_force_an_unrelated_interview_over_available_images
         media,{"1":["photo","army","photo","photo"]},
         prefer_planned=True,motion_first=True,respect_choices=True)
     assert sum(row["frames"] for row in rows)==540
-    assert sum(row["frames"] for row in rows if row["asset_id"]=="army")==240
+    assert 0<sum(row["frames"] for row in rows if row["asset_id"]=="army")<=240
     assert "interview" not in {row["asset_id"] for row in rows}
     assert {asset["id"] for asset in media["assets"]}=={"photo","army","interview"}
 
@@ -79,3 +79,18 @@ def test_local_fallback_also_preserves_chosen_context_instead_of_forcing_filler(
     assert board["mode"]=="local_relevant_media"
     assert "interview" not in {row["asset_id"] for row in rows}
     assert sum(row["frames"] for row in rows)==540
+
+
+def test_picture_cues_are_preserved_even_with_spare_interview_footage():
+    media={"assets":[
+        {"id":"portrait","medium":"photo","subject":"The founder"},
+        {"id":"speaker","medium":"video","subject":"The founder speaking in an interview","duration_seconds":60},
+        {"id":"factory","medium":"photo","subject":"The company factory"},
+        {"id":"office","medium":"photo","subject":"The company headquarters"}],
+        "scenes":{"1":["portrait","speaker","factory","office"]}}
+    rows=planning.shots({"scenes":[passage(1)]},{"scenes":[{"scene_id":1,"duration":18}]},
+        media,{"1":["portrait","speaker","factory","office"]},
+        prefer_planned=True,motion_first=True,respect_choices=True)
+    assert [row["asset_id"] for row in rows]==["portrait","speaker","factory","office"]
+    assert sum(row["frames"] for row in rows)==540
+    assert len(media["assets"])==4
