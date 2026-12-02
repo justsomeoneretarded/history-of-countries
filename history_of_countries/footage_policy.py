@@ -14,7 +14,7 @@ def topic_overlap(asset,title):
     return len(primary&terms(subject_text(asset)))/max(1,len(primary))
 def static_backdrop(asset):
     description=str(asset.get("subject",""))+" "+str(asset.get("inspection",{}).get("presentation",""))
-    return bool(re.search(r"static.{0,55}(?:screen|podcast|graphic|image|chart|display)|audio.{0,35}(?:podcast|backdrop)|waveform|\b(?:intertitle|title[ -]?card|slideshow|still[ -]montage)\b|^(?:a |an )?(?:historical )?(?:map|sketch)\b",description,re.I))
+    return bool(re.search(r"static.{0,55}(?:screen|podcast|graphic|image|chart|display)|audio.{0,35}(?:podcast|backdrop)|waveform|\b(?:intertitle|title[ -]?card|slideshow|still[ -]montage)\b|\b(?:animated|animation|cartoon)\b|^(?:a |an )?(?:historical |archival )?(?:map|sketch|portrait|photo(?:graph)?|painting)\b",description,re.I))
 def relation_rank(asset,scene,cue=""):
     inspection=asset.get("inspection",{});relation=inspection.get("relation")
     if relation not in RELATION:

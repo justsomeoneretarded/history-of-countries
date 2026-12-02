@@ -139,7 +139,7 @@ def make(api,script,speech,media,directory):
         previous=read_json(path)
         if previous.get("fingerprint")==fingerprint:
             orders=validate_order(previous,script,media)
-            return shots(script,speech,media,orders,prefer_planned=previous.get("mode","").startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first"),previous
+            return shots(script,speech,media,orders,prefer_planned=previous.get("mode","").startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first",respect_choices=previous.get("mode","").startswith("Gemini")),{**previous,"timing_policy":"reserve-planned-footage-v1"}
     orders=_local_order(script,media,speech);mode="local_relevant_media";failure=None;repairs=[]
     if api is not None:
         schema={"type":"object","required":["scenes"],"properties":{"scenes":{"type":"array","items":{
@@ -176,14 +176,50 @@ def make(api,script,speech,media,directory):
     result={"fingerprint":fingerprint,"visual_mode":media.get("visual_mode","footage_first"),"ranking_policy":"comparative_relevance_only","mode":mode,"model_error":failure,"repairs":repairs,
             "scenes":[{"scene_id":ident,"asset_ids":ids} for ident,ids in orders.items()]}
     save_json(path,result)
-    return shots(script,speech,media,orders,prefer_planned=mode.startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first"),result
+    return shots(script,speech,media,orders,prefer_planned=mode.startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first",respect_choices=mode.startswith("Gemini")),{**result,"timing_policy":"reserve-planned-footage-v1"}
 
-def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=False):
+def _footage_reservations(script,speech,orders,records,fps):
+    """Spread the model's finite footage choices across its intended passages.
+
+    This compiles an edit, not source eligibility: every catalogue item remains
+    available, and an unselected clip can still fill a passage with no pictures.
+    """
+    spoken={str(row["scene_id"]):row for row in speech["scenes"]}
+    uses={};position=0.;cursor=0
+    for scene in script["scenes"]:
+        ident=str(scene["scene_id"]);audio=spoken[ident]
+        end=round((position+float(audio["duration"]))*fps)
+        cuts=_cuts(audio,fps,end-cursor);ids=orders.get(ident,[])
+        for index,(a,b) in enumerate(zip(cuts,cuts[1:])):
+            if not ids:continue
+            aid=ids[index%len(ids)]
+            if records[aid].get("medium") in VIDEO and not static_backdrop(records[aid]):
+                uses.setdefault(aid,[]).append(((ident,index),b-a))
+        position+=float(audio["duration"]);cursor=end
+    reservations={};remaining={}
+    for aid,occurrences in uses.items():
+        asset=records[aid]
+        capacity=math.floor(float(asset.get("duration_seconds",asset.get("duration",0)))*fps+1e-6)
+        if capacity<=0:continue
+        demand=sum(frames for _,frames in occurrences)
+        slots=min(len(occurrences),max(1,math.ceil(capacity/(demand/len(occurrences)))))
+        positions=range(len(occurrences)) if capacity>=demand else (
+            [0] if slots==1 else sorted({round(i*(len(occurrences)-1)/(slots-1)) for i in range(slots)}))
+        for index in positions:
+            cue,frames=occurrences[index];take=min(frames,capacity)
+            if take<=0:break
+            reservations[cue]=take;remaining[aid]=remaining.get(aid,0)+take;capacity-=take
+    return reservations,remaining
+
+
+def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=False,respect_choices=False):
     """Use the best remaining footage for each passage; keep broader fallbacks."""
     spoken={str(s["scene_id"]):s for s in speech["scenes"]}
     records={a["id"]:a for a in media["assets"]}
     result=[];position=0.;cursor=0;video_frames={}
     previous_asset=None
+    reservations,reserved=_footage_reservations(script,speech,orders,records,fps) if motion_first and respect_choices else ({},{})
+    preferred={aid for ids in orders.values() for aid in ids if records[aid].get("medium") in VIDEO}
     for scene in script["scenes"]:
         scene={**scene,"_topic_title":script.get("title","")}
         ident=str(scene["scene_id"]);audio=spoken[ident]
@@ -195,6 +231,10 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
             begin=cursor+a;finish=cursor+b
             options=list(dict.fromkeys(ids[index%len(ids):]+ids[:index%len(ids)]+media.get("scenes",{}).get(ident,[])))
             cue=cues[index]["text"] if index<len(cues) else scene.get("narration","")
+            desired=ids[index%len(ids)]
+            allocation=reservations.get((ident,index),0)
+            if motion_first and respect_choices:
+                reserved[desired]=max(0,reserved.get(desired,0)-allocation)
             while begin<finish:
                 videos=[]
                 for aid in options:
@@ -203,11 +243,19 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     frames=math.floor(float(asset.get("duration_seconds",asset.get("duration",0)))*fps+1e-6)
                     available=frames-video_frames.get(aid,0)
                     if available>0:videos.append((aid,available))
-                desired=ids[index%len(ids)]
                 planned_video=next((pair for pair in videos if pair[0]==desired),None)
+                if motion_first and respect_choices:
+                    planned_video=(desired,min(planned_video[1],allocation)) if planned_video and allocation>0 else None
                 planned_still=desired if records[desired].get("medium") not in VIDEO else next(
                     (aid for aid in options if records[aid].get("derived_from_video")==desired),None)
-                moving=[pair for pair in videos if not static_backdrop(records[pair[0]])]
+                if motion_first and respect_choices and planned_video is None and planned_still is None:
+                    planned_still=next((aid for aid in options if records[aid].get("medium") not in VIDEO),None)
+                moving=[]
+                for aid,available in videos:
+                    if static_backdrop(records[aid]):continue
+                    if respect_choices and aid not in preferred:continue
+                    spare=max(0,available-reserved.get(aid,0)) if respect_choices else available
+                    if spare>0:moving.append((aid,spare))
                 prefer_motion=motion_first and moving and (
                     (planned_video is not None and static_backdrop(records[planned_video[0]])) or
                     (planned_video is None and len(image_cues)>=1))
@@ -223,6 +271,7 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     part_end=min(finish,begin+available)
                     source_start=video_frames.get(aid,0)/fps
                     video_frames[aid]=video_frames.get(aid,0)+part_end-begin
+                    if aid==desired:allocation=max(0,allocation-(part_end-begin))
                 else:
                     aid=next((aid for aid in options if records[aid].get("medium") not in VIDEO),None)
                     if aid is None:raise PipelineError("No remaining video frames or still image for passage "+ident)
