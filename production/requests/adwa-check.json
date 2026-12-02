@@ -8,7 +8,7 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Compile the existing footage-first scene choices without filling later passages with unchosen unrelated interviews. Reserve finite chosen footage for intended later passages, use spare broadly related clips between image anchors, and retain every source as a fallback. Preserve accepted Gemini narration, whole source frames, and the single source-review policy. Apply the same reservation policy when Gemini ordering is unavailable and the local catalogue orders the edit.",
+  "purpose": "Retain the last valid Gemini scene choices if the new planner response is malformed. Use Gemini 3.5 Flash Lite for picture ordering; do not let invalid JSON become a permanent response cache or replace a valid earlier plan with generic keyword footage. Preserve accepted Charon narration, all source clips, finite footage reservations and whole source frames; no additional clip inspection.",
   "resume_run": "46915821094",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",

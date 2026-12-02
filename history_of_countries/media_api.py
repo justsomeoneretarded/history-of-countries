@@ -53,7 +53,16 @@ class MediaAPI:
    config=body.setdefault('generationConfig',{})
    config.pop('responseMimeType',None);config['thinkingConfig']={'thinkingLevel':'MINIMAL'}
   identity=key('media-api-v1',model,endpoint,body);cache=self.directory/(identity+'.json')
-  if cache.exists():return read_json(cache)
+  if cache.exists():
+   saved=read_json(cache)
+   if kind!='text':return saved
+   try:
+    raw=''.join(p.get('text','') for p in saved['candidates'][0]['content']['parts'] if not p.get('thought'))
+    json.loads(json_text(raw,model))
+   except (KeyError,IndexError,TypeError,ValueError):
+    cache.unlink()
+    print('Discarded malformed structured-response cache; requesting the model again.',flush=True)
+   else:return saved
   if kind=='text':
    parts=[p for content in body.get('contents',[]) for p in content.get('parts',[])]
    text_chars=sum(len(p.get('text','')) for p in parts)
@@ -100,12 +109,12 @@ class MediaAPI:
       raise PipelineError(f'Gemini text incomplete or blocked (finishReason={reason}); response was not cached')
     if kind=='speech' and not any(c.get('type')=='audio' for step in result.get('steps',[]) for c in step.get('content',[])):
      raise PipelineError('Gemini returned no audio; response was not cached')
-    if model in GEMMA_MODELS:
+    if kind=='text':
      raw=''.join(p.get('text','') for p in result['candidates'][0]['content']['parts'] if not p.get('thought'))
      try:json.loads(json_text(raw,model))
      except (TypeError,ValueError):
       generation_diagnostic(self.directory,identity,model,body,result)
-      raise PipelineError('Gemma returned invalid JSON; response was not cached') from None
+      raise PipelineError(('Gemma' if model in GEMMA_MODELS else 'Gemini')+' returned invalid JSON; response was not cached') from None
     save_json(cache,result);return result
    detail=r.text.replace(self.secret,'[REDACTED]') if self.secret else r.text
    print(f'Gemini {model}: HTTP {r.status_code}: {detail[:650]}',flush=True)
