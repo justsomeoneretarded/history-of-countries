@@ -8,8 +8,8 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Polish the successful 8:00 biography using its accepted narration and saved picture pool. Let Gemini choose the thumbnail from actual candidate images and intercut the repeated broadcast views with useful related alternatives. Retain all usable media and avoid any second clip-inspection stage.",
-  "resume_run": "46661002509",
+  "purpose": "Compare the completed 8:00 biography with a footage-first edit using its accepted narration and acquired media. Retain a brief clean image anchor per scene, favor the most related actual camera footage, keep broader contextual alternatives usable, and preserve original source frames without artificial motion or an additional clip inspection.",
+  "resume_run": "46838137986",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
   "fresh_pictures": false,
@@ -26,5 +26,6 @@
       "asset_id": "youtube-BiFLANpidUc-36240-96240",
       "observation": "Observed in the finished draft: this interview has large broadcaster lower thirds, and the same view dominated several sections. It remains useful footage; spread it through the film and intercut clean related pictures or other interviews when available."
     }
-  ]
+  ],
+  "visual_mode": "footage_first"
 }
