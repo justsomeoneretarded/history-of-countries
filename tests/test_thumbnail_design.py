@@ -19,7 +19,7 @@ class Designer:
     calls=0
     def text(self,*args,**kwargs):
         return {"title":"A historical subject","description":"Choices and consequences.",
-            "thumbnail_subject":"THE SUBJECT","thumbnail_hook":"THE COSTLY CHOICE"}
+            "thumbnail_subject":"TERRAIN","thumbnail_hook":"THE COSTLY CHOICE"}
     def request(self,model,endpoint,body,kind):
         self.calls+=1
         pictures=[part for part in body["contents"][0]["parts"] if part.get("inlineData",{}).get("mimeType")=="image/jpeg"]

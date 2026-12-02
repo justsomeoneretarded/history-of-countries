@@ -35,8 +35,13 @@ def choose(api,subjects,script,metadata,work):
         except (OSError,ValueError):continue
     if len(rows)<2:return fallback
     model=os.getenv("GEMINI_THUMBNAIL_MODEL","gemini-3.5-flash-lite")
-    fingerprint=key("actual-thumbnail-design-v1",model,script["title"],metadata.get("title"),
-        script["scenes"][0]["narration"],script["scenes"][-1]["narration"],hashes)
+    pool_signature=[]
+    for asset in photos:
+        path=Path(asset["path"]);path=path if path.is_absolute() else ROOT/path
+        try:pool_signature.append((asset["id"],asset.get("sha256") or hashlib.sha256(path.read_bytes()).hexdigest()))
+        except OSError:continue
+    fingerprint=key("actual-thumbnail-design-v2-stable-picture-pool",model,script["title"],metadata.get("title"),
+        script["scenes"][0]["narration"],script["scenes"][-1]["narration"],sorted(pool_signature))
     cache=Path(work)/"thumbnail-choice.json"
     if cache.exists():
         previous=read_json(cache)

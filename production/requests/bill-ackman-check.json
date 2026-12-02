@@ -8,9 +8,23 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Refine the biography with its accepted 8:00 Gemini Charon narration. Recover saved YouTube source bytes for the single primary picture review, prioritize relevant usable footage, include the topic's source portrait, and choose a clean topical thumbnail independently of the film shot list.",
-  "resume_run": "46615084948",
+  "purpose": "Polish the successful 8:00 biography using its accepted narration and saved picture pool. Let Gemini choose the thumbnail from actual candidate images and intercut the repeated broadcast views with useful related alternatives. Retain all usable media and avoid any second clip-inspection stage.",
+  "resume_run": "46661002509",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
-  "fresh_pictures": true
+  "fresh_pictures": false,
+  "visual_notes": [
+    {
+      "asset_id": "youtube-BiFLANpidUc-144960-204960",
+      "observation": "Observed in the finished draft: this interview has large broadcaster lower thirds, and the same view dominated several sections. It remains useful footage; spread it through the film and intercut clean related pictures or other interviews when available."
+    },
+    {
+      "asset_id": "youtube-BiFLANpidUc-241600-301600",
+      "observation": "Observed in the finished draft: this interview has large broadcaster lower thirds, and the same view dominated several sections. It remains useful footage; spread it through the film and intercut clean related pictures or other interviews when available."
+    },
+    {
+      "asset_id": "youtube-BiFLANpidUc-36240-96240",
+      "observation": "Observed in the finished draft: this interview has large broadcaster lower thirds, and the same view dominated several sections. It remains useful footage; spread it through the film and intercut clean related pictures or other interviews when available."
+    }
+  ]
 }
