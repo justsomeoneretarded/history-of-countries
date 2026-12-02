@@ -11,6 +11,7 @@ def configure():
         request={"title":raw.get("title","The Entire History of Ethiopia"),"brief":raw.get("brief",""),
           "voice":raw.get("voice","Charon"),"minutes":float(raw.get("minutes",8.75)),
           "youtube":str(raw.get("youtube","true")).lower()=="true",
+          "refresh_footage":str(raw.get("refresh_footage","false")).lower()=="true",
           "youtube_urls":[x for x in re.split(r"[\s,]+",raw.get("youtube_urls","")) if x],
           "phase":raw.get("phase","full"),"review_cut":str(raw.get("review_cut","false")).lower()=="true","resume_run":raw.get("resume_run",""),
           "resume_repository":raw.get("resume_repository") or os.environ["GITHUB_REPOSITORY"],
@@ -31,6 +32,7 @@ def configure():
     if artifact not in {"countries-checkpoint","directed-checkpoint","director-audio","footage-research"}:raise SystemExit("Unsupported checkpoint artifact")
     save_json("work/input.json",request)
     with open(os.environ["GITHUB_ENV"],"a") as env:
+        env.write("YOUTUBE_FORCE_RESEARCH="+str(request.get("refresh_footage") is True).lower()+"\n")
         env.write("VIDEO_PHASE="+request["phase"]+"\nRESUME_RUN="+run+"\nRESUME_REPOSITORY="+repo+"\nRESUME_ARTIFACT="+artifact+"\nEXTRA_FOOTAGE_RUN="+extra+"\n")
     print(json.dumps({k:request[k] for k in ("title","voice","minutes","phase","youtube")}))
 

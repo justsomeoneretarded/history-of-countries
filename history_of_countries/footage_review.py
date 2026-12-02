@@ -226,7 +226,7 @@ def inspect(api,info,scenes,directory,download):
         return {**saved,**validate_segments({**saved,"segments":saved.get("proposed_segments",saved["segments"])},info,scenes,saved.get("inspected_windows",windows))}
     payload={"source":{"id":info["id"],"title":info.get("title"),"description":str(info.get("description",""))[:2200],
                        "documentary_title":info.get("documentary_title"),
-                       "duration":info.get("duration"),"chapters":info.get("chapters",[]),
+                       "duration":info.get("duration"),"duration_is_estimated":bool(info.get("duration_is_estimated")),"chapters":info.get("chapters",[]),
                        "source_url":info.get("source_url"),"depicted_years":info.get("depicted_years",[]),
                        "creator":info.get("creator"),"license":info.get("license"),
                        "audio_search_hints":info.get("audio_guidance",[]),

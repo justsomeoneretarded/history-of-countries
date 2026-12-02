@@ -70,25 +70,30 @@ def run():
                 for path in root.glob(prefix.name+"*.part*"):path.unlink(missing_ok=True)
                 if row["status"]=="downloaded":break
         if source_info:
-            row={"source_id":ident,"method":"production_download_excerpt"}
-            try:
-                final=root/(ident+"-production-excerpt.mp4")
-                end=min(20.,float(source_info["duration"]))
-                height=360 if float(source_info["duration"])>3600 else 1080
-                youtube.download_excerpt(source_info,0.,end,final,height=height,ydl_factory=yt_dlp.YoutubeDL)
-                meta=probe(final);stream=next(s for s in meta["streams"] if s["codec_type"]=="video")
-                acquisition=read_json(final.with_suffix(".acquisition.json"))
-                row.update(status="downloaded",seconds=float(meta["format"]["duration"]),
-                    width=stream["width"],height=stream["height"],
-                    acquisition={k:acquisition.get(k) for k in ("method","route","range_error")})
-            except Exception as exc:
-                row.update(status="unavailable",reason=youtube.download_failure_reason(exc),error_type=type(exc).__name__)
-            production.append(row);save_json(root/"production-excerpts.json",{"results":production})
-            print("PRODUCTION_EXCERPT "+json.dumps(row),flush=True)
+            cases=[("production_download_excerpt",min(20.,float(source_info["duration"])))]
+            if os.getenv("DOWNLOAD_ESTIMATED_PREVIEW")=="true":cases.append(("estimated_length_preview",210.))
+            for label,end in cases:
+                row={"source_id":ident,"method":label,"requested_seconds":end,
+                     "source_duration":source_info.get("duration")}
+                try:
+                    final=root/(ident+"-"+label+".mp4")
+                    supplied={**source_info,"duration":210.,"duration_is_estimated":True} if label=="estimated_length_preview" else source_info
+                    height=360 if float(source_info["duration"])>3600 else 1080
+                    youtube.download_excerpt(supplied,0.,end,final,height=height,ydl_factory=yt_dlp.YoutubeDL)
+                    meta=probe(final);stream=next(s for s in meta["streams"] if s["codec_type"]=="video")
+                    acquisition=read_json(final.with_suffix(".acquisition.json"))
+                    row.update(status="downloaded",seconds=float(meta["format"]["duration"]),
+                        width=stream["width"],height=stream["height"],
+                        acquisition={k:acquisition.get(k) for k in ("method","route","range_error","end","requested_end")})
+                except Exception as exc:
+                    row.update(status="unavailable",reason=youtube.download_failure_reason(exc),error_type=type(exc).__name__)
+                production.append(row);save_json(root/"production-excerpts.json",{"results":production})
+                print("PRODUCTION_EXCERPT "+json.dumps(row),flush=True)
     success=sum(any(r["source_id"]==ident and r["status"]=="downloaded" for r in rows) for ident in sources)
     print("DOWNLOAD_PROFILE_SUMMARY "+json.dumps({"sources_downloaded":success,"sources_tested":len(sources)}),flush=True)
     production_success=sum(row["status"]=="downloaded" for row in production)
-    print("PRODUCTION_EXCERPT_SUMMARY "+json.dumps({"downloaded":production_success,"tested":len(sources)}),flush=True)
-    if success<len(sources) or production_success<len(sources):raise RuntimeError("Some source or production excerpt transfers remain unavailable; see safe diagnostics")
+    production_expected=len(sources)*(2 if os.getenv("DOWNLOAD_ESTIMATED_PREVIEW")=="true" else 1)
+    print("PRODUCTION_EXCERPT_SUMMARY "+json.dumps({"downloaded":production_success,"tested":production_expected,"sources_tested":len(sources)}),flush=True)
+    if success<len(sources) or production_success<production_expected:raise RuntimeError("Some source or production excerpt transfers remain unavailable; see safe diagnostics")
 
 if __name__=="__main__":run()

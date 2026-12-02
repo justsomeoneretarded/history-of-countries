@@ -30,6 +30,10 @@ on:
       youtube_urls:
         description: Optional YouTube footage source URLs
         type: string
+      refresh_footage:
+        description: Look for new footage when resuming; keep saved script and narration
+        type: boolean
+        default: false
       phase:
         description: Full video, first three scenes, or complete narration master
         type: choice

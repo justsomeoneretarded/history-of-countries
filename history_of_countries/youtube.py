@@ -102,7 +102,8 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
     if target.exists():
         try:
             meta=probe(target)
-            if abs(float(meta["format"]["duration"])-(end-start))<1:return target
+            stream=next((row for row in meta["streams"] if row.get("codec_type")=="video"),None)
+            if float(meta["format"]["duration"])>0 and stream is not None:return target
         except (PipelineError,ValueError,KeyError):pass
         target.unlink(missing_ok=True)
     factory=ydl_factory or YoutubeDL
@@ -129,7 +130,7 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
             ffmpeg("-i",actual,"-an","-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p",target,timeout=180)
             actual.unlink()
         meta=probe(target)
-        if float(meta["format"]["duration"])<end-start-.35:raise PipelineError("Range excerpt is truncated")
+        if float(meta["format"]["duration"])<=0:raise PipelineError("Range excerpt has no playable duration")
     except Exception as exc:
         transfer_diagnostic(info,route,"range_download",exc)
         if access.auth_required:raise PipelineError("YouTube requested authentication on this runner; download not attempted further") from None
@@ -161,10 +162,11 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
     meta=probe(target)
     stream=next((s for s in meta["streams"] if s.get("codec_type")=="video"),None)
     if stream is None:raise PipelineError("Excerpt has no decodable video")
-    if float(meta["format"]["duration"])<end-start-.35:raise PipelineError("Downloaded excerpt is truncated")
+    if float(meta["format"]["duration"])<=0:raise PipelineError("Downloaded excerpt has no playable duration")
     if int(stream.get("width",0))<=0 or int(stream.get("height",0))<=0:raise PipelineError("Excerpt has no decodable video frames")
     save_json(target.with_suffix(".acquisition.json"),{"method":method,"range_error":range_error,
-              "source_id":info["id"],"start":start,"end":end,"route":route})
+              "source_id":info["id"],"start":start,"end":min(end,start+float(meta["format"]["duration"])),
+              "requested_end":end,"route":route})
     return target
 
 class WindowDownloads:
@@ -184,13 +186,13 @@ class WindowDownloads:
                 ffmpeg("-ss",str(max(0,start-row["start"])),"-i",source,"-t",str(end-start),
                     "-map","0:v:0","-an","-c:v","libx264","-preset","veryfast","-crf","18",
                     "-pix_fmt","yuv420p","-movflags","+faststart",target,timeout=180)
-                if float(probe(target)["format"]["duration"])<end-start-.35:
-                    raise PipelineError("Saved source interval is truncated")
+                measured_length=float(probe(target)["format"]["duration"])
+                if measured_length<=0:raise PipelineError("Saved source interval has no playable duration")
                 sidecar=source.with_suffix(".acquisition.json")
                 acquisition=read_json(sidecar) if sidecar.exists() else {}
                 save_json(target.with_suffix(".acquisition.json"),{**acquisition,
                     "method":"reviewed_source_window_local_cut","original_method":acquisition.get("method"),
-                    "source_id":info["id"],"start":start,"end":end,
+                    "source_id":info["id"],"start":start,"end":min(end,start+measured_length),"requested_end":end,
                     "window_start":row["start"],"window_end":row["end"]})
                 return target
             except (PipelineError,OSError,ValueError,KeyError):
@@ -350,6 +352,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
         path=directory/"metadata"/(item["id"]+".json")
         cached=read_json(path).get("info",{}) if path.exists() else {}
         info={**cached,**item}
+        info["duration_is_estimated"]=not bool(item.get("duration"))
         info["duration"]=info.get("duration") or cached.get("duration") or 210.
         if item["id"] in recovered:
             info["cached_source_windows"]=recovered[item["id"]]
@@ -435,7 +438,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                         "source_url":"https://www.youtube.com/watch?v="+info["id"],
                         "creator":info.get("uploader") or info.get("channel") or "YouTube uploader",
                         "context":segment["observed"]+" Supports: "+segment["narration_anchor"],
-                        "source_start_seconds":a,"source_end_seconds":b,"filming_or_upload_date":info.get("upload_date"),
+                        "source_start_seconds":a,"source_end_seconds":min(b,a+float(meta["format"]["duration"])),"filming_or_upload_date":info.get("upload_date"),
                         "footage_presentation":segment["presentation"],"inspection":segment,"inspection_mode":reviewed["mode"],
                         "width":int(stream["width"]),"height":int(stream["height"]),
                         "acquisition":read_json(path.with_suffix(".acquisition.json")) if path.with_suffix(".acquisition.json").exists() else {},
