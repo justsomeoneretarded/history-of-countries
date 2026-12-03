@@ -124,51 +124,34 @@
   "meets_current_sourcing_standard": false,
   "production_reported_upload_ready_at_the_time": true,
   "latest_download_verification": {
-    "date": "2026-12-02",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935234804",
-    "commit": "0346d9c75219c8b880b20306bb888a9011177202",
+    "date": "2026-12-03",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472575",
+    "commit": "e5174da077ed12758a3986ad7481042b9af7c3cf",
     "fresh_network_transfers": true,
     "cookies_configured": true,
-    "route": "Cloudflare WARP HTTP CONNECT",
-    "sources_tested": 2,
-    "production_excerpt_cases": 4,
-    "downloaded": 4,
-    "clip_seconds": [
-      20,
+    "route": "WARP HTTP CONNECT",
+    "tested": 2,
+    "downloaded": 2,
+    "source_seconds": [
       65,
-      20,
       210
     ],
-    "cases": [
-      {
-        "source_id": "VY8PcUC3l_Y",
-        "requested_seconds": 20,
-        "actual_seconds": 20
-      },
-      {
-        "source_id": "VY8PcUC3l_Y",
-        "requested_seconds": 210,
-        "actual_seconds": 65
-      },
-      {
-        "source_id": "Yk-_YFJwDH4",
-        "requested_seconds": 20,
-        "actual_seconds": 20
-      },
-      {
-        "source_id": "Yk-_YFJwDH4",
-        "requested_seconds": 210,
-        "actual_seconds": 210
-      }
+    "public_search_before_acquisition": true,
+    "isolated_download_processes": true,
+    "private_cookie_copies": true,
+    "actual_production_discovery": true,
+    "source_ids": [
+      "VY8PcUC3l_Y",
+      "Yk-_YFJwDH4"
     ],
-    "scope": "Live production download_excerpt path, with the configured cookies and proxy. Tests include missing search-duration estimates and playable shorter EOF. Relevance and edited use are measured by the full productions separately."
+    "scope": "Actual public search, production discovery, isolated source acquisition and local excerpt cutting. Transport-only reviewer; no Gemini or editorial approval and no finished video in this test."
   },
   "latest_pipeline_verification": {
-    "date": "2026-12-02",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935442781",
-    "commit": "7fe9a50558a55abe31b928ab0e55d00ba76a7e21",
-    "tests_passed": 249,
-    "scope": "Broad contextual footage acceptance; first source review and cached reuse without second clip inspection; short playable previews despite long duration estimates; respecting selected pictures; finite advancing footage; checkpoint reuse; real FFmpeg composition, audio and export. Does not certify factual accuracy or audience retention."
+    "date": "2026-12-03",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472663",
+    "commit": "e5174da077ed12758a3986ad7481042b9af7c3cf",
+    "tests_passed": 253,
+    "scope": "Existing broad source acceptance, comparative selection, real FFmpeg composition and full export tests; rejected-cookie public retry; main-thread plugin initialization; isolated source worker handoff; repair of 0.8- and 1.5-second black gaps with bit-identical AAC packets."
   },
   "latest_footage_research": {
     "date": "2026-12-03",
@@ -327,10 +310,9 @@
       "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920/artifacts/15636627415"
     },
     "adwa": {
-      "status": "exported_needs_footage_fix",
-      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47052008277",
-      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47052008277/artifacts/15697245185",
+      "status": "corrected_full_render_requested",
       "reuses_accepted_script_and_narration": true,
+      "source_checkpoint_run": "47052008277",
       "final_youtube_footage_use_verified": false
     }
   },
@@ -415,6 +397,46 @@
         10.01
       ],
       "scope": "Transport compatibility only. Actual visual relevance and edited coverage are separate requirements."
+    },
+    {
+      "date": "2026-12-02",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935234804",
+      "commit": "0346d9c75219c8b880b20306bb888a9011177202",
+      "fresh_network_transfers": true,
+      "cookies_configured": true,
+      "route": "Cloudflare WARP HTTP CONNECT",
+      "sources_tested": 2,
+      "production_excerpt_cases": 4,
+      "downloaded": 4,
+      "clip_seconds": [
+        20,
+        65,
+        20,
+        210
+      ],
+      "cases": [
+        {
+          "source_id": "VY8PcUC3l_Y",
+          "requested_seconds": 20,
+          "actual_seconds": 20
+        },
+        {
+          "source_id": "VY8PcUC3l_Y",
+          "requested_seconds": 210,
+          "actual_seconds": 65
+        },
+        {
+          "source_id": "Yk-_YFJwDH4",
+          "requested_seconds": 20,
+          "actual_seconds": 20
+        },
+        {
+          "source_id": "Yk-_YFJwDH4",
+          "requested_seconds": 210,
+          "actual_seconds": 210
+        }
+      ],
+      "scope": "Live production download_excerpt path, with the configured cookies and proxy. Tests include missing search-duration estimates and playable shorter EOF. Relevance and edited use are measured by the full productions separately."
     }
   ],
   "previous_pipeline_verifications": [
@@ -423,6 +445,13 @@
       "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366199443",
       "tests_passed": 174,
       "scope": "Subject-led query variants, contextual event acceptance, actual clip inspection and the existing editor/transport tests."
+    },
+    {
+      "date": "2026-12-02",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935442781",
+      "commit": "7fe9a50558a55abe31b928ab0e55d00ba76a7e21",
+      "tests_passed": 249,
+      "scope": "Broad contextual footage acceptance; first source review and cached reuse without second clip inspection; short playable previews despite long duration estimates; respecting selected pictures; finite advancing footage; checkpoint reuse; real FFmpeg composition, audio and export. Does not certify factual accuracy or audience retention."
     }
   ],
   "latest_topic_comparison": {
@@ -617,7 +646,7 @@
       "youtube_footage_seconds": 0,
       "source_reviews_completed": 0,
       "source_download_failure": "All 24 YouTube previews failed with authentication on both configured routes, despite confirmed WARP. Standalone previous-day success does not establish current full-run availability.",
-      "sampled_frames": "Repeated Baratieri portraits dominate the sampled middle. Some acquired contextual footage has source-provider watermarks.",
+      "sampled_frames": "Regular sampling overrepresented the Baratieri portrait. Actual timeline exposure was 39.3 seconds (8.3%). New sampling varies offsets within temporal strata. Low moving-footage coverage and failed YouTube acquisition remain the material issues in this superseded export.",
       "sampled_audio_listening": {
         "assessed": true,
         "review": {
@@ -707,5 +736,12 @@
         "different_year_related_event_context": true
       }
     }
-  ]
+  ],
+  "cold_download_verification": {
+    "date": "2026-12-03",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47061353142",
+    "tested": 2,
+    "downloaded": 2,
+    "scope": "Real production downloader before diagnostic profile or metadata warm-up. Both 210-second estimates retained the actual playable 65/210 seconds."
+  }
 }

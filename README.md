@@ -62,16 +62,18 @@ Gemini requests retain the existing minimum 65-second spacing, bounded retries a
 
 Downloads use Node, yt-dlp, the configured proof-of-origin service, optional cookies and Cloudflare WARP through an HTTP CONNECT proxy. This route supports FFmpeg's selected-range downloads. Live transport checks exercise the production excerpt function. If a YouTube download fails, an available public Archive copy may be tried. Original and acquired source URLs remain recorded. Large transfers retain byte/time ceilings to keep hosted runners bounded. Temporary credentials stay outside exported artifacts.
 
+Public searches run without private cookies. Each source download starts in a fresh process with its own session copy; rejected configured sessions also get an actual public download attempt. The [live search-to-download test](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472575) acquired 65- and 210-second source windows after public search. This verifies transport plumbing; Gemini source review and the finished edit remain separate stages.
+
 Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS_PER_QUERY`, `YOUTUBE_METADATA_LIMIT`, `YOUTUBE_REVIEW_LIMIT`, `YOUTUBE_MAX_CLIPS`, `YOUTUBE_SEARCH_SECONDS`, `YOUTUBE_TOTAL_SECONDS` and `OPEN_FOOTAGE_REVIEW_LIMIT`. Research jobs allow up to 180 minutes and full production jobs up to 240 minutes, including waits and uploads.
 
 ## Verification and completed productions
 
-The latest [CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935442781) passed **249 tests**. A separate [live transfer run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935234804) passed all **four production excerpt cases** across two sources using the configured cookies and WARP HTTP CONNECT. These included keeping a 65-second playable newsreel despite a 210-second search estimate.
+The latest [CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472663) passed **253 tests**. A separate [live transfer run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935234804) passed all **four production excerpt cases** across two sources using the configured cookies and WARP HTTP CONNECT. These included keeping a 65-second playable newsreel despite a 210-second search estimate.
 
 | Topic | Full video | Source video time | Download |
 | --- | --- | --- | --- |
 | Bill Ackman | 8:00 | 36.2% | [Video, thumbnail and upload files](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920/artifacts/15636627415) |
-| Battle of Adwa | 7:52, sourcing correction pending | 11.9%; no YouTube | [Export and reports](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47052008277/artifacts/15697245185) |
+| Battle of Adwa | 7:52 prior export; corrected render requested | 11.9%; no YouTube in prior export | [Export and reports](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47052008277/artifacts/15697245185) |
 
 Both topics use the same title-and-brief runner. Technical checks cover encoding, speech completeness, audio levels, black gaps and whole-frame presentation. Sampled finished-film frames and Gemini listening observations are recorded in [VALIDATION.json](VALIDATION.json). Footage percentage measures source-video time, not movement within every source frame or audience retention. Bill's cut still repeats interview imagery and includes some weak contextual pictures.
 
