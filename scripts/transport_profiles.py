@@ -25,6 +25,7 @@ class SafeLog:
     def error(self,message):self.warning(message)
 
 def run():
+    if os.getenv("DOWNLOAD_COLD_PRODUCTION_ONLY")=="true":return cold_production()
     root=Path("work/footage/download-probe");root.mkdir(parents=True,exist_ok=True)
     sources=os.getenv("DOWNLOAD_SOURCE_IDS","BiFLANpidUc,PJnJsHP2bzY").split(",")
     if not all(re.fullmatch(r"[A-Za-z0-9_-]{11}",ident) for ident in sources):
@@ -95,5 +96,30 @@ def run():
     production_expected=len(sources)*(2 if os.getenv("DOWNLOAD_ESTIMATED_PREVIEW")=="true" else 1)
     print("PRODUCTION_EXCERPT_SUMMARY "+json.dumps({"downloaded":production_success,"tested":production_expected,"sources_tested":len(sources)}),flush=True)
     if success<len(sources) or production_success<production_expected:raise RuntimeError("Some source or production excerpt transfers remain unavailable; see safe diagnostics")
+
+def cold_production():
+    """Exercise the real downloader before any profile/metadata warm-up."""
+    root=Path("work/footage/download-probe");root.mkdir(parents=True,exist_ok=True)
+    sources=os.getenv("DOWNLOAD_SOURCE_IDS","").split(",")
+    if not sources or not all(re.fullmatch(r"[A-Za-z0-9_-]{11}",ident) for ident in sources):
+        raise ValueError("Use source video IDs")
+    rows=[]
+    for ident in sources:
+        end=210. if os.getenv("DOWNLOAD_ESTIMATED_PREVIEW")=="true" else 20.
+        row={"source_id":ident,"method":"cold_production_download_excerpt","requested_seconds":end}
+        try:
+            target=root/(ident+"-cold.mp4")
+            youtube.download_excerpt({"id":ident,"duration":end,"duration_is_estimated":True},
+                0.,end,target,ydl_factory=yt_dlp.YoutubeDL)
+            meta=probe(target)
+            row.update(status="downloaded",seconds=float(meta["format"]["duration"]),
+                acquisition=read_json(target.with_suffix(".acquisition.json")))
+        except Exception as exc:
+            row.update(status="unavailable",reason=youtube.download_failure_reason(exc),error_type=type(exc).__name__)
+        rows.append(row);save_json(root/"cold-production.json",{"results":rows})
+        print("COLD_PRODUCTION_EXCERPT "+json.dumps(row),flush=True)
+    passed=sum(row["status"]=="downloaded" for row in rows)
+    print("COLD_PRODUCTION_SUMMARY "+json.dumps({"downloaded":passed,"tested":len(sources)}),flush=True)
+    if passed!=len(sources):raise RuntimeError("Cold production transfers failed; see safe diagnostics")
 
 if __name__=="__main__":run()

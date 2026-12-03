@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import os
 
-_state = {"prefer_fallback": False}
+_state = {"prefer_fallback": False, "public_routes": set()}
 
 
 def fallback_proxy() -> str:
@@ -31,7 +31,7 @@ def options(base: dict, route: str = "direct") -> dict:
     """yt-dlp options for a route; never mutates ``base``."""
     result = dict(base)
     cookies = os.getenv("YOUTUBE_COOKIE_FILE")
-    if cookies:
+    if cookies and not prefers_public(route):
         result["cookiefile"] = cookies
     if route == "fallback" and fallback_proxy():
         result["proxy"] = fallback_proxy()
@@ -45,5 +45,15 @@ def record_route_success(route: str):
         _state["prefer_fallback"] = True
 
 
+def prefers_public(route: str) -> bool:
+    return route in _state["public_routes"]
+
+
+def record_public_success(route: str):
+    _state["public_routes"].add(route)
+    print("Footage downloads use a public session on the working route.", flush=True)
+
+
 def reset():
     _state["prefer_fallback"] = False
+    _state["public_routes"].clear()

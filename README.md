@@ -71,7 +71,7 @@ The latest [CI run](https://github.com/justsomeoneretarded/history-of-countries/
 | Topic | Full video | Source video time | Download |
 | --- | --- | --- | --- |
 | Bill Ackman | 8:00 | 36.2% | [Video, thumbnail and upload files](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920/artifacts/15636627415) |
-| Battle of Adwa | Refresh running | Awaiting final report | [Production run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47052008277) |
+| Battle of Adwa | 7:52, sourcing correction pending | 11.9%; no YouTube | [Export and reports](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47052008277/artifacts/15697245185) |
 
 Both topics use the same title-and-brief runner. Technical checks cover encoding, speech completeness, audio levels, black gaps and whole-frame presentation. Sampled finished-film frames and Gemini listening observations are recorded in [VALIDATION.json](VALIDATION.json). Footage percentage measures source-video time, not movement within every source frame or audience retention. Bill's cut still repeats interview imagery and includes some weak contextual pictures.
 

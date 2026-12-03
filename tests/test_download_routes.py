@@ -69,3 +69,30 @@ def test_socks_route_uses_native_download_and_real_local_cut(tmp_path,monkeypatc
     assert len(calls)==1
     assert duration(path)==pytest.approx(8,abs=.1)
     assert read_json(path.with_suffix(".acquisition.json"))["route"]=="fallback"
+
+def test_invalid_private_session_retries_public_and_remembers_it(tmp_path,monkeypatch,capsys):
+    import shutil
+    monkeypatch.delenv("YTDLP_FALLBACK_PROXY",raising=False)
+    monkeypatch.setenv("YOUTUBE_COOKIE_FILE","/private/fixture-cookies.txt")
+    source=tmp_path/"original.mp4"
+    ffmpeg("-f","lavfi","-i","testsrc2=size=160x90:rate=15","-t","2","-an","-c:v","libx264",source)
+    calls=[]
+    class Client:
+        def __init__(self,options):self.options=options
+        def __enter__(self):return self
+        def __exit__(self,*args):return False
+        def download(self,urls):
+            calls.append(self.options.get("cookiefile"))
+            if self.options.get("cookiefile"):
+                self.options["logger"].warning("Cookies are no longer valid. Sign in to confirm you are not a bot. https://private.test/?token=do-not-log")
+                raise PipelineError("Requested format is not available")
+            target=Path(self.options["outtmpl"].replace("%(ext)s","mp4"))
+            shutil.copyfile(source,target)
+    youtube.download_excerpt({"id":"abcdefghijk","duration":2},0,2,tmp_path/"first.mp4",ydl_factory=Client)
+    youtube.download_excerpt({"id":"abcdefghijk","duration":2},0,2,tmp_path/"second.mp4",ydl_factory=Client)
+    assert calls==["/private/fixture-cookies.txt",None,None]
+    assert download_access.prefers_public("direct")
+    assert read_json((tmp_path/"first.mp4").with_suffix(".acquisition.json"))["session"]=="public"
+    output=capsys.readouterr().out
+    assert "cookies_invalid" in output and "authentication_required" in output
+    assert "do-not-log" not in output and "/private/fixture-cookies.txt" not in output

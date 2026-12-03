@@ -34,20 +34,32 @@ def reusable(info):
     return bool(info.get("id"))
 
 class AccessLog:
-    def __init__(self):self.auth_required=False
+    def __init__(self):self.auth_required=False;self.flags=set()
     def debug(self,message):pass
     def warning(self,message):
-        if re.search(r"sign in to confirm|not a bot|authentication required|login required",str(message),re.I):
-            self.auth_required=True
+        text=str(message).casefold()
+        for name,pattern in {
+            "authentication_required":r"sign in|not a bot|authentication required|login required",
+            "cookies_invalid":r"cookie.*(?:expired|invalid|no longer)|account.*cookie",
+            "challenge_failed":r"challenge.*fail|signature.*fail|nsig.*fail|javascript.*runtime",
+            "po_token":r"po.token|proof.of.origin",
+            "client_unsupported":r"client.*(?:unsupported|not support)|skipping.*client",
+            "no_formats":r"no video formats|no downloadable|requested format",
+            "http_403":r"403|forbidden","rate_limited":r"429|too many requests"
+        }.items():
+            if re.search(pattern,text):self.flags.add(name)
+        self.auth_required="authentication_required" in self.flags
     def error(self,message):self.warning(message)
 
-def _options(route=None):
+def _options(route=None,anonymous=False):
     result={"quiet":True,"no_warnings":True,"noplaylist":True,"socket_timeout":30,
             "retries":3,"extractor_retries":1,"format_sort":["res","vcodec:h264"],"skip_download":True,"ignoreerrors":False,
             "ignore_no_formats_error":True,"lazy_playlist":True}
     node=shutil.which("node")
     if node:result["js_runtimes"]={"node":{"path":node}}
-    return download_access.options(result,route or download_access.routes()[0])
+    result=download_access.options(result,route or download_access.routes()[0])
+    if anonymous:result.pop("cookiefile",None)
+    return result
 
 def download_failure_reason(exc):
     """Useful diagnostics without echoing signed URLs, proxies or cookie contents."""
@@ -64,12 +76,13 @@ def download_failure_reason(exc):
     return type(exc).__name__
 
 
-def transfer_diagnostic(info,route,stage,exc):
+def transfer_diagnostic(info,route,stage,exc,diagnostics=()):
     """Print categories and code locations, never signed URLs or session values."""
     frames=traceback.extract_tb(exc.__traceback__)
     last=frames[-1] if frames else None
     row={"source_id":info.get("id"),"route":route,"stage":stage,
          "reason":download_failure_reason(exc),"error_type":type(exc).__name__}
+    if diagnostics:row["diagnostics"]=sorted(diagnostics)
     if last:row["site"]={"file":Path(last.filename).name,"line":last.lineno,"function":last.name}
     missing=getattr(exc,"name",None)
     if isinstance(missing,str) and re.fullmatch(r"[A-Za-z_]\w*",missing):row["missing_name"]=missing
@@ -80,13 +93,16 @@ def download_excerpt(info,start,end,target,height=1080,ydl_factory=None):
     """Retry configured routes and retain safe reasons for each failed attempt."""
     failures=[]
     for route in download_access.routes():
-        try:
-            path=_download_excerpt_route(info,start,end,target,height,ydl_factory,route)
-            download_access.record_route_success(route)
-            return path
-        except Exception as exc:
-            transfer_diagnostic(info,route,"source_download",exc)
-            failures.append(route+":"+download_failure_reason(exc))
+        profiles=[False] if download_access.prefers_public(route) or not os.getenv("YOUTUBE_COOKIE_FILE") else [False,True]
+        for anonymous in profiles:
+            try:
+                path=_download_excerpt_route(info,start,end,target,height,ydl_factory,route,anonymous=anonymous)
+                download_access.record_route_success(route)
+                if anonymous:download_access.record_public_success(route)
+                return path
+            except Exception as exc:
+                transfer_diagnostic(info,route,"public_source_download" if anonymous else "source_download",exc)
+                failures.append(route+("/public" if anonymous else "")+":"+download_failure_reason(exc))
     if reusable(info):
         try:
             from .open_footage import youtube_archive_excerpt
@@ -94,7 +110,7 @@ def download_excerpt(info,start,end,target,height=1080,ydl_factory=None):
         except Exception as exc:failures.append("public_archive_copy:"+download_failure_reason(exc))
     raise PipelineError("Public footage download failed ("+", ".join(failures)+")") from None
 
-def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,route="direct"):
+def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,route="direct",anonymous=False):
     from yt_dlp import YoutubeDL
     from yt_dlp.utils import download_range_func
     from .core import ffmpeg
@@ -113,7 +129,7 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
             pass  # Constructor initializes plugins; no source or access request.
     # Only source pictures are used; avoid downloading audio that editing discards.
     selector=lambda cap:f"bv[height<={cap}]/b[height<={cap}]"
-    settings={**_options(route),"skip_download":False,"format":selector(height),
+    settings={**_options(route,anonymous),"skip_download":False,"no_warnings":False,"format":selector(height),
               "outtmpl":str(target.with_suffix(".%(ext)s")),"merge_output_format":"mp4",
               "download_ranges":download_range_func(None,[(start,end)]),"force_keyframes_at_cuts":True,
               "external_downloader_args":{"ffmpeg_i":["-rw_timeout","15000000"]}}
@@ -132,7 +148,7 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
         meta=probe(target)
         if float(meta["format"]["duration"])<=0:raise PipelineError("Range excerpt has no playable duration")
     except Exception as exc:
-        transfer_diagnostic(info,route,"range_download",exc)
+        transfer_diagnostic(info,route,"range_download",exc,access.flags)
         if access.auth_required:raise PipelineError("YouTube requested authentication on this runner; download not attempted further") from None
         range_error=type(exc).__name__
         # yt-dlp's native whole-file path can work when FFmpeg HTTP range requests fail.
@@ -147,7 +163,7 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
             def bounded_progress(event):
                 if event.get("downloaded_bytes",0)>800_000_000 or time.monotonic()-begun>300:
                     raise PipelineError("Whole-source fallback exceeded its byte/time budget")
-            whole={**_options(route),"skip_download":False,"format":selector(min(height,1080)),
+            whole={**_options(route,anonymous),"skip_download":False,"no_warnings":False,"logger":access,"format":selector(min(height,1080)),
                    "outtmpl":str(cache/(info["id"]+".%(ext)s")),"merge_output_format":"mp4",
                    "max_filesize":800_000_000,"progress_hooks":[bounded_progress],
                    "postprocessors":[{"key":"FFmpegVideoRemuxer","preferedformat":"mp4"}],
@@ -166,7 +182,7 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
     if int(stream.get("width",0))<=0 or int(stream.get("height",0))<=0:raise PipelineError("Excerpt has no decodable video frames")
     save_json(target.with_suffix(".acquisition.json"),{"method":method,"range_error":range_error,
               "source_id":info["id"],"start":start,"end":min(end,start+float(meta["format"]["duration"])),
-              "requested_end":end,"route":route})
+              "requested_end":end,"route":route,"session":"configured" if settings.get("cookiefile") else "public"})
     return target
 
 class WindowDownloads:

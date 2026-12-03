@@ -1,0 +1,11 @@
+{
+  "resume_run": "47052008277",
+  "transport_profiles": true,
+  "cold_production_only": true,
+  "estimated_preview": true,
+  "source_ids": [
+    "VY8PcUC3l_Y",
+    "Yk-_YFJwDH4"
+  ],
+  "purpose": "Test real production excerpt calls from a cold process, without any preceding profile/metadata downloads, and retain safe reasons for session/public route attempts."
+}
