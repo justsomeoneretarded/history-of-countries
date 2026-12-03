@@ -124,60 +124,58 @@
   "meets_current_sourcing_standard": false,
   "production_reported_upload_ready_at_the_time": true,
   "latest_download_verification": {
-    "date": "2026-11-28",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46177384089",
-    "commit": "c0c0f100a9b591d8176f0d92eebcd3605159bbb6",
+    "date": "2026-12-02",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935234804",
+    "commit": "0346d9c75219c8b880b20306bb888a9011177202",
     "fresh_network_transfers": true,
     "cookies_configured": true,
-    "route": "WARP",
-    "tested": 2,
-    "downloaded": 2,
+    "route": "Cloudflare WARP HTTP CONNECT",
+    "sources_tested": 2,
+    "production_excerpt_cases": 4,
+    "downloaded": 4,
     "clip_seconds": [
-      10,
-      10.01
+      20,
+      65,
+      20,
+      210
     ],
-    "scope": "Transport compatibility only. Actual visual relevance and edited coverage are separate requirements."
+    "cases": [
+      {
+        "source_id": "VY8PcUC3l_Y",
+        "requested_seconds": 20,
+        "actual_seconds": 20
+      },
+      {
+        "source_id": "VY8PcUC3l_Y",
+        "requested_seconds": 210,
+        "actual_seconds": 65
+      },
+      {
+        "source_id": "Yk-_YFJwDH4",
+        "requested_seconds": 20,
+        "actual_seconds": 20
+      },
+      {
+        "source_id": "Yk-_YFJwDH4",
+        "requested_seconds": 210,
+        "actual_seconds": 210
+      }
+    ],
+    "scope": "Live production download_excerpt path, with the configured cookies and proxy. Tests include missing search-duration estimates and playable shorter EOF. Relevance and edited use are measured by the full productions separately."
   },
   "latest_pipeline_verification": {
-    "date": "2026-11-30",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366199443",
-    "tests_passed": 174,
-    "scope": "Subject-led query variants, contextual event acceptance, actual clip inspection and the existing editor/transport tests."
+    "date": "2026-12-02",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935442781",
+    "commit": "7fe9a50558a55abe31b928ab0e55d00ba76a7e21",
+    "tests_passed": 249,
+    "scope": "Broad contextual footage acceptance; first source review and cached reuse without second clip inspection; short playable previews despite long duration estimates; respecting selected pictures; finite advancing footage; checkpoint reuse; real FFmpeg composition, audio and export. Does not certify factual accuracy or audience retention."
   },
   "latest_footage_research": {
-    "date": "2026-11-30",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46362508306",
-    "stage": "research_rehearsal",
-    "upload_ready": false,
-    "script_words": 1517,
-    "approved_clips": 6,
-    "approved_seconds": 40,
-    "scenes_with_footage": 5,
-    "total_scenes": 24,
-    "qualification": "Six clips passed actual downloaded-excerpt checks including narration relevance. The new archived YouTube copy supplies a verified seven-second League of Nations excerpt.",
-    "youtube_candidates_passing_actual_excerpt_check": 0,
-    "last_completed_search": {
-      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46301901500",
-      "queries": 200,
-      "result_rows": 799,
-      "unique_candidates": 531,
-      "metadata_inspected": 456
-    },
-    "configured_metadata_cap": 600,
-    "metadata_batch_cap": 100,
-    "actual_excerpt_batch_cap_seconds": 60,
-    "actual_excerpt_inline_byte_cap": 14680064,
-    "narration_generated_for_new_revision": true,
-    "new_full_video_rendered": true,
-    "expanded_subject_search": {
-      "status": "running",
-      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366431260",
-      "query_cap": 400,
-      "metadata_cap": 600,
-      "source_video_review_cap": 24,
-      "scenic_queries": "last resort",
-      "different_year_related_event_context": true
-    }
+    "date": "2026-12-03",
+    "status": "running",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47052008277",
+    "purpose": "Verify the playable-short-preview fix in a complete Adwa production. Fresh footage sourcing, accepted narration retained.",
+    "scope": "Four standalone production-path download cases passed. Edited YouTube footage use in this run remains unverified until its output reports are available."
   },
   "latest_narration": {
     "date": "2026-11-29",
@@ -238,12 +236,19 @@
     "scope": "Complete narration master only, not a video."
   },
   "current_production": {
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46308519079",
-    "stage": "review_cut_complete",
-    "upload_ready": false,
-    "uses_saved_narration": true,
-    "uses_newer_footage_checkpoint": true,
-    "next_research_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366431260"
+    "date": "2026-12-03",
+    "bill_ackman": {
+      "status": "complete",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920",
+      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920/artifacts/15636627415"
+    },
+    "adwa": {
+      "status": "full_video_footage_refresh_running",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47052008277",
+      "production_commit": "11e18d34f36b432a44d0b5959b3c66fd6eaebceb",
+      "reuses_accepted_script_and_narration": true,
+      "final_youtube_footage_use_verified": false
+    }
   },
   "latest_review_cut": {
     "date": "2026-11-29",
@@ -310,5 +315,255 @@
       "reference_links_in_description": false,
       "complete_credits_file": "sources-and-credits.txt"
     }
-  }
+  },
+  "previous_download_verifications": [
+    {
+      "date": "2026-11-28",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46177384089",
+      "commit": "c0c0f100a9b591d8176f0d92eebcd3605159bbb6",
+      "fresh_network_transfers": true,
+      "cookies_configured": true,
+      "route": "WARP",
+      "tested": 2,
+      "downloaded": 2,
+      "clip_seconds": [
+        10,
+        10.01
+      ],
+      "scope": "Transport compatibility only. Actual visual relevance and edited coverage are separate requirements."
+    }
+  ],
+  "previous_pipeline_verifications": [
+    {
+      "date": "2026-11-30",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366199443",
+      "tests_passed": 174,
+      "scope": "Subject-led query variants, contextual event acceptance, actual clip inspection and the existing editor/transport tests."
+    }
+  ],
+  "latest_topic_comparison": {
+    "date": "2026-12-03",
+    "production_policy": {
+      "any_topic": true,
+      "licence_screening": false,
+      "access_preflight": false,
+      "exact_claim_eligibility": false,
+      "second_downloaded_clip_editorial_inspection": false,
+      "rank_related_usable_alternatives": true,
+      "source_crop": false,
+      "image_animation": false,
+      "voice": "Charon"
+    },
+    "bill_ackman": {
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920",
+      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920/artifacts/15636627415",
+      "commit": "73f2820afe6ed639259c9ae6ad713f28307348ba",
+      "duration_seconds": 479.633333,
+      "script_words": 1453,
+      "narration": {
+        "voice": "Charon",
+        "narration_seconds": 478.4299999999999,
+        "words_per_minute": 182.22101456848446,
+        "target_seconds": 525,
+        "reference_seconds": 525.58,
+        "runtime_within_10_percent_of_target": true,
+        "time_stretch_applied": false
+      },
+      "technical_passed": true,
+      "delivery": {
+        "upload_ready": true,
+        "preview": false,
+        "duration_seconds": 479.6299999999999,
+        "voice": "Charon",
+        "technical_passed": true,
+        "sourcing_passed": true,
+        "review_cut": false,
+        "status": "upload_ready",
+        "visual_style": "Complete historical images and real footage, phrase-aligned cuts, discreet dates and no animation",
+        "source_crop": false,
+        "image_animation": false,
+        "outro_seconds": 1.2,
+        "youtube_published": false,
+        "quality_scope": "Encoded-media, timing, speech-verification and provenance checks; no animation-score approval stage"
+      },
+      "sourcing": {
+        "passed": true,
+        "informational": true,
+        "source_video_seconds": 173.733,
+        "source_video_fraction": 0.36222,
+        "youtube_footage_seconds": 173.733,
+        "scenes_with_footage": 24,
+        "long_unchanged_images": [],
+        "warnings": [
+          "Many images need substantial background fill; source more frames close to 16:9."
+        ],
+        "search": {
+          "planned_queries": 400,
+          "attempted_queries": 400,
+          "cached_queries": 400,
+          "search_result_rows": 3047,
+          "unique_candidates": 912,
+          "metadata_inspected": 600,
+          "preflight_status": "not_run",
+          "access_route": "per_candidate_download",
+          "eligible_candidates": 600,
+          "video_reviews_started": 24,
+          "video_reviews_completed": 14,
+          "cached_source_windows": 32,
+          "metadata_budget_seconds": 900,
+          "authentication_blocked_candidates": 0,
+          "previously_reviewed_sources": 0,
+          "camera_shortlist_count": 24,
+          "camera_shortlist_mode": "Gemini_metadata_screening_batched",
+          "accepted_clips": 26,
+          "accepted_seconds": 970.59,
+          "scenes_with_footage": 13,
+          "total_scenes": 24,
+          "capacity_results": 3200,
+          "legacy_capacity_results": 15,
+          "elapsed_seconds": 1057.6,
+          "uncovered_scene_ids": [
+            "1",
+            "2",
+            "8",
+            "10",
+            "12",
+            "13",
+            "14",
+            "16",
+            "20",
+            "22",
+            "23"
+          ],
+          "error_counts": {
+            "PipelineError": 10
+          },
+          "acquired_clips": 26,
+          "acquired_seconds": 970.59,
+          "actual_excerpt_check": false,
+          "selection_policy": "generous-footage-v2-local-source-recovery"
+        }
+      },
+      "sampled_audio_listening": {
+        "assessed": true,
+        "review": {
+          "naturalness": 8,
+          "clarity": 9,
+          "rhythm": 8,
+          "overacted": false,
+          "observations": [
+            "The delivery is calm and measured with good narrative cadence.",
+            "The pacing is consistent across the sampled sections."
+          ],
+          "issues": []
+        },
+        "model_error": null,
+        "fingerprint": "33d1b063c56deb76acf0c120",
+        "scope": "Sampled actual final AAC soundtrack; no historical review",
+        "sections": [
+          {
+            "start": 0,
+            "seconds": 35
+          },
+          {
+            "start": 229.8166665,
+            "seconds": 20
+          },
+          {
+            "start": 452.633333,
+            "seconds": 27
+          }
+        ],
+        "audio_file": "listening-sample.wav"
+      },
+      "creative_limits": "Some footage and stills repeat the same interview subject; occasional contextual images are weak. Source footage time is not a pixel-motion measurement or a retention score.",
+      "final_audio": {
+        "lufs": -16.05,
+        "true_peak_dbfs": -2.51
+      },
+      "frames": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30
+      }
+    },
+    "compared_edit_variants": {
+      "bill_ackman": [
+        {
+          "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46838137986",
+          "source_video_fraction": 0.24164,
+          "observation": "Earlier completed baseline."
+        },
+        {
+          "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46917396888",
+          "source_video_fraction": 0.82257,
+          "observation": "Forcing available video over chosen images made the edit dominated by repeated interviews."
+        },
+        {
+          "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920",
+          "source_video_fraction": 0.36222,
+          "observation": "The editor honors picture choices and advances finite source footage; interview repetition and weak contextual imagery remain."
+        }
+      ],
+      "adwa": [
+        {
+          "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46841810578",
+          "source_video_fraction": 0.03803,
+          "observation": "Earlier still-heavy baseline."
+        },
+        {
+          "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46932484581",
+          "source_video_fraction": 0.06209,
+          "observation": "Full export passed technical checks but source previews were discarded when estimated duration exceeded actual newsreel length. Superseded by the short-preview fix."
+        }
+      ]
+    }
+  },
+  "previous_production_reports": [
+    {
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46308519079",
+      "stage": "review_cut_complete",
+      "upload_ready": false,
+      "uses_saved_narration": true,
+      "uses_newer_footage_checkpoint": true,
+      "next_research_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366431260"
+    }
+  ],
+  "previous_footage_research": [
+    {
+      "date": "2026-11-30",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46362508306",
+      "stage": "research_rehearsal",
+      "upload_ready": false,
+      "script_words": 1517,
+      "approved_clips": 6,
+      "approved_seconds": 40,
+      "scenes_with_footage": 5,
+      "total_scenes": 24,
+      "qualification": "Six clips passed actual downloaded-excerpt checks including narration relevance. The new archived YouTube copy supplies a verified seven-second League of Nations excerpt.",
+      "youtube_candidates_passing_actual_excerpt_check": 0,
+      "last_completed_search": {
+        "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46301901500",
+        "queries": 200,
+        "result_rows": 799,
+        "unique_candidates": 531,
+        "metadata_inspected": 456
+      },
+      "configured_metadata_cap": 600,
+      "metadata_batch_cap": 100,
+      "actual_excerpt_batch_cap_seconds": 60,
+      "actual_excerpt_inline_byte_cap": 14680064,
+      "narration_generated_for_new_revision": true,
+      "new_full_video_rendered": true,
+      "expanded_subject_search": {
+        "status": "running",
+        "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366431260",
+        "query_cap": 400,
+        "metadata_cap": 600,
+        "source_video_review_cap": 24,
+        "scenic_queries": "last resort",
+        "different_year_related_event_context": true
+      }
+    }
+  ]
 }

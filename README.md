@@ -9,7 +9,7 @@ Create a simple history documentary from a title and a short brief using GitHub 
 3. Open **Actions → Create a simple history video → Run workflow**.
 4. Enter the title and brief, choose the duration and voice, then download the `countries-video` artifact when it finishes.
 
-**Charon** is the default Gemini narrator. **Puck** and **auto** are also available; auto compares actual voice recordings. A full production exports `final.mp4`. An explicitly requested review exports `review.mp4` and remains marked as a review. The runner does not upload to YouTube.
+**Charon** is the default Gemini narrator. Puck, Kore, Fenrir, Orus, Aoede and **auto** are also available; auto compares actual voice recordings. A full production exports `final.mp4`. An explicitly requested review exports `review.mp4` and remains marked as a review. The runner does not upload to YouTube.
 
 Titles can name a country, battle, person or company. When resuming, enable **refresh_footage** to retry sourcing while retaining the accepted script and voice.
 
@@ -64,7 +64,20 @@ Downloads use Node, yt-dlp, the configured proof-of-origin service, optional coo
 
 Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS_PER_QUERY`, `YOUTUBE_METADATA_LIMIT`, `YOUTUBE_REVIEW_LIMIT`, `YOUTUBE_MAX_CLIPS`, `YOUTUBE_SEARCH_SECONDS`, `YOUTUBE_TOTAL_SECONDS` and `OPEN_FOOTAGE_REVIEW_LIMIT`. Research jobs allow up to 180 minutes and full production jobs up to 240 minutes, including waits and uploads.
 
-## Verification and earlier productions
+## Verification and completed productions
+
+The latest [CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935442781) passed **249 tests**. A separate [live transfer run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935234804) passed all **four production excerpt cases** across two sources using the configured cookies and WARP HTTP CONNECT. These included keeping a 65-second playable newsreel despite a 210-second search estimate.
+
+| Topic | Full video | Source video time | Download |
+| --- | --- | --- | --- |
+| Bill Ackman | 8:00 | 36.2% | [Video, thumbnail and upload files](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920/artifacts/15636627415) |
+| Battle of Adwa | Refresh running | Awaiting final report | [Production run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47052008277) |
+
+Both topics use the same title-and-brief runner. Technical checks cover encoding, speech completeness, audio levels, black gaps and whole-frame presentation. Sampled finished-film frames and Gemini listening observations are recorded in [VALIDATION.json](VALIDATION.json). Footage percentage measures source-video time, not movement within every source frame or audience retention. Bill's cut still repeats interview imagery and includes some weak contextual pictures.
+
+The download also includes the planned search terms, recorded outcomes and sourcing report. Narration can be resumed independently of fresh footage research. The runner does not upload to YouTube.
+
+## Earlier productions
 
 The test workflow checks source selection, broad acceptance, comparative ranking, checkpoint reuse, real FFmpeg composition, audio mixing and complete exports using synthetic transport fixtures. These tests do not certify live Gemini quotas, universal download access or viewer retention.
 
