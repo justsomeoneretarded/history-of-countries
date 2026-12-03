@@ -93,7 +93,7 @@ def repair_black_intervals(video,intervals,directory):
         a,b=float(row["start"]),float(row["end"])
         if not all(math.isfinite(value) for value in (a,b)) or not 0<=a<b<=length+.1:
             raise PipelineError("Invalid detected black interval")
-        if b-a<=1:continue
+        if b-a<.6:continue
         candidates=[]
         for side,at in (("before",max(0.,a-.75)),("after",min(max(0.,length-.25),b+.75))):
             picture=directory/(str(index)+"-"+side+".png")

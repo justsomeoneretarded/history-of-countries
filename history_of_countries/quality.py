@@ -11,16 +11,20 @@ from .typography import font
 def review_frames(video,output):
     length=duration(video)
     frames=[]
-    for i in range(12):
+    # Offset each temporal stratum so a regular cutting rhythm cannot alias one shot.
+    offsets=(.18,.72,.39,.86,.27,.61,.43,.81,.24,.68,.35,.77)
+    times=[(i+fraction)*length/12 for i,fraction in enumerate(offsets)]
+    for i,at in enumerate(times):
         target=output/f'review-{i:02}.jpg'
-        ffmpeg('-ss',str((i+.5)*length/12),'-i',video,'-frames:v','1','-vf','scale=480:270',target)
+        ffmpeg('-ss',str(at),'-i',video,'-frames:v','1','-vf','scale=480:270',target)
         frames.append(target)
     sheet=Image.new('RGB',(480*3,300*4),(10,16,22));draw=ImageDraw.Draw(sheet)
     for i,path in enumerate(frames):
         with Image.open(path) as im:sheet.paste(im,(i%3*480,i//3*300))
-        draw.text((i%3*480+10,i//3*300+274),f'{(i+.5)*length/12:.1f}s',font=font(17),fill='white')
+        draw.text((i%3*480+10,i//3*300+274),f'{times[i]:.1f}s',font=font(17),fill='white')
         path.unlink()
     sheet.save(output/'contact-sheet.jpg',quality=92)
+    return times
 
 def inspect(video,script,speech,assets,output):
     metadata=probe(video)
@@ -60,8 +64,9 @@ def inspect(video,script,speech,assets,output):
         'final_audio_true_peak_dbfs':float(measured['input_tp']) if measured else None,'video':video_stream,'audio':audio_stream,
         'review_needed':['Check historical visual relevance and pronunciation in contact sheet/video.',
                          'Script source references support review; automated checks do not certify historical accuracy.']}
+    report['sampled_frame_times_seconds']=review_frames(video,output)
+    report['sampled_frame_scope']='12 temporal strata with varied offsets; sampled final-film review, not a second source-clip inspection'
     save_json(output/'quality.json',report)
-    review_frames(video,output)
     if failures:
         raise PipelineError('Final quality gate failed: '+'; '.join(failures))
     return report

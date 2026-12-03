@@ -71,14 +71,18 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
     except PipelineError:
         failed=read_json(output/"quality.json") if (output/"quality.json").exists() else {}
         if failed.get("failures")!=["Unexpected black interval over one second"]:raise
-        repaired,black_repairs=editing.repair_black_intervals(final,failed.get("black_intervals",[]),directory/"black-repair")
-        if not black_repairs:raise
-        repaired.replace(final)
-        report=quality.inspect(final,script,speech,quality_assets,output)
-        report["black_gap_repairs"]=black_repairs
-        report["repair_audio"]="Original encoded soundtrack copied unchanged"
-        save_json(output/"quality.json",report)
-        print("BLACK_GAP_REPAIR "+json.dumps(black_repairs),flush=True)
+        report=failed
+    # Short detected gaps also interrupt the narration even when below the failure threshold.
+    if report.get("black_intervals"):
+        repaired,black_repairs=editing.repair_black_intervals(final,report["black_intervals"],directory/"black-repair")
+        if black_repairs:
+            repaired.replace(final)
+            report=quality.inspect(final,script,speech,quality_assets,output)
+            report["black_gap_repairs"]=black_repairs
+            report["repair_audio"]="Original encoded soundtrack copied unchanged"
+            save_json(output/"quality.json",report)
+            print("BLACK_GAP_REPAIR "+json.dumps(black_repairs),flush=True)
+        elif not report.get("passed"):raise PipelineError("Detected black intervals could not be repaired")
     evidence=read_json(work/"research.json") if (work/"research.json").exists() else {"sources":[]}
     save_json(output/"sources.json",evidence)
     selected={**catalog,"assets":[a for a in catalog["assets"] if a["id"] in used]}
