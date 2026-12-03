@@ -148,10 +148,10 @@
   },
   "latest_pipeline_verification": {
     "date": "2026-12-03",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472663",
-    "commit": "e5174da077ed12758a3986ad7481042b9af7c3cf",
-    "tests_passed": 253,
-    "scope": "Existing broad source acceptance, comparative selection, real FFmpeg composition and full export tests; rejected-cookie public retry; main-thread plugin initialization; isolated source worker handoff; repair of 0.8- and 1.5-second black gaps with bit-identical AAC packets."
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47078647324",
+    "commit": "8e9607aacc4dc62792a9355e3b85c008cbf50c16",
+    "tests_passed": 256,
+    "scope": "Existing full pipeline tests plus bounded Gemini planning over a 1,201-item media library, finite clip budgets across planning batches, retry of a temporarily retained old plan, raw-byte import without editorial approval, and exactly one first source review of imported windows."
   },
   "latest_footage_research": {
     "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47064746496",
@@ -307,9 +307,12 @@
       "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920/artifacts/15636627415"
     },
     "adwa": {
-      "status": "exported_needs_fresh_picture_plan",
-      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47064746496",
-      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47064746496/artifacts/15704046416",
+      "status": "bounded_plan_and_cached_raw_source_render_requested",
+      "source_checkpoint_run": "47064746496",
+      "source_windows_run": "47063472575",
+      "reuses_accepted_script_and_narration": true,
+      "source_review_resource_budget": 2,
+      "default_source_review_resource_budget": 24,
       "final_youtube_footage_use_verified": false
     }
   },
@@ -449,6 +452,13 @@
       "commit": "7fe9a50558a55abe31b928ab0e55d00ba76a7e21",
       "tests_passed": 249,
       "scope": "Broad contextual footage acceptance; first source review and cached reuse without second clip inspection; short playable previews despite long duration estimates; respecting selected pictures; finite advancing footage; checkpoint reuse; real FFmpeg composition, audio and export. Does not certify factual accuracy or audience retention."
+    },
+    {
+      "date": "2026-12-03",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472663",
+      "commit": "e5174da077ed12758a3986ad7481042b9af7c3cf",
+      "tests_passed": 253,
+      "scope": "Existing broad source acceptance, comparative selection, real FFmpeg composition and full export tests; rejected-cookie public retry; main-thread plugin initialization; isolated source worker handoff; repair of 0.8- and 1.5-second black gaps with bit-identical AAC packets."
     }
   ],
   "latest_topic_comparison": {

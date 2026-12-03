@@ -11,8 +11,8 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Full Adwa validation after search-to-download process isolation, anonymous public searches, private cookie copies and actual public-session retries. The live production discovery transfer test acquired both source newsreels (65s and 210s) after public search. Reuse the accepted script and Charon narration; keep all broad-context source choices and use final black-gap repair. No second source-clip editorial inspection.",
-  "resume_run": "47052008277",
+  "purpose": "Produce the full Adwa film with bounded fresh Gemini picture-planning batches and accepted Charon narration. Reuse the two actual newsreel files from the successful acquisition job as raw bytes; do not copy transport-test approvals. Both raw sources still require their first Gemini editorial source review. Limit this verification's source-review resource budget to those two cached sources; keep the normal default at 24. Preserve broad contextual acceptance and all normal clip ranking; no second downloaded-clip editorial inspection.",
+  "resume_run": "47064746496",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
   "fresh_pictures": false,
@@ -75,5 +75,8 @@
     "thumbnail_hook": "ITALY'S FATAL MISTAKE"
   },
   "visual_mode": "footage_first",
-  "refresh_footage": true
+  "refresh_footage": true,
+  "source_windows_run": "47063472575",
+  "source_windows_artifact": "download-check",
+  "youtube_review_limit": 2
 }
