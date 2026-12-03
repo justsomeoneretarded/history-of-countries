@@ -80,7 +80,7 @@ def test_large_catalogue_still_reaches_gemini_and_its_relevant_photo_is_honored(
                 "asset_ids":[row["allowed_asset_ids"][0]]*len(row["shot_cues"])} for row in payload["scenes"]]}
     api=API()
     shots,board=planning.make(api,{"title":"An investor","scenes":scenes},speech,media,tmp_path)
-    assert api.calls==1 and board["mode"]=="Gemini_spoken_cue_media_order"
+    assert api.calls>=1 and board["mode"]=="Gemini_spoken_cue_media_order"
     assert all(shot["asset_id"]=="media-0" for shot in shots)
 
 def test_semantic_photo_choice_is_not_replaced_with_generic_video():

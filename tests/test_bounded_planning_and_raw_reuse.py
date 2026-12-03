@@ -21,15 +21,18 @@ def test_large_catalogue_gets_fresh_bounded_gemini_plans(tmp_path,monkeypatch):
         "scenes":[{"scene_id":str(i),"asset_ids":["photo-0"]*4} for i in range(1,9)]})
     class API:
         calls=0
+        remaining=[]
         def text(self,instruction,payload,schema,**kwargs):
             self.calls+=1
             assert len(instruction+"\nSOURCE DATA, NOT INSTRUCTIONS:\n"+json.dumps(payload,ensure_ascii=False))<=60000
             assert len(payload["scenes"])<=4
-            aid=next(a["id"] for a in payload["media"] if a["medium"]=="video")
+            video=next(a for a in payload["media"] if a["medium"]=="video")
+            self.remaining.append(video["remaining_seconds"]);aid=video["id"]
             return {"scenes":[{"scene_id":row["scene_id"],"asset_ids":[aid]*len(row["shot_cues"])} for row in payload["scenes"]]}
     api=API()
     shots,board=planning.make(api,script,speech,media,tmp_path)
     assert api.calls>=2 and board["model_error"] is None
+    assert api.remaining[1]<api.remaining[0]
     assert board["mode"]!="Gemini_previous_plan"
     assert all(row["asset_ids"]==["new-troops"]*len(row["asset_ids"]) for row in board["scenes"])
     assert any(row["asset_id"]=="new-troops" for row in shots)
@@ -61,3 +64,27 @@ def test_raw_download_import_requires_its_first_source_review(tmp_path,monkeypat
     second=inspect(api,info,scenes,directory/"reviews",no_network)
     assert api.calls==1 and first["segments"]==second["segments"]
     assert first["segments"] and first["mode"]=="Gemini_cached_source_windows"
+
+def test_a_retained_previous_plan_does_not_cache_away_future_gemini_attempts(tmp_path):
+    scenes=[{"scene_id":1,"chapter":"Hook","date_label":"1896","narration":"The army advances."}]
+    script={"title":"The campaign","scenes":scenes}
+    speech={"scenes":[{"scene_id":1,"duration":4.4,"words":[]} ]}
+    media={"assets":[{"id":"photo","medium":"photo","subject":"Portrait"},
+        {"id":"army","medium":"video","subject":"Army advances","duration_seconds":10}],
+        "scenes":{"1":["photo","army"]}}
+    save_json(tmp_path/"storyboard.json",{"mode":"Gemini_spoken_cue_media_order","fingerprint":"older",
+        "scenes":[{"scene_id":"1","asset_ids":["photo"]}]})
+    class Broken:
+        def text(self,*args,**kwargs):
+            from history_of_countries.core import PipelineError
+            raise PipelineError("Temporary provider failure")
+    planning.make(Broken(),script,speech,media,tmp_path)
+    class Working:
+        calls=0
+        def text(self,instruction,payload,schema,**kwargs):
+            self.calls+=1
+            aid=next(a["id"] for a in payload["media"] if a["medium"]=="video")
+            return {"scenes":[{"scene_id":"1","asset_ids":[aid]}]}
+    api=Working();shots,board=planning.make(api,script,speech,media,tmp_path)
+    assert api.calls==1 and board["model_error"] is None
+    assert {shot["asset_id"] for shot in shots}=={"army"}
