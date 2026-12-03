@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       title:
-        description: Video title or country
+        description: Video title or subject
         required: true
         default: The Entire History of Ethiopia
         type: string
@@ -49,6 +49,17 @@ on:
       footage_resume_run:
         description: Optional newer footage-research run to combine with saved narration
         type: string
+      source_windows_run:
+        description: Optional run containing already acquired raw source windows
+        type: string
+      source_windows_artifact:
+        description: Acquired raw media artifact; first Gemini source review is still required
+        type: string
+        default: download-check
+      youtube_review_limit:
+        description: Source-review resource budget; does not change clip eligibility
+        type: number
+        default: 24
       resume_repository:
         description: Optional owner/repository for that checkpoint
         type: string
@@ -156,6 +167,17 @@ jobs:
       - name: Merge footage without replacing accepted narration
         if: env.EXTRA_FOOTAGE_RUN != ''
         run: python scripts/request.py restore-media
+      - name: Recover already acquired raw sources
+        if: env.SOURCE_WINDOWS_RUN != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.SOURCE_WINDOWS_ARTIFACT }}
+          run-id: ${{ env.SOURCE_WINDOWS_RUN }}
+          github-token: ${{ github.token }}
+          path: work/source-windows
+      - name: Import raw windows without editorial approval
+        if: env.SOURCE_WINDOWS_RUN != ''
+        run: python scripts/request.py restore-source-windows
       - uses: actions/setup-node@v4
         if: env.VIDEO_PHASE != 'voice'
         with:

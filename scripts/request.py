@@ -16,7 +16,10 @@ def configure():
           "phase":raw.get("phase","full"),"review_cut":str(raw.get("review_cut","false")).lower()=="true","resume_run":raw.get("resume_run",""),
           "resume_repository":raw.get("resume_repository") or os.environ["GITHUB_REPOSITORY"],
           "resume_artifact":raw.get("resume_artifact","countries-checkpoint"),
-          "footage_resume_run":raw.get("footage_resume_run","")}
+          "footage_resume_run":raw.get("footage_resume_run",""),
+          "source_windows_run":raw.get("source_windows_run",""),
+          "source_windows_artifact":raw.get("source_windows_artifact","download-check"),
+          "youtube_review_limit":int(raw.get("youtube_review_limit",24))}
     else:
         paths=subprocess.check_output(["git","diff-tree","--no-commit-id","--name-only","-r","HEAD"],text=True).splitlines()
         paths=[p for p in paths if re.fullmatch(r"production/requests/[A-Za-z0-9_.-]+\.json",p)]
@@ -30,8 +33,15 @@ def configure():
     if run and not re.fullmatch(r"[0-9]+",run):raise SystemExit("Numeric resume run ID required")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",repo):raise SystemExit("owner/repository resume source required")
     if artifact not in {"countries-checkpoint","directed-checkpoint","director-audio","footage-research"}:raise SystemExit("Unsupported checkpoint artifact")
+    source_run=str(request.get("source_windows_run",""))
+    if source_run and not re.fullmatch(r"[0-9]+",source_run):raise SystemExit("Numeric acquired-source run ID required")
+    source_artifact=str(request.get("source_windows_artifact","download-check"))
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,120}",source_artifact):raise SystemExit("Use a source artifact name")
+    review_limit=int(request.get("youtube_review_limit",os.getenv("YOUTUBE_REVIEW_LIMIT","24")))
+    if not 1<=review_limit<=64:raise SystemExit("Source review budget must be 1 to 64")
     save_json("work/input.json",request)
     with open(os.environ["GITHUB_ENV"],"a") as env:
+        env.write("SOURCE_WINDOWS_RUN="+source_run+"\nSOURCE_WINDOWS_ARTIFACT="+source_artifact+"\nYOUTUBE_REVIEW_LIMIT="+str(review_limit)+"\n")
         env.write("YOUTUBE_FORCE_RESEARCH="+str(request.get("refresh_footage") is True).lower()+"\n")
         env.write("VIDEO_PHASE="+request["phase"]+"\nRESUME_RUN="+run+"\nRESUME_REPOSITORY="+repo+"\nRESUME_ARTIFACT="+artifact+"\nEXTRA_FOOTAGE_RUN="+extra+"\n")
     print(json.dumps({k:request[k] for k in ("title","voice","minutes","phase","youtube")}))
@@ -103,6 +113,29 @@ def restore(media_only=False):
     shutil.rmtree(source,ignore_errors=True)
     print("Restored writing, available narration and licensed media; local media paths now use this run's work directory.")
 
+def restore_source_windows():
+    """Import raw acquired bytes only; no source is editorially approved here."""
+    import shutil
+    from history_of_countries.core import probe
+    source=Path("work/source-windows")
+    destination=Path("work/countries/media/youtube/clips")
+    destination.mkdir(parents=True,exist_ok=True)
+    count=0
+    for movie in source.rglob("youtube-*.mp4"):
+        if not re.fullmatch(r"youtube-[A-Za-z0-9_-]{11}-[0-9]+-[0-9]+",movie.stem):continue
+        meta=probe(movie)
+        if float(meta["format"]["duration"])<=0 or not any(s.get("codec_type")=="video" for s in meta["streams"]):continue
+        shutil.copy2(movie,destination/movie.name)
+        sidecar=movie.with_suffix(".acquisition.json")
+        if sidecar.exists():shutil.copy2(sidecar,destination/sidecar.name)
+        count+=1
+    if not count:raise SystemExit("The acquired-source artifact contains no playable windows")
+    print(f"Imported {count} raw source windows. They still require their first Gemini source review.",flush=True)
+    shutil.rmtree(source,ignore_errors=True)
+
 if __name__=="__main__":
-    parser=argparse.ArgumentParser();parser.add_argument("command",choices=("configure","restore","restore-media"))
-    args=parser.parse_args();configure() if args.command=="configure" else restore(media_only=args.command=="restore-media")
+    parser=argparse.ArgumentParser();parser.add_argument("command",choices=("configure","restore","restore-media","restore-source-windows"))
+    args=parser.parse_args()
+    if args.command=="configure":configure()
+    elif args.command=="restore-source-windows":restore_source_windows()
+    else:restore(media_only=args.command=="restore-media")
