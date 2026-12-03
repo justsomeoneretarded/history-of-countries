@@ -185,6 +185,47 @@ def _download_excerpt_route(info,start,end,target,height=1080,ydl_factory=None,r
               "requested_end":end,"route":route,"session":"configured" if settings.get("cookiefile") else "public"})
     return target
 
+def isolated_download_excerpt(info,start,end,target,height=1080):
+    """Keep hundreds of public searches out of each source's player/session state."""
+    import subprocess,sys,uuid
+    target=Path(target);target.parent.mkdir(parents=True,exist_ok=True)
+    request=target.parent/("download-"+uuid.uuid4().hex+".json")
+    save_json(request,{"info":{k:info.get(k) for k in ("id","title","duration")},
+        "start":start,"end":end,"target":str(target.resolve()),"height":height,
+        "preferred_route":download_access.routes()[0],
+        "public_routes":[route for route in download_access.routes() if download_access.prefers_public(route)]})
+    try:
+        try:
+            result=subprocess.run([sys.executable,"-m","history_of_countries.youtube","--download-request",str(request)],
+                timeout=min(900,max(240,(end-start)*3+120)))
+        except subprocess.TimeoutExpired:
+            raise PipelineError("Isolated source download exceeded its time budget") from None
+        if result.returncode or not target.is_file():
+            raise PipelineError("Isolated source download failed; see safe transfer diagnostics")
+        metadata=probe(target)
+        if float(metadata["format"]["duration"])<=0 or not any(s.get("codec_type")=="video" for s in metadata["streams"]):
+            raise PipelineError("Isolated source download produced no playable frames")
+        acquisition=read_json(target.with_suffix(".acquisition.json"))
+        download_access.record_route_success(acquisition["route"])
+        if acquisition.get("session")=="public":download_access.record_public_success(acquisition["route"])
+        return target
+    finally:
+        request.unlink(missing_ok=True)
+
+def download_worker(request):
+    """Fresh yt-dlp/player state and a private copy of the configured session."""
+    import tempfile
+    from yt_dlp import YoutubeDL
+    with tempfile.TemporaryDirectory(prefix="countries-download-",dir=os.getenv("RUNNER_TEMP")) as directory:
+        cookie=os.getenv("YOUTUBE_COOKIE_FILE")
+        if cookie:
+            private=Path(directory)/"cookies.txt";shutil.copy2(cookie,private)
+            os.environ["YOUTUBE_COOKIE_FILE"]=str(private)
+        if request.get("preferred_route")=="fallback":download_access.record_route_success("fallback")
+        for route in request.get("public_routes",[]):download_access.record_public_success(route)
+        return download_excerpt(request["info"],request["start"],request["end"],request["target"],
+            height=request["height"],ydl_factory=YoutubeDL)
+
 class WindowDownloads:
     """Reuse acquired source windows; this performs no additional editorial review."""
     def __init__(self,fetch):
@@ -298,7 +339,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                 "note":"One generous source review selects useful intervals. No licence/access preflight, exact-claim gate or second clip inspection."}
         save_json(directory/"discovery.json",result)
         return result
-    options=_options()
+    options=_options(anonymous=True)
     if ydl_factory is None:
         # yt-dlp plugin loading is process-global. Initialize on the main thread
         # before any public search constructor runs inside the worker pool.
@@ -314,7 +355,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
         last_error=None
         for route in download_access.routes():
             try:
-                settings={**_options(route),"extract_flat":"in_playlist","playlistend":limits.results_per_query}
+                settings={**_options(route,anonymous=True),"extract_flat":"in_playlist","playlistend":limits.results_per_query}
                 with factory(settings) as ydl:
                     raw=ydl.extract_info(search_url(row["query"]),download=False)
                     entries=list(islice((raw or {}).get("entries") or [],limits.results_per_query))
@@ -417,7 +458,8 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     counters["camera_shortlist_mode"]=triage.get("mode")
     checkpoint()
     download=WindowDownloads(lambda info,a,b,path,height=1080:
-        download_excerpt(info,a,b,path,height,ydl_factory=factory))
+        download_excerpt(info,a,b,path,height,ydl_factory=factory) if ydl_factory is not None
+        else isolated_download_excerpt(info,a,b,path,height))
     for ident,windows in recovered.items():
         for row in windows:
             download.windows.append({"source_id":ident,"start":row["start"],"end":row["end"],
@@ -566,7 +608,15 @@ def bounded(script,directory,urls=(),timeout=None):
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser()
-    parser.add_argument("--request",type=Path,required=True)
-    parser.add_argument("--output",type=Path,required=True)
+    parser.add_argument("--download-request",type=Path)
+    parser.add_argument("--request",type=Path)
+    parser.add_argument("--output",type=Path)
     args=parser.parse_args()
-    request=read_json(args.request);discover(request["script"],args.output,request.get("urls",[]),access_urls=request.get("access_urls",[]),previous=request.get("previous"))
+    if args.download_request:
+        try:download_worker(read_json(args.download_request))
+        except (PipelineError,OSError,ValueError,KeyError) as exc:
+            print("Isolated transfer stopped: "+type(exc).__name__+"; see safe transfer diagnostics.",flush=True)
+            raise SystemExit(1) from None
+    else:
+        if not args.request or not args.output:parser.error("--request and --output are required for discovery")
+        request=read_json(args.request);discover(request["script"],args.output,request.get("urls",[]),access_urls=request.get("access_urls",[]),previous=request.get("previous"))

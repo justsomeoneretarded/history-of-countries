@@ -116,3 +116,24 @@ def test_production_initializes_plugins_before_search_workers(tmp_path,monkeypat
         reviewer=lambda *args:None)
     assert seen[0]==threading.main_thread().name
     assert len(seen)>1 and any(name!=seen[0] for name in seen[1:])
+
+def test_isolated_worker_retains_playable_eof_and_removes_request_file(tmp_path,monkeypatch):
+    import shutil,subprocess
+    from history_of_countries.core import save_json
+    monkeypatch.setenv("YTDLP_FALLBACK_PROXY","http://127.0.0.1:40001")
+    source=tmp_path/"original.mp4"
+    ffmpeg("-f","lavfi","-i","testsrc2=size=160x90:rate=15","-t","2","-an","-c:v","libx264",source)
+    original_run=subprocess.run;requests=[]
+    def execute(command,*args,**kwargs):
+        if "--download-request" not in command:return original_run(command,*args,**kwargs)
+        request=Path(command[-1]);requests.append(request)
+        payload=read_json(request);target=Path(payload["target"])
+        assert payload["info"]["id"]=="abcdefghijk" and payload["end"]==210
+        shutil.copyfile(source,target)
+        save_json(target.with_suffix(".acquisition.json"),{"route":"fallback","session":"public"})
+        return subprocess.CompletedProcess(command,0)
+    monkeypatch.setattr(subprocess,"run",execute)
+    result=youtube.isolated_download_excerpt({"id":"abcdefghijk","duration":210},0,210,tmp_path/"clip.mp4")
+    assert duration(result)==pytest.approx(2,abs=.1)
+    assert all(not path.exists() for path in requests)
+    assert download_access.routes()[0]=="fallback" and download_access.prefers_public("fallback")
