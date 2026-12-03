@@ -299,6 +299,10 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
         save_json(directory/"discovery.json",result)
         return result
     options=_options()
+    if ydl_factory is None:
+        # yt-dlp plugin loading is process-global. Initialize on the main thread
+        # before any public search constructor runs inside the worker pool.
+        with factory(options):pass
     def search(row):
         path=directory/"search"/(key(VERSION,row["query"],limits.results_per_query)+".json")
         if path.exists():

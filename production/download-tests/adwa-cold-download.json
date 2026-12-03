@@ -1,11 +1,12 @@
 {
   "resume_run": "47052008277",
   "transport_profiles": true,
-  "cold_production_only": true,
+  "discovery_integration": true,
+  "cold_production_only": false,
   "estimated_preview": true,
   "source_ids": [
     "VY8PcUC3l_Y",
     "Yk-_YFJwDH4"
   ],
-  "purpose": "Test real production excerpt calls from a cold process, without any preceding profile/metadata downloads, and retain safe reasons for session/public route attempts."
+  "purpose": "Exercise the actual production discovery call graph after public search, including plugin startup before worker threads, actual preview acquisition and cached local excerpt cutting. No Gemini calls; outputs are transport evidence only, not editorial approvals."
 }

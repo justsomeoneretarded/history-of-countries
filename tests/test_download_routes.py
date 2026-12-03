@@ -96,3 +96,23 @@ def test_invalid_private_session_retries_public_and_remembers_it(tmp_path,monkey
     output=capsys.readouterr().out
     assert "cookies_invalid" in output and "authentication_required" in output
     assert "do-not-log" not in output and "/private/fixture-cookies.txt" not in output
+
+def test_production_initializes_plugins_before_search_workers(tmp_path,monkeypatch):
+    import threading
+    import yt_dlp
+    from history_of_countries.footage_search import Limits
+    seen=[]
+    class Client:
+        def __init__(self,options):seen.append(threading.current_thread().name)
+        def __enter__(self):return self
+        def __exit__(self,*args):return False
+        def extract_info(self,*args,**kwargs):return {"entries":[]}
+    monkeypatch.setattr(yt_dlp,"YoutubeDL",Client)
+    monkeypatch.delenv("GEMINI_API",raising=False);monkeypatch.delenv("GEMINI_API_KEY",raising=False)
+    monkeypatch.setattr(youtube,"plan_queries",lambda *args:(
+        [{"query":"archive footage","scene_id":"1"}],{"capacity_results":2}))
+    youtube.discover({"title":"Any subject","scenes":[{"scene_id":1,"narration":"A story."}]},
+        tmp_path,limits=Limits(max_queries=1,results_per_query=2,total_seconds=10),
+        reviewer=lambda *args:None)
+    assert seen[0]==threading.main_thread().name
+    assert len(seen)>1 and any(name!=seen[0] for name in seen[1:])

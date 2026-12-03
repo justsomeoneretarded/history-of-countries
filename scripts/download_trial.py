@@ -33,6 +33,7 @@ def configure():
         stream.write("DOWNLOAD_PUBLIC_PROBE="+str(str(request.get("public_provider_probe","false")).lower()=="true").lower()+"\n")
         stream.write("DOWNLOAD_ARCHIVE_PROBE="+str(request.get("archive_inventory") is True).lower()+"\n")
         stream.write("DOWNLOAD_TRANSPORT_PROFILES="+str(request.get("transport_profiles") is True).lower()+"\n")
+        stream.write("DOWNLOAD_DISCOVERY_INTEGRATION="+str(request.get("discovery_integration") is True).lower()+"\n")
         stream.write("DOWNLOAD_COLD_PRODUCTION_ONLY="+str(request.get("cold_production_only") is True).lower()+"\n")
         stream.write("DOWNLOAD_ESTIMATED_PREVIEW="+str(request.get("estimated_preview") is True).lower()+"\n")
 

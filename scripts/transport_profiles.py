@@ -25,6 +25,7 @@ class SafeLog:
     def error(self,message):self.warning(message)
 
 def run():
+    if os.getenv("DOWNLOAD_DISCOVERY_INTEGRATION")=="true":return discovery_transfers()
     if os.getenv("DOWNLOAD_COLD_PRODUCTION_ONLY")=="true":return cold_production()
     root=Path("work/footage/download-probe");root.mkdir(parents=True,exist_ok=True)
     sources=os.getenv("DOWNLOAD_SOURCE_IDS","BiFLANpidUc,PJnJsHP2bzY").split(",")
@@ -121,5 +122,36 @@ def cold_production():
     passed=sum(row["status"]=="downloaded" for row in rows)
     print("COLD_PRODUCTION_SUMMARY "+json.dumps({"downloaded":passed,"tested":len(sources)}),flush=True)
     if passed!=len(sources):raise RuntimeError("Cold production transfers failed; see safe diagnostics")
+
+def discovery_transfers():
+    """Live search-to-acquisition plumbing; no editorial AI decision or final film."""
+    from history_of_countries.footage_search import Limits
+    root=Path("work/footage/download-probe");root.mkdir(parents=True,exist_ok=True)
+    sources=os.getenv("DOWNLOAD_SOURCE_IDS","").split(",")
+    if not sources or not all(re.fullmatch(r"[A-Za-z0-9_-]{11}",ident) for ident in sources):
+        raise ValueError("Use source video IDs")
+    script={"title":"Historical documentary footage","scenes":[{
+        "scene_id":1,"narration":"Historical people, armies and places provide context for this documentary.",
+        "date_label":"Historical context","location":"","asset_search_term":"historical archive footage"}]}
+    def transport_only(api,info,scenes,directory,download):
+        preview=download(info,0.,210.,Path(directory)/(info["id"]+"-transport-preview.mp4"))
+        seconds=float(probe(preview)["format"]["duration"])
+        return {"source_id":info["id"],"mode":"transport_test_only_no_editorial_inspection",
+            "segments":[{"scene_id":"1","start":0.,"end":min(210.,seconds),
+                "observed":"Unreviewed source acquired only to verify transport plumbing",
+                "narration_anchor":"","presentation":"transport_test_only","relation":"general_context"}]}
+    report=youtube.discover(script,root/"discovery",urls=[
+        "https://www.youtube.com/watch?v="+ident for ident in sources],
+        limits=Limits(max_queries=1,results_per_query=2,metadata_limit=len(sources),
+            review_limit=len(sources),max_clips=len(sources),search_seconds=60,total_seconds=600),
+        reviewer=transport_only)
+    rows=[{"source_id":a["acquisition"].get("source_id"),"seconds":a["duration_seconds"],
+        "acquisition":a["acquisition"]} for a in report["assets"]]
+    result={"scope":"Actual production discovery, one public search, route retries and acquired video; no Gemini or editorial inspection",
+        "results":rows,"summary":report["summary"]}
+    save_json(root/"discovery-transfers.json",result)
+    print("DISCOVERY_TRANSFER_SUMMARY "+json.dumps(result),flush=True)
+    if {r["source_id"] for r in rows}!=set(sources):
+        raise RuntimeError("Search-to-download production transfer failed; see safe diagnostics")
 
 if __name__=="__main__":run()
