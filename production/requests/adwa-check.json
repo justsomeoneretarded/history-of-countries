@@ -11,8 +11,8 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Refresh the earlier failed YouTube acquisition through the now-tested WARP HTTP CONNECT route, using supplied Italian/Ethiopian newsreels as broad contextual leads alongside automatic searches. Retain the accepted original story and Charon narration. Keep all source frames whole and use Gemini's picture choices and reserved footage; no extra inspection of accepted clips.",
-  "resume_run": "46927104259",
+  "purpose": "Validate the full Adwa production after fixing missing-duration estimates. Refresh failed YouTube sourcing through the working WARP HTTP CONNECT route, keep shorter playable previews and their actual frame ranges, and reuse the accepted script, Charon narration and existing positive source reviews. Keep broad contextual footage and director-selected images; no extra downloaded-clip inspection.",
+  "resume_run": "46932484581",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
   "fresh_pictures": false,
@@ -74,5 +74,6 @@
     "thumbnail_subject": "BATTLE OF ADWA",
     "thumbnail_hook": "ITALY'S FATAL MISTAKE"
   },
-  "visual_mode": "footage_first"
+  "visual_mode": "footage_first",
+  "refresh_footage": true
 }
