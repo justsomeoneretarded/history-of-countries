@@ -28,10 +28,45 @@ def validate_request(raw):
     for url in request["youtube_urls"]:media.youtube.video_id(url)
     return request
 
+def apply_director_replacements(script,speech,catalog,storyboard,replacements,fps=30):
+    """Recompile explicit finished-film corrections against the approved library."""
+    if not replacements:return None,storyboard
+    if not isinstance(replacements,dict):raise PipelineError("Shot replacements must map library IDs to library IDs")
+    records={asset["id"]:asset for asset in catalog["assets"]};choices={}
+    for original,targets in replacements.items():
+        targets=[targets] if isinstance(targets,str) else targets
+        if original not in records or not isinstance(targets,list) or not targets or any(
+            not isinstance(target,str) or target not in records for target in targets):
+            raise PipelineError("A director replacement selected an unknown library asset")
+        choices[original]=targets
+    allowed={ident:list(ids) for ident,ids in catalog["scenes"].items()}
+    orders={};counts={};changes=[]
+    for row in storyboard["scenes"]:
+        ident=str(row["scene_id"]);orders[ident]=[]
+        for index,original in enumerate(row["asset_ids"]):
+            target=original
+            if original in choices:
+                occurrence=counts.get(original,0);counts[original]=occurrence+1
+                target=choices[original][occurrence%len(choices[original])]
+                companions=[asset["id"] for asset in catalog["assets"] if asset.get("derived_from_video")==target]
+                allowed[ident]=list(dict.fromkeys([target,*companions,*allowed[ident]]))
+                changes.append({"scene_id":ident,"cue":index,"from":original,"to":target})
+            orders[ident].append(target)
+    revised={**storyboard,"mode":storyboard.get("mode","")+"+director_corrections",
+        "director_replacements":changes,"scenes":[{"scene_id":ident,"asset_ids":ids} for ident,ids in orders.items()]}
+    shots=planning.shots(script,speech,{**catalog,"scenes":allowed},orders,fps=fps,
+        prefer_planned=True,motion_first=True,respect_choices=True)
+    return shots,revised
+
 def render(script,speech,catalog,work,output,profile,api=None,full_script=None,request=None):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     work=Path(work);directory=work/"simple-render";directory.mkdir(parents=True,exist_ok=True)
     shots,storyboard=planning.make(api,script,speech,catalog,work)
+    directed,revised=apply_director_replacements(script,speech,catalog,storyboard,
+        (request or {}).get("shot_replacements"),fps=editing.PROFILES[profile][2])
+    if directed is not None:
+        shots,storyboard=directed,revised
+        print("DIRECTOR_REPLACEMENTS "+json.dumps(storyboard["director_replacements"]),flush=True)
     outro=1.2 if profile=="cinematic" else 0.
     if outro:
         shots[-1]["outro_hold_seconds"]=outro
