@@ -18,7 +18,7 @@ from requests import RequestException
 
 from .core import ROOT, PipelineError, duration, key, read_json, save_json
 from .gemini import QuotaDeferred
-from .voices import ALL_VOICES,canonical_voice
+from .voices import ALL_VOICES,canonical_voice,target_word_rate
 from .media_api import MediaAPI, portable_schema
 from .script import BANNED, CHAPTERS, normalize_script, scene_schema, validate
 
@@ -775,6 +775,7 @@ def main(argv=None):
     parser.add_argument("--minutes", type=float, default=float(os.getenv("VIDEO_MINUTES", "8.75")))
     parser.add_argument("--voice", type=canonical_voice, choices=list(ALL_VOICES), default=os.getenv("NARRATOR", "auto"))
     args = parser.parse_args(argv)
+    os.environ.setdefault("SCRIPT_TARGET_WPM",str(target_word_rate(args.voice)))
     args.work.mkdir(parents=True, exist_ok=True)
     try:
         if not .5 <= args.minutes <= 10:

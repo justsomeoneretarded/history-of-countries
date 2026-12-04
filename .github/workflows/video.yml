@@ -17,7 +17,7 @@ on:
       voice:
         description: Narrator; auto uses the comparison winner and whole-episode fallback
         type: choice
-        options: [auto, Warguy, Kit Laser, Female, Puck, Algieba, Iapetus, Orus, Charon, Kore, Fenrir, Aoede]
+        options: [auto, Warguy, Kit Laser, Female, Puck, Algieba, Iapetus, Orus, Charon, Kore, Fenrir, Aoede, Gemini custom]
         default: Charon
       minutes:
         description: Target duration, 0.5 to 10 minutes
@@ -77,10 +77,9 @@ concurrency:
 jobs:
   video:
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 360
     env:
       PYTHONUNBUFFERED: '1'
-      TTS_THREADS: '2'
       HF_HUB_DISABLE_XET: '1'
       HF_HOME: ${{ github.workspace }}/work/models/huggingface
       GEMINI_SCHEMA_MODE: prompt

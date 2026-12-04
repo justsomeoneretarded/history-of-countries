@@ -1,0 +1,8 @@
+{
+  "id": "voice_f69atw9sifvh",
+  "model": "gemini-3.8-flash-tts",
+  "prompt": "An adult male storyteller with a warm, clear middle register and a neutral American accent. Conversational and alert, with subtle dry amusement, varied intonation and unforced pauses.",
+  "style": "",
+  "display_name": "Gemini custom",
+  "created_by": "Matched narration comparison"
+}

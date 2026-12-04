@@ -1,0 +1,5 @@
+{
+  "run_id": "47311372671",
+  "artifact": "narrator-comparison",
+  "purpose": "Resume the failed score-format stage from all nine actual completed recordings; retain valid listening observations and do not regenerate speech."
+}

@@ -157,8 +157,30 @@ def compare_pair(api, pair, reverse=False):
     return {**result, "order": [row["name"] for row in ordered],
             "selected": ordered[0 if result["winner"] == "A" else 1]["name"]}
 
-def review(root, api):
+def assess_audio(api, audio, number, rate, destination):
     from history_of_countries.director_script import audio_review
+    destination = Path(destination)
+    start = len(list(destination.glob("invalid-listening-*.json")))
+    for attempt in range(start, start + 2):
+        raw = audio_review(api, audio, {
+            "sample": "Anonymous " + str(number), "words_per_minute": rate,
+            "format_attempt": attempt,
+            "required_format": "Return actual numeric scores and a boolean overacted value, not a JSON schema.",
+            "purpose": "Natural conversational history narration, no music. Judge audible qualities; "
+                       "do not infer speaker identity, provider, gender preference or historical accuracy."})
+        try:
+            return clean_scores(raw)
+        except (PipelineError, ValueError, KeyError):
+            save_json(destination / ("invalid-listening-" + str(attempt) + ".json"), raw)
+            print("VOICE_REVIEW_INVALID " + json.dumps(raw), flush=True)
+            if attempt == start + 1:
+                raise
+
+def review(root, api):
+    # This small score schema is reliable in native structured mode. Use REST
+    # directly so an older installed SDK cannot rewrite multimodal fields.
+    os.environ["GEMINI_SCHEMA_MODE"] = "native"
+    api.use_sdk = False
     root = Path(root)
     candidates = []
     for path in sorted(root.glob("*/candidate.json")):
@@ -178,16 +200,7 @@ def review(root, api):
         if review_path.exists():
             heard = clean_scores(read_json(review_path))
         else:
-            heard = None
-            for attempt in range(2):
-                try:
-                    heard = clean_scores(audio_review(api, data["audio"], {
-                        "sample": "Anonymous " + str(index), "words_per_minute": data["words_per_minute"],
-                        "purpose": "Natural conversational history narration, no music. Judge audible qualities; "
-                                   "do not infer speaker identity, provider, gender preference or historical accuracy."}))
-                    break
-                except (PipelineError, ValueError, KeyError) as exc:
-                    if attempt: raise
+            heard = assess_audio(api, data["audio"], index, data["words_per_minute"], review_path.parent)
             save_json(review_path, heard)
         data["listening"] = heard
         data["score"] = score(data)
@@ -207,7 +220,7 @@ def review(root, api):
         for row in comparisons:
             side = "a" if row["order"][0] == candidate["name"] else "b"
             combined += score({**candidate, "listening": row[side]})
-        return votes, combined, score(candidate)
+        return votes, combined, score(candidate), candidate["provider"] == "Gemini"
     primary, fallback = sorted(pair, key=final_points, reverse=True)
     selection = {"version": 1, "status": "measured", "primary": primary["name"], "fallback": fallback["name"],
                  "benchmark_run": os.getenv("GITHUB_RUN_ID", ""), "text_fingerprint": key(source()),

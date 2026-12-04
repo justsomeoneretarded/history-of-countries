@@ -8,10 +8,11 @@ from history_of_countries import editing,director_sound
 from history_of_countries.core import save_json,read_json,probe,duration
 from history_of_countries.runner import render
 
-@pytest.mark.parametrize("profile,seconds,phase,total,require_footage,review_cut",[
-    ("test",2,"preview",10.0,False,False),("cinematic",6,"full",31.2,False,False),
-    ("cinematic",6,"full",31.2,True,False),("cinematic",6,"full",31.2,True,True)])
-def test_complete_editor_exports_muxed_video_metadata_and_preview_status(tmp_path,monkeypatch,profile,seconds,phase,total,require_footage,review_cut):
+@pytest.mark.parametrize("profile,seconds,phase,total,require_footage,review_cut,fallback_used",[
+    ("test",2,"preview",10.0,False,False,False),("cinematic",6,"full",31.2,False,False,False),
+    ("cinematic",6,"full",31.2,True,False,False),("cinematic",6,"full",31.2,True,True,False),
+    ("cinematic",7,"full",36.2,False,False,True)])
+def test_complete_editor_exports_muxed_video_metadata_and_preview_status(tmp_path,monkeypatch,profile,seconds,phase,total,require_footage,review_cut,fallback_used):
     monkeypatch.setitem(editing.PROFILES,profile,(320,180,30))
     work=tmp_path/"work";(work/"speech").mkdir(parents=True);output=tmp_path/"output"
     rate=48000;t=np.arange(rate*seconds)/rate
@@ -24,7 +25,7 @@ def test_complete_editor_exports_muxed_video_metadata_and_preview_status(tmp_pat
     picture=tmp_path/"image.jpg";Image.new("RGB",(640,400),"#967347").save(picture)
     chapters=["Hook","Roots","Catalyst","Turning Point","Aftermath"]
     script={"title":"Editor integration fixture","summary":"Synthetic transport check.","scenes":[]}
-    speech={"voice":"Charon","scenes":[]}
+    speech={"voice":"Charon","scenes":[],"selection":{"fallback_used":fallback_used}}
     for index,chapter in enumerate(chapters,1):
         name=f"scene-{index}.wav";sf.write(work/"speech"/name,tone,rate)
         script["scenes"].append({"scene_id":index,"chapter":chapter,"narration":"Synthetic transport fixture.",
@@ -46,5 +47,8 @@ def test_complete_editor_exports_muxed_video_metadata_and_preview_status(tmp_pat
     assert next(s for s in streams if s["codec_type"]=="video")["nb_frames"]==str(round(total*30))
     assert read_json(output/"quality.json")["passed"] is True
     assert read_json(output/"delivery.json")["upload_ready"] is (phase=="full" and not review_cut)
+    if fallback_used:
+        assert read_json(output/"delivery.json")["runtime_within_target"] is False
+        assert read_json(output/"delivery.json")["runtime_warning"]
     for name in ("thumbnail.jpg","description.txt","title.txt","captions.srt","sources-and-credits.txt"):
         assert (output/name).stat().st_size>0

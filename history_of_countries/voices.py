@@ -60,3 +60,19 @@ def choices(requested):
 
 def needs_custom(requested):
     return any(name in CUSTOM_VOICES for name in choices(requested))
+
+def target_word_rate(requested, *, selection=None):
+    """Budget writing from measured speech, without speeding up the recording."""
+    requested = canonical_voice(requested)
+    data = selection if selection is not None else policy()
+    rates = {row["name"]: float(row["words_per_minute"]) for row in data.get("ranking", [])
+             if isinstance(row, dict) and isinstance(row.get("words_per_minute"), (int, float))
+             and 100 <= row["words_per_minute"] <= 240}
+    names = ([data["primary"], data["fallback"]] if requested == "auto" else [requested])
+    rate = rates.get(names[0], 160.)
+    if requested == "auto" and all(name in rates for name in names):
+        slow, fast = sorted(rates[name] for name in names)
+        if fast / slow <= 1.22:
+            rate = (slow * fast) ** .5
+    # Keep five bounded TTS chapters within the existing ten-minute intake.
+    return round(max(100., min(180., rate)))

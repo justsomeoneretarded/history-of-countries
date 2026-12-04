@@ -7,7 +7,7 @@ import shutil
 from .core import ROOT,PipelineError,read_json,save_json,ffmpeg,duration,key
 from .gemini import QuotaDeferred
 from .media_api import MediaAPI
-from .voices import canonical_voice
+from .voices import canonical_voice,target_word_rate
 from . import director_script,bootstrap,media,planning,editing,packaging,quality,sourcing
 from .audio_edit import mix
 from .director_sound import compose
@@ -163,7 +163,13 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
     target_seconds=float((request or {}).get("minutes",film_seconds/60))*60
     # The requested runtime describes the finished film, including its short ending.
     # Allow one second for approximate minute targets and frame rounding.
-    if full and not .9*target_seconds-1<=film_seconds<=1.1*target_seconds+1:raise PipelineError("The full film missed the target duration")
+    runtime_within_target=.9*target_seconds-1<=film_seconds<=1.1*target_seconds+1
+    runtime_warning=None
+    if full and not runtime_within_target:
+        if speech.get("selection",{}).get("fallback_used"):
+            runtime_warning="Complete fallback narration retained; its natural speaking rate changed the approximate target runtime."
+            print("FALLBACK_RUNTIME "+json.dumps({"actual_seconds":film_seconds,"target_seconds":target_seconds,"warning":runtime_warning}),flush=True)
+        else:raise PipelineError("The full film missed the target duration")
     query_path=work/"media/youtube/query-plan.json"
     if query_path.exists():
         plan=read_json(query_path)
@@ -178,7 +184,7 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
             lines.append("")
         (output/"search-terms.txt").write_text("\n".join(lines)+"\n")
     save_json(output/"delivery.json",{"upload_ready":bool(full and report["passed"] and sourcing_report["passed"] and not review_cut),"preview":not full,
-      "duration_seconds":expected,"voice":speech["voice"],"technical_passed":report["passed"],"sourcing_passed":sourcing_report["passed"],
+      "duration_seconds":expected,"voice":speech["voice"],"runtime_within_target":runtime_within_target,"target_seconds":target_seconds,"runtime_warning":runtime_warning,"technical_passed":report["passed"],"sourcing_passed":sourcing_report["passed"],
       "review_cut":review_cut,
       "status":"review_cut" if review_cut else "upload_ready" if full and report["passed"] and sourcing_report["passed"] else "needs_sourcing" if not sourcing_report["passed"] else "preview",
       "visual_style":"Complete historical images and real footage, phrase-aligned cuts, discreet dates and no animation",
@@ -218,7 +224,7 @@ def run(request,work,output):
     os.environ.setdefault("GEMINI_TTS_MODEL","gemini-3.8-flash-tts")
     os.environ.setdefault("GEMINI_PACKAGE_MODEL","gemini-3.5-flash-lite")
     os.environ.setdefault("GEMINI_INPUT_TOKEN_BUDGET","40000")
-    os.environ.setdefault("SCRIPT_TARGET_WPM","160")
+    os.environ.setdefault("SCRIPT_TARGET_WPM",str(target_word_rate(request["voice"])))
     draft_args=["--draft",request["editorial_draft"]] if request["editorial_draft"] else []
     code=director_script.main(["--stage","plan","--title",request["title"],"--brief",request["brief"],
       "--voice",request["voice"],"--minutes",str(request["minutes"]),"--work",str(work),*draft_args])

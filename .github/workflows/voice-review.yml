@@ -1,0 +1,79 @@
+name: Compare saved narrator samples
+on:
+  push:
+    branches: [main]
+    paths: ['production/voice-audits/*.json']
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Existing comparison run containing all recorded samples
+        type: string
+        required: true
+      artifact:
+        description: Saved samples and listening checkpoints
+        type: string
+        default: narrator-comparison
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: countries-narrator-review
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONUNBUFFERED: '1'
+      GEMINI_SCHEMA_MODE: native
+      GEMINI_AUDIO_REVIEW_MODEL: gemini-3.5-flash-lite
+      GEMINI_INTERVAL_SECONDS: '65'
+      GEMINI_TEXT_REQUEST_BUDGET: '24'
+      GEMINI_INPUT_TOKEN_BUDGET: '40000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python scripts/bootstrap_media.py
+      - run: python -m pip install -e '.[test]'
+      - run: python -m compileall -q history_of_countries scripts tests
+      - run: python -m pytest -q
+      - name: Select saved actual recordings
+        run: |
+          python - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          event=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          data=event.get("inputs",{}) if os.environ["GITHUB_EVENT_NAME"]=="workflow_dispatch" else json.loads(Path("production/voice-audits/latest.json").read_text())
+          run=str(data["run_id"]);artifact=data.get("artifact") or "narrator-comparison"
+          if not re.fullmatch(r"[0-9]+",run):raise ValueError("Numeric comparison run required")
+          if not re.fullmatch(r"[A-Za-z0-9_. -]{1,120}",artifact):raise ValueError("Use an artifact name")
+          with open(os.environ["GITHUB_ENV"],"a") as output:
+              output.write("VOICE_SAMPLE_RUN="+run+"\nVOICE_SAMPLE_ARTIFACT="+artifact+"\n")
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: '${{ env.VOICE_SAMPLE_ARTIFACT }}'
+          run-id: '${{ env.VOICE_SAMPLE_RUN }}'
+          github-token: '${{ github.token }}'
+          path: output/voice-comparison
+      - name: Resume anonymous listening and the reversed-order comparison
+        env:
+          GEMINI_API_KEY: '${{ secrets.gemini_api_key }}'
+        run: python scripts/voice_benchmark.py review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: narrator-comparison
+          path: output/voice-comparison
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: narrator-review-checkpoint
+          path: work/voice-benchmark
+          retention-days: 30
+          if-no-files-found: warn

@@ -181,3 +181,31 @@ def test_missing_optional_backend_import_triggers_whole_episode_fallback(tmp_pat
     result = narration.produce(None, {"scenes": []}, "auto", tmp_path)
     assert calls == ["Warguy", "Charon"]
     assert result["selection"]["fallback_used"] is True
+
+def test_script_budget_uses_measured_voice_rate_without_stretching_audio():
+    data = {"primary": "Gemini custom", "fallback": "Warguy",
+            "ranking": [{"name": "Gemini custom", "words_per_minute": 153.3},
+                        {"name": "Warguy", "words_per_minute": 172.6}]}
+    assert voices.target_word_rate("Gemini custom", selection=data) == 153
+    assert voices.target_word_rate("Warguy", selection=data) == 173
+    assert voices.target_word_rate("auto", selection=data) == 163
+
+def test_script_budget_remains_within_bounded_chapter_intake():
+    data = {"primary": "Warguy", "fallback": "Puck",
+            "ranking": [{"name": "Warguy", "words_per_minute": 230}]}
+    assert voices.target_word_rate("Warguy", selection=data) == 180
+
+def test_invalid_score_retry_makes_a_new_request_instead_of_reusing_a_bad_cache(tmp_path, monkeypatch):
+    from scripts.voice_benchmark import assess_audio
+    from history_of_countries import director_script
+    attempts = []
+    def review(api, audio, measured):
+        attempts.append(measured["format_attempt"])
+        if len(attempts) == 1:
+            return {"type": "object", "properties": {"naturalness": {"type": "integer"}}}
+        return {"naturalness": 8, "clarity": 9, "rhythm": 8, "overacted": False}
+    monkeypatch.setattr(director_script, "audio_review", review)
+    result = assess_audio(None, "unused.wav", 1, 160, tmp_path)
+    assert attempts == [0, 1]
+    assert result["naturalness"] == 8
+    assert (tmp_path/"invalid-listening-0.json").exists()
