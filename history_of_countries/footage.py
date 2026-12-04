@@ -10,7 +10,7 @@ from .media_api import MediaAPI
 
 def cached_research(script,directory,urls=()):
     """Reuse a completed actual-clip review, including its unsuccessful searches."""
-    if os.getenv("YOUTUBE_FORCE_RESEARCH")=="true":return None
+    if os.getenv("YOUTUBE_FORCE_RESEARCH")=="true" or os.getenv("OPEN_FOOTAGE_ALWAYS_RESEARCH")=="true":return None
     path=Path(directory)/"footage-research.json"
     if not path.exists():return None
     report=read_json(path)

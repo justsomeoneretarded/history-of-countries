@@ -8,7 +8,7 @@ import time
 import requests
 from urllib.parse import quote
 from PIL import Image
-from .core import ROOT,PipelineError,key,read_json,save_json,ffmpeg
+from .core import ROOT,PipelineError,key,read_json,save_json,ffmpeg,duration
 from .documentary_assets import catalog,_download_image
 from .generic_assets import subject_terms,GENERIC_SUBJECT
 from . import youtube,footage
@@ -218,6 +218,10 @@ def build(script,directory,use_youtube=True,youtube_urls=(),fetch=True):
             researched=footage.discover(script,directory,youtube_urls)
             _merge(result,researched)
             result["footage_research"]=researched.get("summary",{})
+    for asset in result["assets"]:
+        if asset.get("medium") not in {"video","archival_video","modern_documentary_video"}:continue
+        seconds=asset.get("duration_seconds") or asset.get("duration")
+        asset["duration_seconds"]=float(seconds) if type(seconds) in (int,float) and seconds>0 else duration(asset["path"])
     share_context(script,result,directory)
     # Every spoken scene must have real relevant media. No generated placeholder.
     missing=[s["scene_id"] for s in script["scenes"] if not result["scenes"].get(str(s["scene_id"]))]

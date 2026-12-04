@@ -38,3 +38,16 @@ def test_tighter_adwa_story_fits_the_measured_long_form_voice_and_chapter_intake
     words=sum(len(scene["narration"].split()) for scene in story["scenes"])
     assert 1250<=words<=1320
     assert validate_edit(story,evidence,words)==words
+
+def test_director_replacement_cannot_reintroduce_the_old_clips_frozen_frame():
+    from history_of_countries.runner import apply_director_replacements
+    script={"scenes":[{"scene_id":1,"chapter":"Roots","date_label":"1896","narration":"The army advances."}]}
+    speech={"scenes":[{"scene_id":1,"duration":12,"words":[]}]}
+    catalogue={"assets":[{"id":"old","medium":"video","duration_seconds":1},
+        {"id":"old-frame","medium":"photo","derived_from_video":"old"},
+        {"id":"good","medium":"video","duration_seconds":4},{"id":"good-frame","medium":"photo","derived_from_video":"good"}],
+        "scenes":{"1":["old","old-frame","good-frame"]}}
+    board={"mode":"Gemini_spoken_cue_media_order","scenes":[{"scene_id":"1","asset_ids":["old","old-frame","old"]}]}
+    rows,revised=apply_director_replacements(script,speech,catalogue,board,{"old":"good"})
+    assert {row["asset_id"] for row in rows}<={"good","good-frame"}
+    assert set(catalogue["scenes"]["1"])=={"old","old-frame","good-frame"}

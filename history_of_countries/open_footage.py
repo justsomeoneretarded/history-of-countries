@@ -173,31 +173,64 @@ def archive_seeds(script):
             if row.get("review_windows"):item["review_windows"]=row["review_windows"]
     return {ident:{"context":" ".join(v["context"]),"years":sorted(v["years"]),"review_windows":v.get("review_windows",[])} for ident,v in result.items()}
 
-def archive_candidates(session,script,directory,status,limit=72):
+def archive_search_queries(script,directory):
+    """Short broad alternatives; never require every word of a shot description."""
+    name=country(script["title"]);places=[name]
+    for scene in script["scenes"]:
+        for value in re.split(r"\s+(?:and|or|&)\s+|[,;/]",str(scene.get("location","")),flags=re.I):
+            value=re.sub(r"\b(?:northern|southern|eastern|western|central|near|around)\b","",value,flags=re.I)
+            value=" ".join(value.split())
+            if value and len(value.split())<=5:places.append(value)
+    places=list(dict.fromkeys(places))[:10]
+    terms=[]
+    cached=Path(directory).parent.parent/"youtube/query-plan.json"
+    if cached.exists():
+        def collect(value):
+            if isinstance(value,str):
+                if value.strip() and len(value)<220:terms.append(value)
+            elif isinstance(value,list):
+                for item in value:collect(item)
+            elif isinstance(value,dict):
+                for field in ("query","queries","contextual_queries"):
+                    if field in value:collect(value[field])
+        collect(read_json(cached).get("queries",[]))
+    for ident in scene_review_order(script):
+        scene=next(row for row in script["scenes"] if str(row["scene_id"])==ident)
+        terms.extend(subject_queries(scene,script["title"])[:2])
+    def quoted(text):return '"'+str(text).replace('"',"").strip()+'"'
+    scope=words(" ".join(places))-{"battle","war","history","entire","story","river"}
+    for term in terms:
+        for token in re.findall(r"\b[A-Z][A-Za-z]{3,}\b",term):
+            if words(token)&scope:places.append(token)
+    places=list(dict.fromkeys(places))[:20]
+    collections="(collection:universal_newsreels OR collection:prelinger OR collection:PeriscopeFilm)"
+    location_group=" OR ".join(quoted(value) for value in places)
+    result=["mediatype:movies AND "+collections+" AND ("+location_group+")"]
+    result += ["mediatype:movies AND "+collections+" AND "+quoted(value) for value in places]
+    result += ["mediatype:movies AND title:"+quoted(name)]
+    phrases=[]
+    ignored={"footage","archive","archival","historical","history","video","videos","documentary","newsreel","film","films","original","raw","stock","old"}
+    for term in terms:
+        tokens=[token for token in re.findall(r"[A-Za-z]+",term) if token.casefold() not in ignored]
+        if 1<=len(tokens)<=4:phrases.append(" ".join(tokens))
+        if len(tokens)>2:
+            phrases.extend(" ".join(tokens[i:i+2]) for i in range(min(3,len(tokens)-1)))
+    # Primary film collections get first access; broad named-subject searches stay.
+    unique=list(dict.fromkeys(phrase for phrase in phrases if len(phrase)>=4))[:30]
+    result += ["mediatype:movies AND "+collections+" AND "+quoted(phrase) for phrase in unique[:10]]
+    result += ["mediatype:movies AND "+quoted(phrase) for phrase in unique]
+    result += ["mediatype:movies AND title:"+quoted(value) for value in places]
+    return list(dict.fromkeys(result))[:48]
+
+
+def archive_candidates(session,script,directory,status,limit=96,already_reviewed=()):
     seeds=archive_seeds(script);rows={ident:{"identifier":ident} for ident in seeds}
-    name=country(script["title"])
-    aliases=[name]
-    aliases_query=" OR ".join('"'+alias.replace('"',"")+'"' for alias in aliases)
-    # Start with primary film collections, before broad results such as modern
-    # reposted explainers whose descriptions happen to mention the country.
-    queries=[
-        "mediatype:movies AND (collection:universal_newsreels OR collection:prelinger) AND ("+aliases_query+")",
-        "mediatype:movies AND ("+" OR ".join('title:"'+alias.replace('"',"")+'"' for alias in aliases)+")",
-        "mediatype:movies AND ("+aliases_query+")",
-    ]
-    order=scene_review_order(script);by_id={str(s["scene_id"]):s for s in script["scenes"]}
-    # Short subject aliases rather than conjunctions of unrelated names.
-    for ident in order:
-        for term in subject_queries(by_id[ident],script["title"])[:2]:
-            tokens=re.findall(r"[A-Za-z0-9]+",term)
-            query="mediatype:movies AND "+" AND ".join('"'+token+'"' for token in tokens if len(token)>2 or token.isdigit())
-            if query not in queries:queries.append(query)
-        if len(queries)>=28:break
+    queries=archive_search_queries(script,directory)
     search_groups=[]
     for query in queries:
         try:
             data=fetch_json(session,"https://archive.org/advancedsearch.php",
-                {"q":query,"output":"json","rows":12,"fl[]":["identifier","title","description","licenseurl","date"]},
+                {"q":query,"output":"json","rows":24,"fl[]":["identifier","title","description","licenseurl","date"]},
                 directory/"search"/(key(query)+".json"))
             found=data.get("response",{}).get("docs",[])
             search_groups.append(found)
@@ -209,13 +242,15 @@ def archive_candidates(session,script,directory,status,limit=72):
             status.append({"provider":"Internet Archive","status":"unavailable","reason":type(exc).__name__})
     # Preserve curated leads, then spread metadata access across search groups.
     # A long general-country result page must not consume every subject's slots.
-    ordered=list(seeds);seen=set(ordered)
+    ordered=[];seen=set()
     for index in range(max((len(group) for group in search_groups),default=0)):
         for group in search_groups:
             if index>=len(group):continue
             ident=group[index].get("identifier")
             if ident in rows and ident not in seen:ordered.append(ident);seen.add(ident)
     ordered.extend(ident for ident in rows if ident not in seen)
+    # Known first reviews remain in the restored library; reserve metadata slots for new sources.
+    ordered=[ident for ident in ordered if "archive-"+ident not in set(already_reviewed)]
     result=[]
     for ident in ordered[:limit]:
         row=rows[ident]
@@ -237,6 +272,7 @@ def archive_candidates(session,script,directory,status,limit=72):
                 "original_source_url":"https://www.youtube.com/watch?v="+ident.removeprefix("youtube-") if re.fullmatch(r"youtube-[A-Za-z0-9_-]{11}",ident) else None,
                 "curated_source":ident in seeds,"creator":clean(meta.get("creator") or meta.get("collection") or "Creator identified on source page"),
                 "upload_date":meta.get("date"),"depicted_years":years,"source_extension":Path(chosen["name"]).suffix,
+                "original_film_collection":bool({"universal_newsreels","prelinger","periscopefilm"} & {str(value).casefold() for value in (meta.get("collection",[]) if isinstance(meta.get("collection",[]),list) else [meta.get("collection")])}),
                 "source_duration_hint":chosen.get("length"),
                 "guided_windows":seeds.get(ident,{}).get("review_windows",[]),
                 "guidance_version":key("curated-source-windows-v2",seeds.get(ident)) if seeds.get(ident,{}).get("review_windows") else None,
@@ -326,7 +362,7 @@ def discover(api,script,directory,max_reviews=8):
         verified=isinstance(cached.get("assets",[]),list) and all(
             Path(a["path"]).exists() and Path(a["path"]).resolve().is_relative_to(directory.resolve()) and
             hashlib.sha256(Path(a["path"]).read_bytes()).hexdigest()==a.get("sha256") for a in cached["assets"])
-        if cached.get("fingerprint")==signature and verified and cached.get("assets") and os.getenv("YOUTUBE_FORCE_RESEARCH")!="true":return cached
+        if cached.get("fingerprint")==signature and verified and cached.get("assets") and os.getenv("YOUTUBE_FORCE_RESEARCH")!="true" and os.getenv("OPEN_FOOTAGE_ALWAYS_RESEARCH")!="true":return cached
         legacy=key("direct-footage-v2-subject-searches",script,max_reviews)
         if verified and (cached.get("script_fingerprint")==script_id or cached.get("fingerprint")==legacy):
             restored=cached
@@ -338,7 +374,8 @@ def discover(api,script,directory,max_reviews=8):
     reconcile_excerpts(assets,mapping,reports)
     already_reviewed={row.get("source_id"):row for row in reports}
     started=time.monotonic()
-    candidates=archive_candidates(session,script,directory/"archive",status)
+    candidates=(archive_candidates(session,script,directory/"archive",status,already_reviewed=already_reviewed)
+                if os.getenv("RETAIN_REVIEWED_MEDIA")=="true" else archive_candidates(session,script,directory/"archive",status))
     candidates+=commons_candidates(session,script,directory/"commons",status)
     ranked=[]
     for item in candidates:
@@ -346,7 +383,7 @@ def discover(api,script,directory,max_reviews=8):
         scored=[(context(item,s,script["title"]),s) for s in script["scenes"]]
         matches=[s for m,s in scored if (not m["period_conflict"] and (m["subject_terms"] or item.get("depicted_years"))) or m["contextual_eligible"]]
         if not matches:continue
-        value=max((m["score"] for m,s in scored if s in matches),default=0)+source_priority(item)+(8 if item.get("curated_source") else 0)
+        value=max((m["score"] for m,s in scored if s in matches),default=0)+source_priority(item)+(8 if item.get("curated_source") else 0)+(14 if item.get("original_film_collection") else 0)
         ranked.append((value,item,matches))
     ranked.sort(key=lambda row:-row[0])
     reviewed=0
@@ -362,7 +399,7 @@ def discover(api,script,directory,max_reviews=8):
         old=already_reviewed.get(info["id"])
         try:needs_guidance=info.get("provider")=="Internet Archive" and float(info.get("source_duration_hint") or 0)>210
         except (ValueError,TypeError):needs_guidance=False
-        if old and old.get("review_policy")==REVIEW_POLICY and (not needs_guidance or old.get("guidance_version")==info.get("guided_review_version")):continue
+        if old and old.get("review_policy")==REVIEW_POLICY and (os.getenv("RETAIN_REVIEWED_MEDIA")=="true" or not needs_guidance or old.get("guidance_version")==info.get("guided_review_version")):continue
         if reviewed>=max_reviews or time.monotonic()-started>1500:break
         source=None
         try:

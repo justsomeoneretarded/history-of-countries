@@ -141,7 +141,7 @@ def compact_media(asset):
     if asset.get("provider")=="Wikimedia Commons" and asset.get("context"):
         label=label[:130]+" — "+str(asset["context"])[:85]
     row={"id":asset["id"],"subject":label[:220],"medium":asset.get("medium"),
-         "width":asset.get("width"),"height":asset.get("height"),"duration_seconds":asset.get("duration_seconds"),
+         "width":asset.get("width"),"height":asset.get("height"),"duration_seconds":asset.get("duration_seconds") or asset.get("duration"),
          "source_scene_id":inspection.get("scene_id"),"relationship":inspection.get("relation"),
          "derived_from_video":asset.get("derived_from_video"),"input_method":asset.get("inspection_mode"),
          "editorial_observation":asset.get("editorial_observation"),"creator":asset.get("creator"),

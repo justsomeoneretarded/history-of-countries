@@ -74,7 +74,14 @@ def apply_director_replacements(script,speech,catalog,storyboard,replacements,fp
             not isinstance(target,str) or target not in records for target in targets):
             raise PipelineError("A director replacement selected an unknown library asset")
         choices[original]=targets
-    allowed={ident:list(ids) for ident,ids in catalog["scenes"].items()}
+    explicit_targets={target for targets in choices.values() for target in targets}
+    for asset in catalog["assets"]:
+        parent=asset.get("derived_from_video")
+        if parent in choices and asset["id"] not in choices and asset["id"] not in explicit_targets:
+            choices[asset["id"]]=list(choices[parent])
+    excluded=set(choices)-explicit_targets
+    # This is the director's current edit, not source eligibility. Keep the catalogue intact.
+    allowed={ident:[aid for aid in ids if aid not in excluded] for ident,ids in catalog["scenes"].items()}
     orders={};counts={};changes=[]
     for row in storyboard["scenes"]:
         ident=str(row["scene_id"]);orders[ident]=[]
