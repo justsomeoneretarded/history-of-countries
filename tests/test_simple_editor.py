@@ -48,7 +48,7 @@ def test_uncropped_fit_keeps_all_source_edges_at_every_aspect_ratio():
 
 def test_simple_request_defaults_and_untrusted_input_validation():
     request=validate_request({"title":"Japan","brief":"Explain political change across centuries."})
-    assert request["voice"]=="Charon" and request["youtube"]
+    assert request["voice"]=="auto" and request["youtube"]
     with pytest.raises(PipelineError):validate_request({"minutes":True})
     with pytest.raises(PipelineError):validate_request({"youtube_urls":["file:///tmp/key"]})
 

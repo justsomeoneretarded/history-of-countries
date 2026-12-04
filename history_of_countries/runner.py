@@ -7,7 +7,7 @@ import shutil
 from .core import ROOT,PipelineError,read_json,save_json,ffmpeg,duration,key
 from .gemini import QuotaDeferred
 from .media_api import MediaAPI
-from .voices import canonical_voice,target_word_rate
+from .voices import ALL_VOICES,canonical_voice,target_word_rate
 from . import director_script,bootstrap,media,planning,editing,packaging,quality,sourcing
 from .audio_edit import mix
 from .director_sound import compose
@@ -16,11 +16,12 @@ DEFAULT_BRIEF="Tell an original, absorbing history of Ethiopia from Aksum throug
 
 def validate_request(raw):
     if not isinstance(raw,dict):raise PipelineError("Request must be an object")
-    request={"title":"The Entire History of Ethiopia","brief":DEFAULT_BRIEF,"voice":"Charon","minutes":8.75,"youtube":True,"youtube_urls":[],"phase":"full","editorial_draft":None,"review_cut":False,**raw}
+    request={"title":"The Entire History of Ethiopia","brief":DEFAULT_BRIEF,"voice":"auto","minutes":8.75,"youtube":True,"youtube_urls":[],"phase":"full","editorial_draft":None,"review_cut":False,**raw}
     if not isinstance(request["title"],str) or not 1<=len(request["title"].strip())<=200:raise PipelineError("Supply a title of 1–200 characters")
     if not isinstance(request["brief"],str) or not 1<=len(request["brief"].strip())<=6000:raise PipelineError("Supply a brief of 1–6000 characters")
     request["voice"]=canonical_voice(request["voice"])
     if type(request["minutes"]) not in (int,float) or not .5<=request["minutes"]<=10:raise PipelineError("Choose 0.5–10 minutes")
+    if "script_target_wpm" in request and (type(request["script_target_wpm"]) not in (int,float) or not 100<=request["script_target_wpm"]<=210):raise PipelineError("Use a bounded saved script rate")
     if type(request["review_cut"]) is not bool:raise PipelineError("review_cut must be true or false")
     if type(request["youtube"]) is not bool:raise PipelineError("youtube must be true or false")
     if request["phase"] not in {"full","preview","voice"}:raise PipelineError("Choose full, preview or voice")
@@ -166,8 +167,8 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
     runtime_within_target=.9*target_seconds-1<=film_seconds<=1.1*target_seconds+1
     runtime_warning=None
     if full and not runtime_within_target:
-        if speech.get("selection",{}).get("fallback_used"):
-            runtime_warning="Complete fallback narration retained; its natural speaking rate changed the approximate target runtime."
+        if speech.get("selection",{}).get("fallback_used") or (request or {}).get("retained_script_for_narrator"):
+            runtime_warning="Complete accepted narration retained; the selected narrator changed the approximate target runtime."
             print("FALLBACK_RUNTIME "+json.dumps({"actual_seconds":film_seconds,"target_seconds":target_seconds,"warning":runtime_warning}),flush=True)
         else:raise PipelineError("The full film missed the target duration")
     query_path=work/"media/youtube/query-plan.json"
@@ -224,7 +225,7 @@ def run(request,work,output):
     os.environ.setdefault("GEMINI_TTS_MODEL","gemini-3.8-flash-tts")
     os.environ.setdefault("GEMINI_PACKAGE_MODEL","gemini-3.5-flash-lite")
     os.environ.setdefault("GEMINI_INPUT_TOKEN_BUDGET","40000")
-    os.environ.setdefault("SCRIPT_TARGET_WPM",str(target_word_rate(request["voice"])))
+    os.environ.setdefault("SCRIPT_TARGET_WPM",str(request.get("script_target_wpm") or target_word_rate(request["voice"])))
     draft_args=["--draft",request["editorial_draft"]] if request["editorial_draft"] else []
     code=director_script.main(["--stage","plan","--title",request["title"],"--brief",request["brief"],
       "--voice",request["voice"],"--minutes",str(request["minutes"]),"--work",str(work),*draft_args])
@@ -290,7 +291,7 @@ def main(argv=None):
     parser.add_argument("--request",type=Path)
     parser.add_argument("--title",default="The Entire History of Ethiopia")
     parser.add_argument("--brief",default=DEFAULT_BRIEF)
-    parser.add_argument("--voice",default="Charon")
+    parser.add_argument("--voice",type=canonical_voice,choices=list(ALL_VOICES),default="auto")
     parser.add_argument("--minutes",type=float,default=8.75)
     parser.add_argument("--work",type=Path,default=ROOT/"work/countries")
     parser.add_argument("--output",type=Path,default=ROOT/"output/countries")

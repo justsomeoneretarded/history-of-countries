@@ -9,11 +9,23 @@ Create a simple history documentary from a title and a short brief using GitHub 
 3. Open **Actions → Create a simple history video → Run workflow**.
 4. Enter the title and brief, choose the duration and voice, then download the `countries-video` artifact when it finishes.
 
-**Charon** is the default Gemini narrator. Puck, Kore, Fenrir, Orus, Aoede and **auto** are also available; auto compares actual voice recordings. A full production exports `final.mp4`. An explicitly requested review exports `review.mp4` and remains marked as a review. The runner does not upload to YouTube.
+**auto** uses **Orus / Gemini 3.8 Flash TTS** by default and **Kit Laser / Chatterbox Original** as its fallback. You can also choose **Warguy**, **Kit Laser**, **Female**, Puck, Algieba, Iapetus, Orus, Charon, Kore, Fenrir, Aoede or **Gemini custom** explicitly. A named choice keeps that narrator; automatic substitution applies to auto. A full production exports `final.mp4`. An explicitly requested review exports `review.mp4` and remains marked as a review. The runner does not upload to YouTube.
 
 [Open the title-and-brief runner](https://github.com/justsomeoneretarded/history-of-countries/actions/workflows/video.yml).
 
 Titles can name a country, battle, person or company. When resuming, enable **refresh_footage** to retry sourcing while retaining the accepted script and voice.
+
+The three Top10 reference recordings are copied exactly; [their source revision and file hashes](assets/voices/imported-from-top10.json) are recorded. They use the same pinned **Chatterbox Original** CPU backend as Top10. Gemini options use **Gemini 3.8 Flash TTS**, including a persistent custom-designed narrator. All voices share mastering, transcript-completeness checks, captions and editing.
+
+For auto, a failure or exhausted quota restarts the complete narration with the fallback. Partial takes remain cached, while the completed episode uses one voice and provider. The new route keeps the Gemini model fixed instead of switching individual chapters to Flash-Lite. The actual selected voice, provider, model and fallback reason are included in `narrator-selection.json`.
+
+The comparison uses the same 132-word passage, matched volume and no background music. It includes all three reference voices, five Gemini stock voices and one designed Gemini voice. Comparative listening uses single lossless montages and repeats the final comparison in reversed order. An inconsistent preference is recorded as inconclusive; the tie policy favors Gemini for the user's preference and substantially faster generation. [The saved selection and evidence](assets/voices/selection.json) describe the result. These are automated observations of the tested recordings, rather than a universal voice ranking.
+
+The saved [nine-voice comparison recordings](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47333487326/artifacts/15840978225) include every candidate. The stronger Gemini 3.6 Flash listening review preferred Orus over Kit Laser in both playback orders. Orus scored 9.02/10 and Kit Laser 8.60/10 in their provider-group comparisons; these are automated listening observations for the matched sample.
+
+Reference-voice generation is CPU intensive: the benchmark took roughly 11–15 minutes for each 43–46 second custom sample on two threads. Full productions can take substantially longer than Gemini. The workflow uses the runner's available CPU capacity and allows up to six hours including research, narration, editing and uploads.
+
+Writing uses measured narrator pace to estimate the word budget. Changing voice while resuming an unchanged title, brief and requested length preserves the accepted script budget and media. A changed narrator or fallback can change the approximate runtime; the complete script is retained and any deviation is recorded.
 
 Saved checkpoints can be resumed without regenerating accepted narration. A newer footage-research run can be combined with a prior narration checkpoint. Acquired raw source windows can also be imported from a prior run; those bytes still receive their first source review. An existing accepted review is reused when resuming its checkpoint.
 
@@ -48,7 +60,7 @@ The source review records a relationship and relevance score. The edit records e
 
 The story uses five internal chapters: Hook, Roots, Catalyst, Turning Point and Aftermath. It opens with understandable stakes, follows decisions and consequences, varies sentence rhythm, uses restrained original wit and earns its ending. There is no manual script fact-approval stage.
 
-Gemini writes and edits the story, plans footage searches, inspects sources, orders media and generates narration. The picture planner uses Gemini 3.5 Flash Lite in bounded batches, carrying remaining clip time between batches. If a new structured response fails, a still-valid earlier Gemini plan is retained temporarily and retried on the next resume. Large source libraries no longer force one oversized prompt. Current configured models are Gemini 3.1 Flash Lite, Gemini 3.5 Flash Lite and Gemini 3.8 Flash TTS. The voice is checked for missing speech before final mixing.
+Gemini writes and edits the story, plans footage searches, inspects sources and orders media. Narration uses the selected Gemini or imported reference voice. The picture planner uses Gemini 3.5 Flash Lite in bounded batches, carrying remaining clip time between batches. If a new structured response fails, a still-valid earlier Gemini plan is retained temporarily and retried on the next resume. Large source libraries no longer force one oversized prompt. Current configured models are Gemini 3.1 Flash Lite, Gemini 3.5 Flash Lite and Gemini 3.8 Flash TTS. The voice is checked for missing speech before final mixing.
 
 Audio mastering uses a high-pass filter, gentle EQ, light compression, measured normalization and music ducking. The final mix targets about −16 LUFS with controlled peaks. Sampled Gemini listening reports are observations, not a guarantee of perfect pronunciation or audience retention.
 
@@ -70,7 +82,7 @@ YouTube access still varies between hosted runners. A successful transport test 
 
 Public searches run without private cookies. Each source download starts in a fresh process with its own session copy; rejected configured sessions also get an actual public download attempt. The [live search-to-download test](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472575) acquired 65- and 210-second source windows after public search. This verifies transport plumbing; Gemini source review and the finished edit remain separate stages.
 
-Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS_PER_QUERY`, `YOUTUBE_METADATA_LIMIT`, `YOUTUBE_REVIEW_LIMIT`, `YOUTUBE_MAX_CLIPS`, `YOUTUBE_SEARCH_SECONDS`, `YOUTUBE_TOTAL_SECONDS` and `OPEN_FOOTAGE_REVIEW_LIMIT`. Research jobs allow up to 180 minutes and full production jobs up to 240 minutes, including waits and uploads.
+Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS_PER_QUERY`, `YOUTUBE_METADATA_LIMIT`, `YOUTUBE_REVIEW_LIMIT`, `YOUTUBE_MAX_CLIPS`, `YOUTUBE_SEARCH_SECONDS`, `YOUTUBE_TOTAL_SECONDS` and `OPEN_FOOTAGE_REVIEW_LIMIT`. Research jobs allow up to 180 minutes and full production jobs up to 360 minutes, including waits and uploads.
 
 ## Verification and completed productions
 
@@ -84,6 +96,8 @@ The latest [CI run](https://github.com/justsomeoneretarded/history-of-countries/
 The final Adwa cut passed 1080p/30 fps encoding, speech and timing checks, with no detected black gaps and final audio at −16.05 LUFS / −2.50 dBTP. The completed edit contains 133.1 seconds of source video, compared with 56.1 seconds in the earlier still-heavy export. All 118 shot midpoint frames and the thumbnail were reviewed. Explicit replacements removed unrelated studio interviews, fictional dialogue scenes, a conspiracy graphic and conspicuous stock-preview scenes. No new TTS, footage research or second source inspection was needed for this correction.
 
 Higher footage percentages in superseded cuts included unsuitable inserts. The final edit prioritizes useful historical pictures over that percentage. Maps, artwork and a memorial still repeat, and many sources need side fill. Gemini's sampled final-mix review scored Adwa 7/10 for naturalness, 8/10 for clarity and 7/10 for rhythm, noting slight mechanical cadence and minor flat intonation; these are sampled observations, not a perfect-voice claim.
+
+The earlier full exports retain their original Charon narration. New productions use the selected narrator.
 
 Both topics use the same title-and-brief runner. Technical checks cover encoding, speech completeness, audio levels, black gaps and whole-frame presentation. Sampled finished-film frames and Gemini listening observations are recorded in [VALIDATION.json](VALIDATION.json). Footage percentage measures source-video time, not movement within every source frame or audience retention. Bill's cut still repeats interview imagery and includes some weak contextual pictures.
 

@@ -18,7 +18,7 @@ on:
         description: Narrator; auto uses the comparison winner and whole-episode fallback
         type: choice
         options: [auto, Warguy, Kit Laser, Female, Puck, Algieba, Iapetus, Orus, Charon, Kore, Fenrir, Aoede, Gemini custom]
-        default: Charon
+        default: auto
       minutes:
         description: Target duration, 0.5 to 10 minutes
         type: number

@@ -209,3 +209,30 @@ def test_invalid_score_retry_makes_a_new_request_instead_of_reusing_a_bad_cache(
     assert attempts == [0, 1]
     assert result["naturalness"] == 8
     assert (tmp_path/"invalid-listening-0.json").exists()
+
+@pytest.mark.parametrize("changed_brief", [False, True])
+def test_changing_only_voice_preserves_the_accepted_script_budget_on_resume(tmp_path, monkeypatch, changed_brief):
+    from scripts import request
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("RESUME_ARTIFACT", "countries-checkpoint")
+    settings = {"title": "An existing documentary", "brief": "A complete story.", "minutes": 8.75}
+    save_json("work/restore/request.json", settings)
+    save_json("work/restore/script.json", {"title": settings["title"],
+                                         "script_target_words_per_minute": 160, "scenes": []})
+    incoming = {**settings, "voice": "Female", "editorial_draft": None}
+    if changed_brief: incoming["brief"] = "A different story."
+    save_json("work/input.json", incoming)
+    request.restore()
+    actual = json.loads(Path("work/input.json").read_text())
+    assert actual["voice"] == "Female"
+    if changed_brief:
+        assert "script_target_wpm" not in actual and not actual.get("retained_script_for_narrator")
+    else:
+        assert actual["script_target_wpm"] == 160
+        assert actual["retained_script_for_narrator"] is True
+
+def test_saved_automatic_pair_is_available_to_a_fresh_runner():
+    data = voices.policy()
+    settings = [voices.spec(data["primary"]), voices.spec(data["fallback"])]
+    assert {row["provider"] for row in settings} == {"Gemini", "Chatterbox"}
+    assert data["primary"] != data["fallback"]

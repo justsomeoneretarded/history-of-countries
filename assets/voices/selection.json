@@ -1,7 +1,350 @@
 {
-  "version": 1,
-  "status": "pending_live_comparison",
-  "primary": "Charon",
-  "fallback": "Warguy",
-  "scope": "Temporary compatibility setting while matched actual recordings are being generated; not a measured ranking. The runner remains on explicit Charon until the comparison is completed."
+  "version": 2,
+  "status": "measured",
+  "primary": "Orus",
+  "fallback": "Kit Laser",
+  "decision_reason": "Both comparisons preferred the same narrator after reversing playback order.",
+  "benchmark_run": "47333487326",
+  "source_recording_run": "47311372671",
+  "ranking": [
+    {
+      "name": "Orus",
+      "provider": "Gemini",
+      "score": 9.02,
+      "words_per_minute": 155.14201762977473,
+      "generation_seconds": 60.94,
+      "listening": {
+        "label": "B",
+        "naturalness": 9,
+        "rhythm": 9,
+        "clarity": 9,
+        "fit": 9.2,
+        "observations": [
+          "Excellent brisk tempo (155 wpm) that maintains complete clarity.",
+          "Delivers a light, engaging storytelling cadence perfect for historical narration.",
+          "Phrasing and inflections sound entirely human and natural."
+        ]
+      }
+    },
+    {
+      "name": "Gemini custom",
+      "provider": "Gemini",
+      "score": 8.68,
+      "words_per_minute": 153.33978702807357,
+      "generation_seconds": 63.89,
+      "listening": {
+        "label": "E",
+        "naturalness": 8.8,
+        "rhythm": 8.5,
+        "clarity": 8.8,
+        "fit": 8.5,
+        "observations": [
+          "Good brisk speed and lighthearted, conversational tone.",
+          "Very easy to listen to with clear phrasing.",
+          "Slightly lower energy/projection compared to sample B."
+        ]
+      }
+    },
+    {
+      "name": "Kit Laser",
+      "provider": "Chatterbox",
+      "score": 8.6,
+      "words_per_minute": 177.64187277329447,
+      "generation_seconds": 898.81,
+      "listening": {
+        "label": "B",
+        "naturalness": 8.5,
+        "rhythm": 8.5,
+        "clarity": 9,
+        "fit": 8.5,
+        "observations": [
+          "Great energetic delivery that suits the lightly witty documentary genre.",
+          "Excellent clarity and natural pause placement between clauses."
+        ]
+      }
+    },
+    {
+      "name": "Iapetus",
+      "provider": "Gemini",
+      "score": 7.9,
+      "words_per_minute": 146.26038781163436,
+      "generation_seconds": 61.67,
+      "listening": {
+        "label": "C",
+        "naturalness": 8,
+        "rhythm": 7.5,
+        "clarity": 8.5,
+        "fit": 7.5,
+        "observations": [
+          "Clear radio-host style vocal presentation.",
+          "Slightly news-anchor stylistic delivery which cuts down slightly on narrative intimacy.",
+          "Pauses are natural but the style is a bit formal."
+        ]
+      }
+    },
+    {
+      "name": "Warguy",
+      "provider": "Chatterbox",
+      "score": 7.45,
+      "words_per_minute": 172.574086087842,
+      "generation_seconds": 785.16,
+      "listening": {
+        "label": "C",
+        "naturalness": 7.5,
+        "rhythm": 7,
+        "clarity": 8.5,
+        "fit": 6.5,
+        "observations": [
+          "Sounds somewhat overly dramatic and deep, giving it a heavier tone than intended for a witty narration.",
+          "Some phrasing feels slightly stilted."
+        ]
+      }
+    },
+    {
+      "name": "Charon",
+      "provider": "Gemini",
+      "score": 7.3999999999999995,
+      "words_per_minute": 143.40032590983162,
+      "generation_seconds": 62.24,
+      "listening": {
+        "label": "A",
+        "naturalness": 7.5,
+        "rhythm": 7,
+        "clarity": 8,
+        "fit": 7,
+        "observations": [
+          "Warm, deep voice with clear enunciation.",
+          "Pacing feels slightly deliberate and measured for a brisk narrative context.",
+          "A bit more solemn than witty in tone."
+        ]
+      }
+    },
+    {
+      "name": "Female",
+      "provider": "Chatterbox",
+      "score": 7.35,
+      "words_per_minute": 184.55461925415,
+      "generation_seconds": 688.43,
+      "listening": {
+        "label": "A",
+        "naturalness": 7.5,
+        "rhythm": 7,
+        "clarity": 8,
+        "fit": 6.5,
+        "observations": [
+          "Voice sounds a bit synthesized or repetitive in intonation.",
+          "Pacing is slightly too fast with awkward pause durations for a natural historical narration style."
+        ]
+      }
+    },
+    {
+      "name": "Algieba",
+      "provider": "Gemini",
+      "score": 7.26,
+      "words_per_minute": 146.55810510732792,
+      "generation_seconds": 60.87,
+      "listening": {
+        "label": "F",
+        "naturalness": 7.2,
+        "rhythm": 7,
+        "clarity": 8,
+        "fit": 6.8,
+        "observations": [
+          "Slower narrative pacing with longer pauses between clauses.",
+          "Tone is somewhat dramatic and serious rather than light and brisk.",
+          "Good clarity, but prosody feels slightly static."
+        ]
+      }
+    },
+    {
+      "name": "Puck",
+      "provider": "Gemini",
+      "score": 7.050000000000001,
+      "words_per_minute": 142.98609857374979,
+      "generation_seconds": 13.64,
+      "listening": {
+        "label": "D",
+        "naturalness": 7,
+        "rhythm": 6.8,
+        "clarity": 7.8,
+        "fit": 6.5,
+        "observations": [
+          "Voice sounds somewhat announcer-like and rehearsed.",
+          "Minor unnatural pitch drops at sentence mid-points.",
+          "Lacks the witty storytelling spark required for the prompt."
+        ]
+      }
+    }
+  ],
+  "finalist_comparisons": [
+    {
+      "preferred": "B",
+      "reason": "Recording B offers superior pacing and natural narrative prosody for a historical documentary. Recording A is clear and energetic, but its faster speaking rate makes the narration feel somewhat rushed.",
+      "assessments": [
+        {
+          "label": "A",
+          "naturalness": 7.5,
+          "rhythm": 7.5,
+          "clarity": 8.5,
+          "fit": 7.5,
+          "observations": [
+            "Crisp articulation and engaging vocal energy.",
+            "The speaking rate is slightly too fast, making the historical narration feel somewhat hurried rather than deliberate."
+          ]
+        },
+        {
+          "label": "B",
+          "naturalness": 9,
+          "rhythm": 9,
+          "clarity": 9,
+          "fit": 9,
+          "observations": [
+            "Excellent conversational cadence with well-placed, thoughtful pauses.",
+            "The tone and pacing are exceptionally well-balanced for documentary storytelling."
+          ]
+        }
+      ],
+      "model": "gemini-3.6-flash",
+      "fingerprint": "d8acd404036e697541a32e22",
+      "timeline": [
+        {
+          "label": "A",
+          "start_seconds": 0,
+          "end_seconds": 44.584,
+          "measured_words_per_minute": 177.64187277329447
+        },
+        {
+          "label": "B",
+          "start_seconds": 46.584,
+          "end_seconds": 97.634,
+          "measured_words_per_minute": 155.14201762977473
+        }
+      ],
+      "order": [
+        "Kit Laser",
+        "Orus"
+      ],
+      "selected": "Orus",
+      "scores": {
+        "Kit Laser": {
+          "label": "A",
+          "naturalness": 7.5,
+          "rhythm": 7.5,
+          "clarity": 8.5,
+          "fit": 7.5,
+          "observations": [
+            "Crisp articulation and engaging vocal energy.",
+            "The speaking rate is slightly too fast, making the historical narration feel somewhat hurried rather than deliberate."
+          ]
+        },
+        "Orus": {
+          "label": "B",
+          "naturalness": 9,
+          "rhythm": 9,
+          "clarity": 9,
+          "fit": 9,
+          "observations": [
+            "Excellent conversational cadence with well-placed, thoughtful pauses.",
+            "The tone and pacing are exceptionally well-balanced for documentary storytelling."
+          ]
+        }
+      },
+      "audio": "finalists-forward.flac",
+      "model_errors": []
+    },
+    {
+      "preferred": "A",
+      "reason": "Recording A has a much more natural, engaging narrative pace suitable for a history documentary. Recording B is slightly too rushed and exhibits a somewhat clipped, synthetic rhythm.",
+      "assessments": [
+        {
+          "label": "A",
+          "naturalness": 8.5,
+          "rhythm": 8.5,
+          "clarity": 9,
+          "fit": 8.5,
+          "observations": [
+            "Well-paced delivery that allows complex historical sentences to breathe.",
+            "Natural prosody and sentence intonation.",
+            "Clear articulation without sounding overly mechanical."
+          ]
+        },
+        {
+          "label": "B",
+          "naturalness": 7,
+          "rhythm": 7,
+          "clarity": 8.5,
+          "fit": 7,
+          "observations": [
+            "Noticeably faster tempo which feels slightly rushed for a historical narration.",
+            "Slightly robotic phrasing and monotonous cadences on clauses.",
+            "Good phonetic clarity, but less natural storytelling flair."
+          ]
+        }
+      ],
+      "model": "gemini-3.6-flash",
+      "fingerprint": "ac919eb41711c80ff3290a4e",
+      "timeline": [
+        {
+          "label": "A",
+          "start_seconds": 0,
+          "end_seconds": 51.05,
+          "measured_words_per_minute": 155.14201762977473
+        },
+        {
+          "label": "B",
+          "start_seconds": 53.05,
+          "end_seconds": 97.634,
+          "measured_words_per_minute": 177.64187277329447
+        }
+      ],
+      "order": [
+        "Orus",
+        "Kit Laser"
+      ],
+      "selected": "Orus",
+      "scores": {
+        "Orus": {
+          "label": "A",
+          "naturalness": 8.5,
+          "rhythm": 8.5,
+          "clarity": 9,
+          "fit": 8.5,
+          "observations": [
+            "Well-paced delivery that allows complex historical sentences to breathe.",
+            "Natural prosody and sentence intonation.",
+            "Clear articulation without sounding overly mechanical."
+          ]
+        },
+        "Kit Laser": {
+          "label": "B",
+          "naturalness": 7,
+          "rhythm": 7,
+          "clarity": 8.5,
+          "fit": 7,
+          "observations": [
+            "Noticeably faster tempo which feels slightly rushed for a historical narration.",
+            "Slightly robotic phrasing and monotonous cadences on clauses.",
+            "Good phonetic clarity, but less natural storytelling flair."
+          ]
+        }
+      },
+      "audio": "finalists-reversed.flac",
+      "model_errors": []
+    }
+  ],
+  "method": "Matched verified recordings, identical mastering, single lossless audio montages, comparative provider reviews, then reversed-order finalist reviews.",
+  "scope": "Automated comparison of these tested recordings, with an explicit tie policy; not a universal or human-preference ranking.",
+  "designed_voice": {
+    "id": "voice_f69atw9sifvh",
+    "model": "gemini-3.8-flash-tts",
+    "prompt": "An adult male storyteller with a warm, clear middle register and a neutral American accent. Conversational and alert, with subtle dry amusement, varied intonation and unforced pauses.",
+    "style": "",
+    "display_name": "Gemini custom",
+    "created_by": "Matched narration comparison"
+  },
+  "benchmark_artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47333487326/artifacts/15840978225",
+  "source_repository": "justsomeoneretarded/history-of-countries",
+  "default_model": "gemini-3.8-flash-tts",
+  "fallback_model": "chatterbox-original",
+  "episode_fallback": "Restart the whole narration with Kit Laser if Orus cannot complete it; preserve partial primary checkpoints without mixing accepted episode voices."
 }

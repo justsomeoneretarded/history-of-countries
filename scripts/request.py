@@ -10,7 +10,7 @@ def configure():
     if os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch":
         raw=event.get("inputs",{})
         request={"title":raw.get("title","The Entire History of Ethiopia"),"brief":raw.get("brief",""),
-          "voice":raw.get("voice","Charon"),"minutes":float(raw.get("minutes",8.75)),
+          "voice":raw.get("voice","auto"),"minutes":float(raw.get("minutes",8.75)),
           "youtube":str(raw.get("youtube","true")).lower()=="true",
           "refresh_footage":str(raw.get("refresh_footage","false")).lower()=="true",
           "youtube_urls":[x for x in re.split(r"[\s,]+",raw.get("youtube_urls","")) if x],
@@ -73,6 +73,18 @@ def restore(media_only=False):
             if status.get("complete") is True and not board.get("script_fingerprint"):
                 board["script_fingerprint"]=key(json.loads(accepted_script.read_text()))
                 save_json(accepted_board,board)
+    # A narrator change must not alter the writing fingerprint of an accepted story.
+    if not media_only:
+        story_path=destination/"script.json";settings_path=destination/"request.json"
+        if story_path.exists() and settings_path.exists():
+            accepted=json.loads(story_path.read_text());settings=json.loads(settings_path.read_text())
+            same_story=all(request.get(k)==settings.get(k) for k in ("title","brief","minutes"))
+            if same_story and accepted.get("title")==request.get("title"):
+                rate=accepted.get("script_target_words_per_minute",160)
+                if type(rate) in (int,float) and 100<=rate<=210:
+                    request["script_target_wpm"]=rate
+                    request["retained_script_for_narrator"]=True
+                    save_json("work/input.json",request)
     # Workflow dispatch does not require the caller to know how the accepted
     # story was written. Recover its draft mode only for unchanged story inputs.
     if not media_only and request.get("editorial_draft") is None:
