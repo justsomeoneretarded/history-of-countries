@@ -1,0 +1,16 @@
+name: Stop superseded Adwa render
+on:
+  push:
+    paths:
+      - .github/workflows/stop-superseded-adwa.yml
+permissions:
+  actions: write
+jobs:
+  stop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Stop the replaced render without discarding any accepted checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/justsomeoneretarded/history-of-countries/actions/runs/47400994449/force-cancel --silent
