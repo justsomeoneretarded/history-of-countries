@@ -11,7 +11,7 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": "adwa-final",
-  "purpose": "Final polish of the reviewed directed cut: remove repeated assignments to the 4.5-second legacy archive clip, retain full source frames, replace adjacent duplicate stills, and spread portrait and parliament pictures. Reuse accepted narration, script and source observations. No new TTS, sourcing or transport changes.",
+  "purpose": "Final polish of the reviewed directed cut: remove repeated assignments to the 4.5-second legacy archive clip, retain full source frames, replace adjacent duplicate stills, and spread portrait and parliament pictures. Reuse accepted narration, script and source observations. No new TTS, sourcing or transport changes. Give the final arms passage a longer clean source window, eliminating the 0.1-second exhausted-clip remainder observed in the previous cut.",
   "resume_run": "47397309981",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
@@ -1023,7 +1023,7 @@
       "ethiopia-7ee5e16a8e3bb4dd568b0e39",
       "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "youtube-Yk-_YFJwDH4-100000-145000",
-      "youtube-9S1C1oAoV6s-65000-75000"
+      "youtube-9S1C1oAoV6s-395000-415000"
     ],
     "8": [
       "ethiopia-87eb9eb8f4f1c49e9b214a0b",
