@@ -38,3 +38,15 @@ def test_directed_orders_reject_typographical_scene_or_asset_ids(overrides):
     board={"mode":"Gemini","scenes":[{"scene_id":"1","asset_ids":["chosen"]*3}]}
     with pytest.raises(PipelineError,match="unknown"):
         apply_scene_orders(script,speech,catalog,board,overrides)
+
+def test_exhausted_camera_clip_uses_other_chosen_pictures_before_its_own_frozen_frame():
+    script,speech,catalog=inputs()
+    script["scenes"].append({**script["scenes"][0],"scene_id":2})
+    speech["scenes"].append({"scene_id":2,"duration":4.4})
+    catalog["assets"].append({"id":"frame","medium":"photo","subject":"The army advances","derived_from_video":"clip"})
+    catalog["scenes"]["1"].append("frame")
+    catalog["scenes"]["2"]=["chosen"]
+    rows=planning.shots(script,speech,catalog,{"1":["clip"]*3,"2":["chosen"]},
+        prefer_planned=True,motion_first=True,respect_choices=True)
+    assert {row["asset_id"] for row in rows}<={"clip","chosen"}
+    assert sum(row["frames"] for row in rows)==528
