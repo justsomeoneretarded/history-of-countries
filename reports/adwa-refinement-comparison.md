@@ -30,7 +30,7 @@ When a short video runs out, edits preserving a picture plan prefer already-chos
 
 ## Verification
 
-[CI](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822564) passed **325 tests**, including actual FFmpeg composition and export, broad source acceptance, ranking, complete narration fallback, response recovery, interrupted-plan reuse and the exhausted-clip picture regressions. The production run also passed its pre-provider test suite.
+[CI](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47405207846) passed **325 tests**, including actual FFmpeg composition and export, broad source acceptance, ranking, complete narration fallback, response recovery, interrupted-plan reuse and the exhausted-clip picture regressions. The production run also passed its pre-provider test suite.
 
 The final file is 1920×1080, 30 fps H.264 / AAC. Speech completeness and timing checks pass, no black intervals were detected, and final audio measures -16.05 LUFS / -2.65 dBTP. All 117 actual exported shot midpoint frames and the thumbnail were reviewed. Gemini assessed the actual encoded opening, middle and ending soundtrack excerpts: 8/10 naturalness, 9/10 clarity and 8/10 rhythm.
 

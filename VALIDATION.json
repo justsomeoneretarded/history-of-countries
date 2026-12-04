@@ -148,8 +148,8 @@
   },
   "latest_pipeline_verification": {
     "date": "2026-12-04",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822564",
-    "commit": "bd95882f52f2460da034b101c352f806812902f8",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47405207846",
+    "commit": "9370fccd896ab387c7782f88cc47e0c87b43b0ec",
     "tests_passed": 325,
     "scope": "Complete suite including FFmpeg exports, source ranking and broad acceptance, narrator integrity and whole-episode fallback, native structured-response recovery, partial picture-plan persistence/resume, exact catalogue reuse, chosen-picture fallback and explicit scene orders. Compact descriptions retain their complete introduction."
   },
@@ -450,6 +450,13 @@
       "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47397521901",
       "commit": "40c87302681da3378e5a1658049aa3405e9a67bf",
       "tests_passed": 325
+    },
+    {
+      "date": "2026-12-04",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822564",
+      "commit": "bd95882f52f2460da034b101c352f806812902f8",
+      "tests_passed": 325,
+      "scope": "Complete suite including FFmpeg exports, source ranking and broad acceptance, narrator integrity and whole-episode fallback, native structured-response recovery, partial picture-plan persistence/resume, exact catalogue reuse, chosen-picture fallback and explicit scene orders. Compact descriptions retain their complete introduction."
     }
   ],
   "latest_topic_comparison": {
@@ -1806,10 +1813,10 @@
       "Rank cleaner useful pictures without changing broad source acceptance"
     ],
     "ci": {
-      "run": 47388733467,
-      "job": 145236024427,
-      "commit": "614771e95bfc4d2641ab42c3943f712126bea6fc",
-      "tests_passed": 320
+      "run": 47405207846,
+      "job": 145293824629,
+      "commit": "9370fccd896ab387c7782f88cc47e0c87b43b0ec",
+      "tests_passed": 325
     },
     "repaired_full": {
       "run": "47388733449",
@@ -1927,7 +1934,13 @@
       "video_sha256": "102dd0547f7c251fb6ef6c5e4fb159ea501c0acd959a8f7e1682109abea197d8"
     },
     "completed_exports_compared": 7,
-    "report": "https://github.com/justsomeoneretarded/history-of-countries/blob/main/reports/adwa-refinement-comparison.md"
+    "report": "https://github.com/justsomeoneretarded/history-of-countries/blob/main/reports/adwa-refinement-comparison.md",
+    "initial_ci": {
+      "run": 47388733467,
+      "job": 145236024427,
+      "commit": "614771e95bfc4d2641ab42c3943f712126bea6fc",
+      "tests_passed": 320
+    }
   },
   "latest_adwa_validation": {
     "date": "2026-12-04",

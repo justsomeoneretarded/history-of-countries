@@ -86,7 +86,7 @@ Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS
 
 ## Verification and completed productions
 
-The latest [pipeline CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822564) passed **325 tests**. The new cases cover recovery from malformed model responses, preservation and resumption of completed picture plans, reuse of the same verified media catalogue, and retention of chosen pictures when a short clip runs out. Existing coverage includes complete FFmpeg exports, source ranking, narration fallback and whole-frame editing.
+The latest [pipeline CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47405207846) passed **325 tests**. The new cases cover recovery from malformed model responses, preservation and resumption of completed picture plans, reuse of the same verified media catalogue, and retention of chosen pictures when a short clip runs out. Existing coverage includes complete FFmpeg exports, source ranking, narration fallback and whole-frame editing.
 
 | Topic | Full video | Source video time | Download |
 | --- | --- | --- | --- |
