@@ -161,11 +161,11 @@ def package(api,script,speech,assets,output,work,thumbnail_pool=None,thumbnail_c
   # Factual reference links remain in the complete companion credits file.
   # Required image and music credits have priority in limited upload metadata.
   reference_links=False
-  intro=metadata["description"][:160]+"\n\n"+"\n".join(chapters)+"\n"
+  intro=metadata["description"]+"\n\n"+"\n".join(chapters)+"\n"
   description=intro+"\nVISUAL ATTRIBUTION\n"+changes+"\n"+attribution+"\n\nMUSIC\n"+music
  omitted=0
  if len(description)>4900:
-  intro=metadata["description"][:160]+"\n\n"+"\n".join(chapters)+"\n\nVISUAL SOURCES\n"
+  intro=metadata["description"]+"\n\n"+"\n".join(chapters)+"\n\nVISUAL SOURCES\n"
   urls=list(dict.fromkeys(asset["source_url"] for asset in required))
   selected_urls=[]
   for url in urls:
