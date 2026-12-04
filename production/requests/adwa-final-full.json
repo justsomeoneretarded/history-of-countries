@@ -11,7 +11,7 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": "adwa-final",
-  "purpose": "Repair the failed batch-11 picture-plan response without repeating successful cached work. Reuse the exact verified media catalogue and accepted Orus narration; retry invalid schema responses natively, preserve completed model batches, and use newly acquired clean archive footage for observed weak inserts. No new sourcing or TTS.",
+  "purpose": "Repair the failed batch-11 picture-plan response without repeating successful cached work. Reuse the exact verified media catalogue and accepted Orus narration; retry invalid schema responses natively, preserve completed model batches, and use newly acquired clean archive footage for observed weak inserts. No new sourcing or TTS.; native-audio test double updated",
   "resume_run": "47372858579",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",

@@ -105,13 +105,15 @@ def test_audio_review_can_use_separate_model_from_writer(tmp_path, monkeypatch):
     class API:
         selected_model = None
 
-        def request(self, model, endpoint, body, kind):
+        def request(self, model, endpoint, body, kind, *, schema_mode=None):
             self.selected_model = model
+            self.schema_mode = schema_mode
             return {"candidates": [{"content": {"parts": [{"text": json.dumps(review)}]}}]}
 
     api = API()
     assert audio_review(api, audio, {}) == review
     assert api.selected_model == "gemini-3.1-flash-lite"
+    assert api.schema_mode == "native"
 
 
 @pytest.mark.parametrize("title,is_ethiopia", [("The Entire History of Rome", False), ("The Entire History of Ethiopia", True)])
