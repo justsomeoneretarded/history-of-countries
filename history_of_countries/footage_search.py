@@ -255,8 +255,9 @@ def source_priority(info):
     if re.search(r"\b(?:AI[- ]generated|cinematic reconstruction|historical reconstruction|animated explainer|slideshow)\b",text,re.I):
         if not re.search(r"\b(?:no|not|without)\s+(?:any\s+)?AI[- ](?:generated|enhanced)",text,re.I):return -100
     value=0
-    if re.search(r"\b(?:raw footage|stock footage|newsreel|archival footage|archive film|silent film|original footage|unedited|walking tour|walkthrough|drone)\b",title,re.I):value+=22
-    elif re.search(r"\b(?:travel|tour|4k|8k|footage|archive)\b",title,re.I):value+=10
+    if re.search(r"\b(?:raw footage|stock footage|newsreel|archival footage|archive film|silent film|original footage|unedited)\b",title,re.I):value+=22
+    elif re.search(r"\b(?:walking tour|walkthrough|drone|travel|tour|4k|8k)\b",title,re.I):value+=4
+    elif re.search(r"\b(?:footage|archive)\b",title,re.I):value+=10
     if re.search(r"\b(?:explained|untold story|full story|secrets|legend|true story|changed .{0,24}forever|how .{0,40}changed)\b",title,re.I):value-=22
     if re.search(r"\b(?:like and share|subscribe now|historical documentary)\b",description,re.I):value-=5
     return value

@@ -37,9 +37,12 @@ def assess(script,catalog,shots,required=True):
     minimum=minimum_fraction()
     records={a["id"]:a for a in catalog["assets"]}
     total=sum(s["global_end"]-s["global_start"] for s in shots)
-    moving=0.;youtube_seconds=0.;covered=set();holds=[];current=None;image_area=0.;image_time=0.
+    moving=0.;youtube_seconds=0.;covered=set();holds=[];current=None;image_area=0.;image_time=0.;exposure={}
     for shot in shots:
         asset=records[shot["asset_id"]];seconds=shot["global_end"]-shot["global_start"]
+        family=asset.get("derived_from_video") or asset["id"]
+        item=exposure.setdefault(family,{"asset_id":family,"subject":asset.get("subject"),"seconds":0.,"shots":0})
+        item["seconds"]+=seconds;item["shots"]+=1
         if asset.get("medium") in VIDEO:
             actual=max(0.,seconds-float(shot.get("outro_hold_seconds",0)))
             moving+=actual;covered.add(str(shot["scene_id"]))
@@ -71,5 +74,7 @@ def assess(script,catalog,shots,required=True):
             "scenes_without_footage":[str(s["scene_id"]) for s in script["scenes"] if str(s["scene_id"]) not in covered],
             "average_image_foreground_fill":round(fill,4) if fill is not None else None,
             "long_unchanged_images":long_holds,"failures":failures,"warnings":warnings,
+            "asset_reuse":[{**row,"seconds":round(row["seconds"],3),"film_fraction":round(row["seconds"]/max(total,.01),5)} for row in sorted(exposure.values(),key=lambda row:-row["seconds"])],
+            "unique_visual_families":len(exposure),
             "discovery":catalog.get("footage_research",{}),
             "scope":"Actual edited timeline; moving-footage supply, repeated stills and frame use. No retention prediction or factual approval."}

@@ -346,7 +346,7 @@ def discover(api,script,directory,max_reviews=8):
         scored=[(context(item,s,script["title"]),s) for s in script["scenes"]]
         matches=[s for m,s in scored if (not m["period_conflict"] and (m["subject_terms"] or item.get("depicted_years"))) or m["contextual_eligible"]]
         if not matches:continue
-        value=max((m["score"] for m,s in scored if s in matches),default=0)+source_priority(item)+(50 if item.get("curated_source") else 0)
+        value=max((m["score"] for m,s in scored if s in matches),default=0)+source_priority(item)+(8 if item.get("curated_source") else 0)
         ranked.append((value,item,matches))
     ranked.sort(key=lambda row:-row[0])
     reviewed=0

@@ -45,6 +45,8 @@ def configure():
         env.write("NARRATION_NEEDS_CUSTOM="+str(needs_custom(request["voice"])).lower()+"\n")
         env.write("SOURCE_WINDOWS_RUN="+source_run+"\nSOURCE_WINDOWS_ARTIFACT="+source_artifact+"\nYOUTUBE_REVIEW_LIMIT="+str(review_limit)+"\n")
         env.write("YOUTUBE_FORCE_RESEARCH="+str(request.get("refresh_footage") is True).lower()+"\n")
+        env.write("RETAIN_REVIEWED_MEDIA="+str(request.get("retain_reviewed_media",False)).lower()+"\n")
+        env.write("OPEN_FOOTAGE_ALWAYS_RESEARCH="+str(request.get("broaden_sources",False)).lower()+"\n")
         env.write("VIDEO_PHASE="+request["phase"]+"\nRESUME_RUN="+run+"\nRESUME_REPOSITORY="+repo+"\nRESUME_ARTIFACT="+artifact+"\nEXTRA_FOOTAGE_RUN="+extra+"\n")
     print(json.dumps({k:request[k] for k in ("title","voice","minutes","phase","youtube")}))
 

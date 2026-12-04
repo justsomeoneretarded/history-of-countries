@@ -86,19 +86,20 @@ jobs:
       GEMINI_MODEL: gemini-3.1-flash-lite
       GEMINI_PLANNER_MODEL: gemini-3.5-flash-lite
       GEMINI_PACKAGE_MODEL: gemini-3.5-flash-lite
-      GEMINI_EDITOR_MODEL: gemini-3.5-flash-lite
-      GEMINI_AUDIO_REVIEW_MODEL: gemini-3.5-flash-lite
+      GEMINI_EDITOR_MODEL: gemini-3.6-flash
+      GEMINI_AUDIO_REVIEW_MODEL: gemini-3.6-flash
       GEMINI_FOOTAGE_MODEL: gemini-3.5-flash-lite
       YOUTUBE_SEARCH_QUERIES: '400'
       YOUTUBE_RESULTS_PER_QUERY: '8'
       YOUTUBE_METADATA_LIMIT: '600'
       YOUTUBE_REVIEW_LIMIT: '24'
-      YOUTUBE_MAX_CLIPS: '32'
+      YOUTUBE_MAX_CLIPS: '128'
       YOUTUBE_SEARCH_SECONDS: '1200'
       YOUTUBE_TOTAL_SECONDS: '4800'
+      OPEN_FOOTAGE_REVIEW_LIMIT: '16'
       GEMINI_TTS_MODEL: gemini-3.8-flash-tts
       GEMINI_MEDIA_LEDGER: work/countries/gemini/usage.json
-      GEMINI_TEXT_REQUEST_BUDGET: '48'
+      GEMINI_TEXT_REQUEST_BUDGET: '96'
       GEMINI_TTS_REQUEST_BUDGET: '16'
       GEMINI_INPUT_TOKEN_BUDGET: '40000'
     steps:

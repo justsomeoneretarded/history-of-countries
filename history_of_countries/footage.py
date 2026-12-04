@@ -42,20 +42,56 @@ def unique_excerpts(assets):
         accepted.add(asset["id"])
     return [asset for asset in assets if asset["id"] in accepted]
 
+
+def retain_after_edit(script,directory):
+    """Keep existing first source observations when an explicitly requested edit changes words."""
+    if os.getenv("RETAIN_REVIEWED_MEDIA")!="true":return None
+    directory=Path(directory);root=directory.resolve();saved=None
+    for relative in ("footage-research.json","youtube/discovery.json","open-footage/discovery.json"):
+        path=directory/relative
+        if not path.exists():continue
+        report=read_json(path);valid=[]
+        for asset in report.get("assets",[]):
+            try:
+                local=Path(asset["path"]).resolve()
+                if (local.is_relative_to(root) and local.is_file()
+                    and hashlib.sha256(local.read_bytes()).hexdigest()==asset.get("sha256")):
+                    valid.append(asset)
+            except (OSError,KeyError,TypeError,ValueError):continue
+        if not valid:continue
+        if report.get("script_fingerprint")!=key(script):
+            report["source_observation_script_fingerprint"]=report.get("source_observation_script_fingerprint") or report.get("script_fingerprint")
+            report["script_fingerprint"]=key(script)
+            report["source_observations_retained"]=True
+            report["assignment_scope"]="Existing first source observations reused for a rewritten story; no second source or excerpt inspection."
+            report["assets"]=valid
+            report["scenes"]={str(scene["scene_id"]):[asset["id"] for asset in valid] for scene in script["scenes"]}
+            save_json(path,report)
+        if relative=="footage-research.json":saved=report
+    return saved
+
 def discover(script,directory,urls=()):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    retained=retain_after_edit(script,directory)
     reused=cached_research(script,directory,urls)
     if reused is not None:
-        print("Reusing completed footage research and actual-clip checks for the unchanged script; file hashes verified.",flush=True)
+        print("Reusing completed footage research and first source observations; local file hashes verified.",flush=True)
         return reused
     yt=youtube.bounded(script,directory/"youtube",urls)
     combined={"script_fingerprint":key(script),"requested_urls":list(urls),"assets":list(yt["assets"]),"scenes":{k:list(v) for k,v in yt["scenes"].items()},
               "provider_status":list(yt["provider_status"]),"inspection_reports":list(yt.get("inspection_reports",[]))}
+    if retained:
+        combined["assets"]=[*retained["assets"],*combined["assets"]]
+        for ident,ids in retained.get("scenes",{}).items():
+            combined["scenes"][ident]=list(dict.fromkeys(combined["scenes"].get(ident,[])+ids))
+        current_sources={row.get("source_id") for row in combined["inspection_reports"]}
+        combined["inspection_reports"]+= [row for row in retained.get("inspection_reports",[]) if row.get("source_id") not in current_sources]
+        combined["source_observations_retained"]=True
     api=MediaAPI(directory.parent/"gemini")
     expected=sum(len(s["narration"].split()) for s in script["scenes"])/165*60
     supplied=sum(a.get("duration_seconds",0) for a in yt["assets"])
     direct={"summary":{}}
-    if supplied<expected*.35:
+    if supplied<expected*.35 or os.getenv("OPEN_FOOTAGE_ALWAYS_RESEARCH")=="true":
         direct=open_footage.discover(api,script,directory/"open-footage",
                                     max_reviews=int(os.getenv("OPEN_FOOTAGE_REVIEW_LIMIT","24")))
         combined["assets"]+=direct["assets"]
@@ -63,7 +99,7 @@ def discover(script,directory,urls=()):
         combined["inspection_reports"]+=direct.get("inspection_reports",[])
         for ident,ids in direct["scenes"].items():
             combined["scenes"].setdefault(ident,[]).extend(ids)
-    acquired=list(combined["assets"])
+    acquired=list({asset["id"]:asset for asset in combined["assets"]}.values())
     combined["selection_policy"]=VERSION
     combined["source_review_policy"]=REVIEW_POLICY
     combined["second_inspection"]=False

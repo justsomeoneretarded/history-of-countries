@@ -31,15 +31,38 @@ def apply_edit(draft,raw):
     for scene in result["scenes"]:scene["narration"]=found[scene["scene_id"]]
     return result
 
+
+def available_drafts():
+    return sorted(path.stem.removesuffix("-story") for path in (ROOT/"episodes").glob("*-story.json"))
+
+def load_draft(name,title,evidence):
+    if not isinstance(name,str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}",name) or name not in available_drafts():
+        raise PipelineError("Unknown director draft")
+    draft=copy.deepcopy(read_json(ROOT/"episodes"/(name+"-story.json")))
+    terms=draft.get("accepted_title_terms",[name.split("-")[0]])
+    if not any(str(term).casefold() in title.casefold() for term in terms):
+        raise PipelineError("This director draft belongs to another topic")
+    resolved={}
+    for alias,rule in draft.get("evidence_binding",{}).items():
+        matches=[source for source in evidence["sources"]
+            if (rule.get("title_contains") and rule["title_contains"].casefold() in source.get("title","").casefold())
+            or (rule.get("url_contains") and rule["url_contains"] in source.get("url",""))]
+        if not matches and rule.get("fallback_to_first"):matches=evidence["sources"][:1]
+        if not matches:raise PipelineError("The director draft has no matching source reference")
+        resolved[alias]=matches[0]["id"]
+    for scene in draft["scenes"]:
+        scene["source_ids"]=[resolved.get(ident,ident) for ident in scene["source_ids"]]
+    draft["title"]=title
+    return draft
+
 def write(api,title,brief,minutes,evidence,directory,name):
     from .director_script import script_metrics,SPEECH_STYLE
-    if name!="ethiopia" or "ethiop" not in title.casefold():raise PipelineError("The Ethiopia director draft belongs only to Ethiopia")
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    draft=read_json(ROOT/"episodes/ethiopia-story.json");draft["title"]=title
+    draft=load_draft(name,title,evidence)
     target=sum(len(s["narration"].split()) for s in draft["scenes"])
     runtime_upper=round(minutes*float(os.getenv("SCRIPT_TARGET_WPM","160"))*1.1)
-    if target>runtime_upper:raise PipelineError("The complete Ethiopia draft exceeds this requested duration; use the title/brief writer for a shorter film")
-    signature=key("spoken-director-edit-v2-story-stakes",draft,brief,minutes,runtime_upper,SPEECH_STYLE,os.getenv("GEMINI_EDITOR_MODEL","gemini-3.5-flash-lite"))
+    if target>runtime_upper:raise PipelineError("The complete director draft exceeds this requested duration; use the title/brief writer for a shorter film")
+    signature=key("spoken-director-edit-v3-concrete-causal-story",draft,brief,minutes,runtime_upper,SPEECH_STYLE,os.getenv("GEMINI_EDITOR_MODEL","gemini-3.5-flash-lite"))
     path=directory/"script.json"
     if path.exists():
         cached=read_json(path)
@@ -51,10 +74,10 @@ def write(api,title,brief,minutes,evidence,directory,name):
     instruction=(
       "You are a documentary dialogue editor. Polish this ORIGINAL director's draft for an attentive, natural human narrator. "
       "Preserve every scene ID and scene order. Return the entire narration of every scene, even when unchanged. "
-       "Preserve supported claims, qualifications, chronology, named people and the November 2022 endpoint. Add no facts or quotations. "
-      "Preserve concrete incidents such as soldiers making a visiting general try their food and water; never replace them with a generic summary of unrest. "
+        "Preserve supported claims, qualifications, chronology, named people and the specified endpoint. Add no facts or quotations. "
+       "Preserve concrete incidents, decisions and material constraints; never replace them with generic summaries. "
       "Keep the opening concrete and immediate: an army's expectation collides with what happens. Raise a question the ending actually answers. "
-       "Make the middle move through choices and consequences, with clear transitions across centuries. "
+        "Make the middle escalate through choices, consequences and reversals, with clear transitions through time. "
       "Give each passage a fresh development: someone wants something, meets an obstacle, chooses, and changes another person's situation. "
       "Improve weak passages substantively; returning every sentence unchanged is only appropriate if no better spoken version exists. "
       "Remove repeated statements about unity, legitimacy or authority when the previous passage already made the point. "
@@ -66,6 +89,7 @@ def write(api,title,brief,minutes,evidence,directory,name):
       "Keep the final line decisive and specific; no subscription request, channel names, chapter announcements, source codes or 'in conclusion'. "
       f"Keep total length within 8 percent of {target} words and never exceed {runtime_upper} words; each chapter stays below 450. "
       "Return only the JSON narration edit. This is an editorial pass, not a new historical-review workflow.")
+    instruction+="\nEpisode direction: "+" ".join(draft.get("editorial_direction",[]))
     accepted=draft;mode="original_director_draft";error=None
     try:
         raw=api.text(instruction,{"brief":brief,"draft":draft},shape,max_output=14000,

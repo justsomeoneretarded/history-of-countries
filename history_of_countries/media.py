@@ -1,5 +1,6 @@
 """Relevant archive selection, Commons discovery and optional YouTube excerpts."""
 from pathlib import Path
+import os
 import html
 import hashlib
 import re
@@ -187,7 +188,20 @@ def topic_context_images(script,directory):
 
 def build(script,directory,use_youtube=True,youtube_urls=(),fetch=True):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    previous=read_json(directory/"media.json") if os.getenv("RETAIN_REVIEWED_MEDIA")=="true" and (directory/"media.json").exists() else None
     result=catalog(script,directory,fetch=fetch)
+    if previous:
+        retained=[]
+        for asset in previous.get("assets",[]):
+            try:
+                local=Path(asset["path"]).resolve()
+                roots=(directory.resolve(),(ROOT/"assets").resolve())
+                if (any(local.is_relative_to(root) for root in roots) and local.is_file()
+                    and hashlib.sha256(local.read_bytes()).hexdigest()==asset.get("sha256")):
+                    retained.append(asset)
+            except (OSError,KeyError,TypeError,ValueError):continue
+        _merge(result,{"assets":retained,"scenes":{str(scene["scene_id"]):[a["id"] for a in retained] for scene in script["scenes"]},"provider_status":[]})
+
     if fetch:
         _merge(result,topic_image(script,directory))
         _merge(result,curated(script,directory))

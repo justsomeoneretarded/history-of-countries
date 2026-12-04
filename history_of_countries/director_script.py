@@ -18,6 +18,7 @@ from requests import RequestException
 
 from .core import ROOT, PipelineError, duration, key, read_json, save_json
 from .gemini import QuotaDeferred
+from .editorial_story import available_drafts
 from .voices import ALL_VOICES,canonical_voice,target_word_rate
 from .media_api import MediaAPI, portable_schema
 from .script import BANNED, CHAPTERS, normalize_script, scene_schema, validate
@@ -767,7 +768,7 @@ def audition(api, script, directory):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--draft", choices=["ethiopia"], default=None)
+    parser.add_argument("--draft", choices=available_drafts(), default=None)
     parser.add_argument("--stage", choices=["all", "plan", "audition", "voice"], default="all")
     parser.add_argument("--work", type=Path, default=ROOT / "work" / "countries")
     parser.add_argument("--title", default=os.getenv("VIDEO_TITLE", "The Entire History of Ethiopia"))

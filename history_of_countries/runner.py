@@ -7,6 +7,7 @@ import shutil
 from .core import ROOT,PipelineError,read_json,save_json,ffmpeg,duration,key
 from .gemini import QuotaDeferred
 from .media_api import MediaAPI
+from .editorial_story import available_drafts
 from .voices import ALL_VOICES,canonical_voice,target_word_rate
 from . import director_script,bootstrap,media,planning,editing,packaging,quality,sourcing
 from .audio_edit import mix
@@ -26,7 +27,10 @@ def validate_request(raw):
     if type(request["youtube"]) is not bool:raise PipelineError("youtube must be true or false")
     if request["phase"] not in {"full","preview","voice"}:raise PipelineError("Choose full, preview or voice")
     if not isinstance(request["youtube_urls"],list) or len(request["youtube_urls"])>8:raise PipelineError("Supply at most eight YouTube URLs")
-    if request["editorial_draft"] not in {None,"ethiopia"}:raise PipelineError("Unknown editorial draft")
+    if request["editorial_draft"] is not None and request["editorial_draft"] not in available_drafts():raise PipelineError("Unknown editorial draft")
+    if type(request.get("preview_scene_count",3)) is not int or not 1<=request.get("preview_scene_count",3)<=150:raise PipelineError("Preview scene count must be 1 to 150")
+    for field in ("preview_full_research","retain_reviewed_media","broaden_sources"):
+        if field in request and type(request[field]) is not bool:raise PipelineError(field+" must be true or false")
     for url in request["youtube_urls"]:media.youtube.video_id(url)
     return request
 
@@ -219,6 +223,8 @@ def apply_visual_notes(catalogue,notes):
 
 def run(request,work,output):
     request=validate_request(request);work=Path(work);output=Path(output)
+    os.environ["RETAIN_REVIEWED_MEDIA"]=str(request.get("retain_reviewed_media",False)).lower()
+    os.environ["OPEN_FOOTAGE_ALWAYS_RESEARCH"]=str(request.get("broaden_sources",False)).lower()
     work.mkdir(parents=True,exist_ok=True);output.mkdir(parents=True,exist_ok=True)
     os.environ.setdefault("GEMINI_SCHEMA_MODE","prompt")
     os.environ.setdefault("GEMINI_MODEL",os.getenv("GEMINI_WRITER_MODEL","gemini-3.1-flash-lite"))
@@ -234,7 +240,7 @@ def run(request,work,output):
         raise PipelineError("Writing or narration failed; see checkpoint failure.json")
     script=read_json(work/"script.json")
     if request["phase"]!="voice":
-        media_script={**script,"scenes":script["scenes"][:3]} if request["phase"]=="preview" else script
+        media_script={**script,"scenes":script["scenes"][:request.get("preview_scene_count",3)]} if request["phase"]=="preview" and not request.get("preview_full_research",False) else script
         bootstrap.ensure(script["title"]+" "+script.get("summary",""))
         catalogue=media.build(media_script,work/"media",use_youtube=request["youtube"],youtube_urls=request["youtube_urls"])
         catalogue=apply_visual_notes(catalogue,request.get("visual_notes",[]))
@@ -280,7 +286,7 @@ def run(request,work,output):
         print("NARRATION_MASTER "+json.dumps(report),flush=True)
         return audio
     if request["phase"]=="preview":
-        selected={s["scene_id"] for s in script["scenes"][:3]}
+        selected={s["scene_id"] for s in script["scenes"][:request.get("preview_scene_count",3)]}
         script={**script,"scenes":[s for s in script["scenes"] if s["scene_id"] in selected]}
         speech={**speech,"scenes":[s for s in speech["scenes"] if s["scene_id"] in selected]}
     return render(script,speech,catalogue,work,output,"cinematic" if request["phase"]=="full" else "preview",
