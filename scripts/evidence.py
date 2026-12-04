@@ -15,7 +15,7 @@ if path.exists():
 path=work/"media/media.json"
 if path.exists():
     data=json.loads(path.read_text())
-    print("COUNTRIES_MEDIA "+json.dumps({"assets":[{k:a.get(k) for k in ("id","subject","provider","license","medium","duration_seconds")} for a in data["assets"]],
+    print("COUNTRIES_MEDIA "+json.dumps({"assets":[{k:a.get(k) for k in ("id","subject","provider","creator","source_url","original_source_url","medium","duration_seconds","derived_from_video","footage_presentation","editorial_observation")} for a in data["assets"]],
       "coverage":data["scenes"],"provider_status":data.get("provider_status",[])},ensure_ascii=False))
 path=output/"timeline.json"
 if path.exists():

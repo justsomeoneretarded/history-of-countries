@@ -200,7 +200,7 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
       "frame_size":[width,height],
       "date_only_overlay":True,"shots":len(shots),
       "video_continuity":"Consecutive footage cuts use increasing source offsets"})
-    if api is not None and full:
+    if api is not None:
         from .listening import review as listen
         listen(api,final,speech,script,work,output)
     if full and not sourcing_report["passed"]:
