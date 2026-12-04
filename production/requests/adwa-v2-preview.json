@@ -11,7 +11,7 @@
   "phase": "preview",
   "review_cut": false,
   "editorial_draft": "adwa-v2",
-  "purpose": "Tasks 1, 2 and 4 only: broaden the footage library, improve the causal spoken story, and inspect a six-scene Orus comparison preview before the full export. Retain first source observations and local media across the editorial rewrite. Downloader transport is unchanged.",
+  "purpose": "Tasks 1, 2 and 4 only: broaden the footage library, improve the causal spoken story, and inspect a six-scene Orus comparison preview before the full export. Retain first source observations and local media across the editorial rewrite. Downloader transport is unchanged. Revision 2: reduce the film-wide variety preference so it cannot overwhelm relevant content in the local fallback.",
   "resume_run": "47291616757",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",

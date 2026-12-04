@@ -121,12 +121,13 @@ def _local_order(script,media,speech):
                     ratio=asset.get("width",0)/asset["height"]/(16/9)
                     if ratio>0:value+=.5*min(ratio,1/ratio)
                 family=asset.get("derived_from_video") or aid
-                value-=min(24,2*global_uses.get(family,0))
+                value-=min(max(0,value)*.35,2*global_uses.get(family,0))
                 value-=2*sequence.count(aid)
                 if sequence and aid==sequence[-1]:value-=4
                 return value
             chosen=max(allowed,key=score)
             sequence.append(chosen)
+        for chosen in sequence:
             family=records[chosen].get("derived_from_video") or chosen
             global_uses[family]=global_uses.get(family,0)+1
         result[ident]=sequence

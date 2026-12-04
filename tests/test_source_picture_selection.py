@@ -76,8 +76,10 @@ def test_large_catalogue_still_reaches_gemini_and_its_relevant_photo_is_honored(
             assert len(instruction)+len(encoded)<120000
             assert "DUPLICATED_NARRATION_CONTEXT" not in encoded
             assert len(payload["media"])==121
+            chosen=next(item["id"] for item in payload["media"] if item["subject"]=="Visible company office 0")
+            assert all(chosen in row["allowed_asset_ids"] for row in payload["scenes"])
             return {"scenes":[{"scene_id":row["scene_id"],
-                "asset_ids":[row["allowed_asset_ids"][0]]*len(row["shot_cues"])} for row in payload["scenes"]]}
+                "asset_ids":[chosen]*len(row["shot_cues"])} for row in payload["scenes"]]}
     api=API()
     shots,board=planning.make(api,{"title":"An investor","scenes":scenes},speech,media,tmp_path)
     assert api.calls>=1 and board["mode"]=="Gemini_spoken_cue_media_order"
