@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 import shutil
-from .core import ROOT,PipelineError,read_json,save_json,ffmpeg,duration
+from .core import ROOT,PipelineError,read_json,save_json,ffmpeg,duration,key
 from .gemini import QuotaDeferred
 from .media_api import MediaAPI,VOICES
 from . import director_script,bootstrap,media,planning,editing,packaging,quality,sourcing
@@ -27,6 +27,20 @@ def validate_request(raw):
     if request["editorial_draft"] not in {None,"ethiopia"}:raise PipelineError("Unknown editorial draft")
     for url in request["youtube_urls"]:media.youtube.video_id(url)
     return request
+
+def director_intent(request,work,script,catalog):
+    """Keep explicit corrections on checkpoints for the same accepted story."""
+    path=Path(work)/"director-corrections.json"
+    if "shot_replacements" in request:
+        replacements=request["shot_replacements"]
+        save_json(path,{"script_fingerprint":key(script),"shot_replacements":replacements})
+        return replacements
+    if not path.exists():return {}
+    saved=read_json(path)
+    if saved.get("script_fingerprint")!=key(script):return {}
+    available={asset["id"] for asset in catalog["assets"]}
+    return {source:targets for source,targets in saved.get("shot_replacements",{}).items()
+        if source in available and all(target in available for target in ([targets] if isinstance(targets,str) else targets))}
 
 def apply_director_replacements(script,speech,catalog,storyboard,replacements,fps=30):
     """Recompile explicit finished-film corrections against the approved library."""
@@ -63,7 +77,7 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
     work=Path(work);directory=work/"simple-render";directory.mkdir(parents=True,exist_ok=True)
     shots,storyboard=planning.make(api,script,speech,catalog,work)
     directed,revised=apply_director_replacements(script,speech,catalog,storyboard,
-        (request or {}).get("shot_replacements"),fps=editing.PROFILES[profile][2])
+        director_intent(request or {},work,script,catalog),fps=editing.PROFILES[profile][2])
     if directed is not None:
         shots,storyboard=directed,revised
         print("DIRECTOR_REPLACEMENTS "+json.dumps(storyboard["director_replacements"]),flush=True)

@@ -51,7 +51,7 @@ def restore(media_only=False):
     source=Path("work/footage-restore" if media_only else "work/restore");destination=Path("work/countries")
     destination.mkdir(parents=True,exist_ok=True)
     names=["script.json","script.txt","research.json","request.json","style-profile.json",
-      "writing-metrics.json","editorial-writing.json","narration-metrics.json","directed-packaging.json","thumbnail-choice.json","speech","director-chapters","voice-auditions"]
+      "writing-metrics.json","editorial-writing.json","narration-metrics.json","directed-packaging.json","thumbnail-choice.json","director-corrections.json","speech","director-chapters","voice-auditions"]
     if os.getenv("RESUME_ARTIFACT") in {"countries-checkpoint","footage-research"}:
         names+=["gemini","media"]
     if os.getenv("RESUME_ARTIFACT")=="countries-checkpoint":

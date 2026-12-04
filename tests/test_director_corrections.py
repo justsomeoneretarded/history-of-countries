@@ -18,3 +18,23 @@ def test_director_corrections_keep_all_frames_and_do_not_loop_a_short_clip():
     assert len(revised["director_replacements"])==3
     assert board["scenes"][0]["asset_ids"]==["bad"]
     assert catalog["scenes"]["1"]==["bad","good-still"]
+
+def test_director_intent_survives_a_checkpoint_without_applying_to_a_new_story(tmp_path,monkeypatch):
+    from history_of_countries.runner import director_intent
+    from history_of_countries.core import save_json
+    from scripts import request
+    monkeypatch.chdir(tmp_path);monkeypatch.setenv("RESUME_ARTIFACT","countries-checkpoint")
+    script={"title":"Any subject","scenes":[{"scene_id":1,"narration":"The army advances."}]}
+    catalog={"assets":[{"id":"bad"},{"id":"good"}]}
+    work=tmp_path/"work/countries";work.mkdir(parents=True)
+    assert director_intent({"shot_replacements":{"bad":"good"}},work,script,catalog)=={"bad":"good"}
+    source=tmp_path/"work/restore";source.mkdir()
+    import shutil
+    shutil.copy2(work/"director-corrections.json",source/"director-corrections.json")
+    (work/"director-corrections.json").unlink()
+    save_json("work/input.json",{"title":"Any subject"})
+    request.restore()
+    assert director_intent({},work,script,catalog)=={"bad":"good"}
+    assert director_intent({},work,{"title":"A different story"},catalog)=={}
+    assert director_intent({},work,script,{"assets":[{"id":"bad"}]})=={}
+    assert director_intent({"shot_replacements":{}},work,script,catalog)=={}
