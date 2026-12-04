@@ -38,3 +38,22 @@ def test_director_intent_survives_a_checkpoint_without_applying_to_a_new_story(t
     assert director_intent({},work,{"title":"A different story"},catalog)=={}
     assert director_intent({},work,script,{"assets":[{"id":"bad"}]})=={}
     assert director_intent({"shot_replacements":{}},work,script,catalog)=={}
+
+def test_reviewed_same_story_cut_is_reused_for_a_targeted_correction(tmp_path,monkeypatch):
+    from history_of_countries.runner import picture_plan
+    from history_of_countries.core import key,save_json
+    from history_of_countries import planning
+    script={"title":"Any campaign","scenes":[{"scene_id":1,"chapter":"Roots","date_label":"1896","narration":"The army advances."}]}
+    speech={"scenes":[{"scene_id":1,"duration":6,"words":[]}]}
+    catalog={"assets":[{"id":"photo","medium":"photo"}],"scenes":{"1":["photo"]}}
+    save_json(tmp_path/"storyboard.json",{"script_fingerprint":key(script),
+        "mode":"Gemini_spoken_cue_media_order","model_error":None,
+        "scenes":[{"scene_id":"1","asset_ids":["photo"]}]})
+    calls=[]
+    def fresh(*args,**kwargs):calls.append(True);return [],{"mode":"fresh"}
+    monkeypatch.setattr(planning,"make",fresh)
+    shots,board=picture_plan(None,script,speech,catalog,tmp_path,{"shot_replacements":{"photo":"photo"}},"cinematic")
+    assert shots and not calls
+    changed={**script,"title":"Another story"}
+    picture_plan(None,changed,speech,catalog,tmp_path,{"shot_replacements":{"photo":"photo"}},"cinematic")
+    assert calls==[True]

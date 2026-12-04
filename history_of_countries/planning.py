@@ -1,4 +1,4 @@
-"""Simple asset ordering with an optional single compact Gemini planning call."""
+"""Simple asset ordering with bounded Gemini planning batches."""
 from pathlib import Path
 import math
 import json
@@ -250,7 +250,7 @@ def make(api,script,speech,media,directory):
                 except PipelineError:
                     print("Shot ordering uses the current local catalogue: "+failure,flush=True)
             else:print("Shot ordering uses the current local catalogue: "+failure,flush=True)
-    result={"fingerprint":fingerprint,"visual_mode":media.get("visual_mode","footage_first"),"ranking_policy":"comparative_relevance_only","planning_batches":batch_count,"mode":mode,"model_error":failure,"repairs":repairs,
+    result={"fingerprint":fingerprint,"script_fingerprint":key(script),"visual_mode":media.get("visual_mode","footage_first"),"ranking_policy":"comparative_relevance_only","planning_batches":batch_count,"mode":mode,"model_error":failure,"repairs":repairs,
             "scenes":[{"scene_id":ident,"asset_ids":ids} for ident,ids in orders.items()]}
     save_json(path,result)
     return shots(script,speech,media,orders,prefer_planned=mode.startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first",respect_choices=True),{**result,"timing_policy":"reserve-planned-footage-v1"}

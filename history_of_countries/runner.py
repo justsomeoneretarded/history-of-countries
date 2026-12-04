@@ -28,6 +28,21 @@ def validate_request(raw):
     for url in request["youtube_urls"]:media.youtube.video_id(url)
     return request
 
+def picture_plan(api,script,speech,catalog,work,request,profile):
+    """Retain the reviewed cut for a targeted correction of the same story."""
+    path=Path(work)/"storyboard.json"
+    if request.get("shot_replacements") and path.exists():
+        saved=read_json(path)
+        if (saved.get("script_fingerprint")==key(script) and saved.get("mode","").startswith("Gemini")
+            and not saved.get("model_error")):
+            try:orders=planning.validate_order(saved,script,catalog)
+            except PipelineError:pass
+            else:
+                print("Reusing the reviewed Gemini picture plan for explicit director corrections.",flush=True)
+                return planning.shots(script,speech,catalog,orders,fps=editing.PROFILES[profile][2],
+                    prefer_planned=True,motion_first=True,respect_choices=True),saved
+    return planning.make(api,script,speech,catalog,work)
+
 def director_intent(request,work,script,catalog):
     """Keep explicit corrections on checkpoints for the same accepted story."""
     path=Path(work)/"director-corrections.json"
@@ -75,7 +90,7 @@ def apply_director_replacements(script,speech,catalog,storyboard,replacements,fp
 def render(script,speech,catalog,work,output,profile,api=None,full_script=None,request=None):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     work=Path(work);directory=work/"simple-render";directory.mkdir(parents=True,exist_ok=True)
-    shots,storyboard=planning.make(api,script,speech,catalog,work)
+    shots,storyboard=picture_plan(api,script,speech,catalog,work,request or {},profile)
     directed,revised=apply_director_replacements(script,speech,catalog,storyboard,
         director_intent(request or {},work,script,catalog),fps=editing.PROFILES[profile][2])
     if directed is not None:

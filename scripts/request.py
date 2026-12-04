@@ -64,6 +64,13 @@ def restore(media_only=False):
         path=source/name
         if path.is_dir():shutil.copytree(path,destination/name,dirs_exist_ok=True)
         elif path.is_file():shutil.copy2(path,destination/name)
+    if not media_only:
+        accepted_script=source/"script.json";accepted_board=destination/"storyboard.json";progress=source/"progress.json"
+        if accepted_script.exists() and accepted_board.exists() and progress.exists():
+            status=json.loads(progress.read_text());board=json.loads(accepted_board.read_text())
+            if status.get("complete") is True and not board.get("script_fingerprint"):
+                board["script_fingerprint"]=key(json.loads(accepted_script.read_text()))
+                save_json(accepted_board,board)
     # Workflow dispatch does not require the caller to know how the accepted
     # story was written. Recover its draft mode only for unchanged story inputs.
     if not media_only and request.get("editorial_draft") is None:
