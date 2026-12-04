@@ -8,6 +8,7 @@ description = "Simple Gemini-narrated history videos using licensed images and f
 requires-python = ">=3.11,<3.13"
 dependencies = ["requests>=2.32,<3", "Pillow>=11,<12", "numpy>=1.26,<2", "scipy>=1.11,<2", "soundfile>=0.12,<1", "google-genai>=1.50,<2", "cairocffi>=1.7,<2", "yt-dlp[default]>=2026.1.1", "bgutil-ytdlp-pot-provider>=2.0", "PySocks>=1.7,<2"]
 [project.optional-dependencies]
+voice = ["chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox.git@5de7a54aa4e5e2baadb0182dde554908b48b85c2"]
 alignment = ["faster-whisper>=1.2,<2", "av>=16,<17"]
 test = ["pytest>=8,<9", "PyYAML>=6,<7"]
 [project.scripts]

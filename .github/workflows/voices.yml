@@ -1,0 +1,143 @@
+name: Compare narrator voices
+on:
+  push:
+    branches: [main]
+    paths: ['production/voice-tests/*.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: countries-narrator-comparison
+  cancel-in-progress: false
+env:
+  PYTHONUNBUFFERED: '1'
+  HF_HUB_DISABLE_XET: '1'
+  HF_HOME: '${{ github.workspace }}/work/models/huggingface'
+  TTS_THREADS: '2'
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/bootstrap_media.py
+      - run: python -m pip install -e '.[test]'
+      - run: python -m compileall -q history_of_countries scripts tests
+      - run: python -m pytest -q
+  reference:
+    needs: checks
+    strategy:
+      fail-fast: false
+      matrix:
+        voice: [Warguy, Kit Laser, Female]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      BENCHMARK_VOICE: '${{ matrix.voice }}'
+      TTS_MODEL: original
+      VOICE_TAKES: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python scripts/bootstrap_media.py
+      - uses: actions/cache@v4
+        with:
+          path: work/models
+          key: countries-custom-voices-original-v1
+      - name: Install the same original CPU model used by Top10
+        run: |
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e '.[alignment,voice]'
+      - name: Record and verify the imported custom voice
+        run: python scripts/voice_benchmark.py custom
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 'voice-sample-${{ matrix.voice }}'
+          path: output/voice-comparison
+          retention-days: 90
+          if-no-files-found: warn
+  gemini:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GEMINI_SCHEMA_MODE: prompt
+      GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+      GEMINI_INTERVAL_SECONDS: '65'
+      GEMINI_TTS_REQUEST_BUDGET: '16'
+      GEMINI_TEXT_REQUEST_BUDGET: '4'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python scripts/bootstrap_media.py
+      - run: python -m pip install -e '.[alignment]'
+      - uses: actions/cache@v4
+        with:
+          path: work/models
+          key: countries-whisper-en-v2
+          restore-keys: countries-whisper-base-en-v1
+      - name: Record five stock voices and one designed Gemini narrator
+        env:
+          GEMINI_API_KEY: '${{ secrets.gemini_api_key }}'
+        run: python scripts/voice_benchmark.py gemini
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-sample-gemini
+          path: output/voice-comparison
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-benchmark-checkpoint
+          path: work/voice-benchmark
+          retention-days: 30
+          if-no-files-found: warn
+  compare:
+    needs: [reference, gemini]
+    if: always() && needs.gemini.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GEMINI_SCHEMA_MODE: prompt
+      GEMINI_AUDIO_REVIEW_MODEL: gemini-3.5-flash-lite
+      GEMINI_INTERVAL_SECONDS: '65'
+      GEMINI_TEXT_REQUEST_BUDGET: '24'
+      GEMINI_INPUT_TOKEN_BUDGET: '40000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python scripts/bootstrap_media.py
+      - run: python -m pip install -e .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: voice-sample-*
+          merge-multiple: true
+          path: output/voice-comparison
+      - name: Listen anonymously and compare provider finalists in both orders
+        env:
+          GEMINI_API_KEY: '${{ secrets.gemini_api_key }}'
+        run: python scripts/voice_benchmark.py review
+      - name: Publish the actual matched recordings and selection evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: narrator-comparison
+          path: output/voice-comparison
+          retention-days: 90
+          if-no-files-found: warn

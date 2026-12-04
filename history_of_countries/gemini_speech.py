@@ -17,7 +17,9 @@ def name_vocabulary(scenes):
 
 def produce(api,script,voice,directory):
  directory.mkdir(parents=True,exist_ok=True)
- identity=key('gemini-speech-v3-mastered',script,voice,os.getenv('GEMINI_TTS_MODEL','gemini-3.8-flash-tts'),os.getenv('GEMINI_SPEECH_STYLE','default'))
+ identity=key('chapter-speech-v4-provider-aware',script,voice,getattr(api,'cache_identity',{
+  'provider':'Gemini','model':os.getenv('GEMINI_TTS_MODEL','gemini-3.8-flash-tts'),
+  'style':os.getenv('GEMINI_SPEECH_STYLE','default')}))
  index=directory/'speech.json'
  if index.exists():
   old=read_json(index)
@@ -26,7 +28,9 @@ def produce(api,script,voice,directory):
  recognizer=WhisperModel(os.getenv('WHISPER_MODEL','base.en'),device='cpu',compute_type='int8',cpu_threads=2,download_root=os.getenv('HF_HOME',str(directory.parent/'models'))+'/whisper')
  results=[];backup_recognizer=None
  for chapter in CHAPTERS:
-  scenes=[s for s in script['scenes'] if s['chapter']==chapter];text=' '.join(s['narration'] for s in scenes)
+  scenes=[s for s in script['scenes'] if s['chapter']==chapter]
+  if not scenes:continue
+  text=' '.join(s['narration'] for s in scenes)
   if len(text.split())>450:raise PipelineError('Chapter exceeds bounded TTS intake (450 words); reduce runtime')
   vocabulary=name_vocabulary(scenes)
   signature=key(identity,chapter,text);audio=directory/(signature+'.wav');checkpoint=directory/(signature+'.json')
@@ -60,8 +64,9 @@ def produce(api,script,voice,directory):
    target=directory/f'scene-{scene["scene_id"]}-{signature}.wav'
    if not target.exists():ffmpeg('-ss',str(start),'-i',mastered,'-t',str(end-start),'-ar','24000','-ac','1','-c:a','pcm_s16le',target)
    words=[{**w,'start':max(0,w['start']-start),'end':min(end-start,max(.02,w['end']-start))} for w in record['words'][cursor:endword]]
-   results.append({'scene_id':scene['scene_id'],'audio':target.name,'duration':duration(target),'words':words,'captions':caption_groups(words),'verification':record['verification'],'generation_seconds':record['generation_seconds'],'provider':'Gemini','model':record['model']})
+   results.append({'scene_id':scene['scene_id'],'audio':target.name,'duration':duration(target),'words':words,'captions':caption_groups(words),'verification':record['verification'],'generation_seconds':record['generation_seconds'],'provider':record.get('provider','Gemini'),'model':record['model']})
    start=end;cursor=endword
  models=sorted({s["model"] for s in results})
- final={'fingerprint':identity,'voice':voice,'provider':'Gemini','model':models[0] if len(models)==1 else 'mixed_Gemini_TTS','models_used':models,'scenes':results}
+ providers=sorted({s['provider'] for s in results})
+ final={'fingerprint':identity,'voice':voice,'provider':providers[0] if len(providers)==1 else 'mixed_providers','model':models[0] if len(models)==1 else 'mixed_Gemini_TTS','models_used':models,'scenes':results}
  save_json(index,final);return final

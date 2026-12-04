@@ -1,0 +1,24 @@
+{
+  "source_repository": "justsomeoneretarded/Top10-Movies",
+  "source_commit": "621ca34381a0c83db2a82e4c81e5b1767a7a6ff0",
+  "backend": "Chatterbox Original",
+  "backend_revision": "5de7a54aa4e5e2baadb0182dde554908b48b85c2",
+  "references": [
+    {
+      "path": "assets/voices/female.ogg",
+      "git_blob_sha": "6b47d1dd9b3b7c991d558d2828821f0d92a83bd3",
+      "bytes": 30972
+    },
+    {
+      "path": "assets/voices/kit-laser.ogg",
+      "git_blob_sha": "dbb96beed6cfe6bb555f062051731d7c7187c9f1",
+      "bytes": 31055
+    },
+    {
+      "path": "assets/voices/warguy.ogg",
+      "git_blob_sha": "5521456fcf105b9a5c6bf569bb2c46b6d8f8c345",
+      "bytes": 32473
+    }
+  ],
+  "copy_scope": "Exact reference bytes; generic original-model synthesis and complete-phrase logic ported from movie_pipeline/voice.py. No movie research or countdown behavior imported."
+}

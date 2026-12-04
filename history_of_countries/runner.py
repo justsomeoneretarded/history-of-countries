@@ -6,7 +6,8 @@ import os
 import shutil
 from .core import ROOT,PipelineError,read_json,save_json,ffmpeg,duration,key
 from .gemini import QuotaDeferred
-from .media_api import MediaAPI,VOICES
+from .media_api import MediaAPI
+from .voices import canonical_voice
 from . import director_script,bootstrap,media,planning,editing,packaging,quality,sourcing
 from .audio_edit import mix
 from .director_sound import compose
@@ -18,7 +19,7 @@ def validate_request(raw):
     request={"title":"The Entire History of Ethiopia","brief":DEFAULT_BRIEF,"voice":"Charon","minutes":8.75,"youtube":True,"youtube_urls":[],"phase":"full","editorial_draft":None,"review_cut":False,**raw}
     if not isinstance(request["title"],str) or not 1<=len(request["title"].strip())<=200:raise PipelineError("Supply a title of 1–200 characters")
     if not isinstance(request["brief"],str) or not 1<=len(request["brief"].strip())<=6000:raise PipelineError("Supply a brief of 1–6000 characters")
-    if request["voice"] not in (*VOICES,"auto"):raise PipelineError("Choose a supported Gemini voice")
+    request["voice"]=canonical_voice(request["voice"])
     if type(request["minutes"]) not in (int,float) or not .5<=request["minutes"]<=10:raise PipelineError("Choose 0.5–10 minutes")
     if type(request["review_cut"]) is not bool:raise PipelineError("review_cut must be true or false")
     if type(request["youtube"]) is not bool:raise PipelineError("youtube must be true or false")

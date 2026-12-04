@@ -15,9 +15,9 @@ on:
         required: true
         type: string
       voice:
-        description: Gemini narrator
+        description: Narrator; auto uses the comparison winner and whole-episode fallback
         type: choice
-        options: [Charon, Puck, Kore, Fenrir, Orus, Aoede, auto]
+        options: [auto, Warguy, Kit Laser, Female, Puck, Algieba, Iapetus, Orus, Charon, Kore, Fenrir, Aoede]
         default: Charon
       minutes:
         description: Target duration, 0.5 to 10 minutes
@@ -80,6 +80,7 @@ jobs:
     timeout-minutes: 240
     env:
       PYTHONUNBUFFERED: '1'
+      TTS_THREADS: '2'
       HF_HUB_DISABLE_XET: '1'
       HF_HOME: ${{ github.workspace }}/work/models/huggingface
       GEMINI_SCHEMA_MODE: prompt
@@ -115,6 +116,11 @@ jobs:
         run: python -m pytest -q
       - name: Read the title and brief
         run: python scripts/request.py configure
+      - name: Install the imported reference-voice backend when needed
+        if: env.NARRATION_NEEDS_CUSTOM == 'true'
+        run: |
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e '.[voice]'
       - uses: actions/cache@v4
         with:
           path: work/models

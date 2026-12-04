@@ -18,6 +18,7 @@ from requests import RequestException
 
 from .core import ROOT, PipelineError, duration, key, read_json, save_json
 from .gemini import QuotaDeferred
+from .voices import ALL_VOICES,canonical_voice
 from .media_api import MediaAPI, portable_schema
 from .script import BANNED, CHAPTERS, normalize_script, scene_schema, validate
 
@@ -772,7 +773,7 @@ def main(argv=None):
     parser.add_argument("--title", default=os.getenv("VIDEO_TITLE", "The Entire History of Ethiopia"))
     parser.add_argument("--brief", default=os.getenv("VIDEO_BRIEF", "How Ethiopia built powerful kingdoms, defeated an invading empire, and struggled over who should hold power at home. Connect ancient Aksum to the2022 Pretoria agreement. A coherent history across centuries, not just a battle documentary."))
     parser.add_argument("--minutes", type=float, default=float(os.getenv("VIDEO_MINUTES", "8.75")))
-    parser.add_argument("--voice", choices=["auto", "Puck", "Charon", "Kore", "Fenrir", "Orus", "Aoede"], default=os.getenv("NARRATOR", "auto"))
+    parser.add_argument("--voice", type=canonical_voice, choices=list(ALL_VOICES), default=os.getenv("NARRATOR", "auto"))
     args = parser.parse_args(argv)
     args.work.mkdir(parents=True, exist_ok=True)
     try:
@@ -796,15 +797,14 @@ def main(argv=None):
             else:
                 write(api, args.title, args.brief, args.minutes, evidence, args.work)
         script = read_json(args.work / "script.json")
-        if args.stage == "audition" or (args.stage == "all" and args.voice == "auto"):
+        if args.stage == "audition":
             audition(api, script, args.work / "voice-auditions")
         if args.stage in ("all", "voice"):
-            from .gemini_speech import produce
-            voice = args.voice if args.voice != "auto" else read_json(args.work / "voice-auditions" / "audition.json")["selected_voice"]
-            os.environ["GEMINI_SPEECH_STYLE"] = SPEECH_STYLE
-            spoken = produce(api, script, voice, args.work / "speech")
+            from .narration import produce
+            spoken = produce(api, script, args.voice, args.work / "speech")
+            voice = spoken["voice"]
             seconds = sum(s["duration"] for s in spoken["scenes"])
-            measured = {"voice": voice, "narration_seconds": seconds, "words_per_minute": script["word_count"] * 60 / seconds, "target_seconds": args.minutes * 60, "reference_seconds": 525.58, "runtime_within_10_percent_of_target": .9 * args.minutes * 60 <= seconds <= 1.1 * args.minutes * 60, "time_stretch_applied": False}
+            measured = {"voice": voice, "provider": spoken["provider"], "models_used": spoken["models_used"], "selection": spoken.get("selection"), "narration_seconds": seconds, "words_per_minute": script["word_count"] * 60 / seconds, "target_seconds": args.minutes * 60, "reference_seconds": 525.58, "runtime_within_10_percent_of_target": .9 * args.minutes * 60 <= seconds <= 1.1 * args.minutes * 60, "time_stretch_applied": False}
             save_json(args.work / "narration-metrics.json", measured)
             print("NARRATION_METRICS " + json.dumps(measured), flush=True)
         (args.work / "failure.json").unlink(missing_ok=True)

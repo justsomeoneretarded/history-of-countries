@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "status": "pending_live_comparison",
+  "primary": "Charon",
+  "fallback": "Warguy",
+  "scope": "Temporary compatibility setting while matched actual recordings are being generated; not a measured ranking. The runner remains on explicit Charon until the comparison is completed."
+}

@@ -1,6 +1,6 @@
 """Gemini REST gateway: text direction and 3.8 TTS, shared pacing and checkpoints."""
 from __future__ import annotations
-import base64,copy,io,json,os,time,uuid,wave
+import base64,copy,io,json,os,re,time,uuid,wave
 from pathlib import Path
 import requests
 from .core import PipelineError,key,read_json,save_json
@@ -9,7 +9,7 @@ from .gemini import QuotaDeferred
 GEMMA_MODELS={'gemma-4-26b-a4b-it','gemma-4-31b-it'}
 TEXT_MODELS={'gemini-4-hydrogen','gemini-3.6-flash','gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'}|GEMMA_MODELS
 TTS_MODELS={'gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'}
-VOICES=('Puck','Charon','Kore','Fenrir','Orus','Aoede')
+from .voices import GEMINI_VOICES as VOICES
 STYLE='Original narrated history documentary. Conversational, brisk and articulate, with understated deadpan wit. Natural pauses. No trailer voice, no exaggerated accents. Treat suffering seriously. Read the supplied transcript exactly; do not add an introduction or closing.'
 
 class TransientAPIUnavailable(PipelineError):
@@ -142,14 +142,28 @@ class MediaAPI:
   raw=''.join(p.get('text','') for p in candidates[0]['content']['parts'] if not p.get('thought'))
   try:return json.loads(json_text(raw,model))
   except ValueError:raise PipelineError('Invalid Gemini structured output') from None
- def speech(self,text,voice,output,attempt=0):
-  if voice not in VOICES:raise PipelineError('Choose a supported Gemini voice')
+ def design_voice(self,prompt,directory):
+  """Create one project-persistent narrator using the documented REST Voices API."""
+  model="gemini-3.8-flash-tts"
+  body={"store":True,"voice":{"model":model,"type":"prompted",
+    "display_name":"History documentary narrator","gender":"male","language_code":"en-US",
+    "prompted":{"input":prompt}}}
+  result=self.request(model,"voices",body,"voice")
+  ident=result.get("id") or result.get("voice",{}).get("id")
+  if not isinstance(ident,str) or not re.fullmatch(r"voice_[A-Za-z0-9_-]{1,160}",ident):
+   raise PipelineError("Voice design returned no reusable voice ID")
+  data={"id":ident,"model":model,"prompt":prompt,"style":"",
+    "display_name":"Gemini custom","created_by":"Matched narration comparison"}
+  save_json(Path(directory)/"gemini-designed.json",data)
+  return data
+ def speech(self,text,voice,output,attempt=0,*,model=None,allow_fallback=True):
+  if voice not in VOICES and not re.fullmatch(r'voice_[A-Za-z0-9_-]{1,160}',str(voice)):raise PipelineError('Choose a supported Gemini voice')
   if not 1<=len(text.split())<=450:raise PipelineError('TTS chapter must contain 1–450 words')
-  model=os.getenv('GEMINI_TTS_MODEL','gemini-3.8-flash-tts')
+  model=model or os.getenv('GEMINI_TTS_MODEL','gemini-3.8-flash-tts')
   body={'model':model,'input':[{'type':'user_input','content':[{'type':'text','text':text,'annotations':[{'type':'speech_metadata','style':os.getenv('GEMINI_SPEECH_STYLE',STYLE)+(' Articulate every word carefully, including names and dates; keep a natural conversational rhythm.' if attempt else '')}]}]}],'response_format':{'type':'audio'},'generation_config':{'speech_config':[{'voice':voice}]},'store':False}
   try:result=self.request(model,'interactions',body,'speech')
   except QuotaDeferred:
-   if model!="gemini-3.8-flash-tts":raise
+   if not allow_fallback or model!="gemini-3.8-flash-tts":raise
    model="gemini-3.8-flash-lite-tts";body={**body,"model":model}
    print("Primary Gemini TTS free quota exhausted; using Gemini Flash Lite TTS with the same voice for this unrecorded chapter.",flush=True)
    result=self.request(model,'interactions',body,'speech')

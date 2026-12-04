@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "text": "Before sunrise, the Italian commanders had a problem. Their columns were supposed to arrive together. Instead, they were moving through unfamiliar hills, with no clear idea where the others had gone. A plan that looked tidy on paper was becoming a very different proposition on the ground. Across those hills, Emperor Menelik and Empress Taytu were preparing their own response. They needed supplies, cooperation, and commanders who could work together. Courage would matter. So would knowing which ridge your soldiers were actually standing on.\n\nThe consequences reached far beyond the battlefield. A victory could strengthen a ruler without settling every argument at home. A defeated government still had voters, rivals, and awkward questions to answer. The fighting might stop in a single day. Deciding what that day meant would take considerably longer.",
+  "purpose": "Compare all three exact imported Top10 Chatterbox Original references with five Gemini 3.8 stock voices and one designed Gemini narrator. Select one provider champion as default and the other as whole-episode fallback.",
+  "top10_commit": "621ca34381a0c83db2a82e4c81e5b1767a7a6ff0",
+  "custom_voices": [
+    "Warguy",
+    "Kit Laser",
+    "Female"
+  ],
+  "gemini_voices": [
+    "Puck",
+    "Algieba",
+    "Iapetus",
+    "Orus",
+    "Charon",
+    "Gemini custom"
+  ]
+}
