@@ -11,8 +11,8 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Apply targeted director corrections identified in the actual completed Adwa film. Keep the accepted script, Charon narration, reviewed Gemini base picture order and all unaffected shots. Reuse completed footage research and its existing first source reviews. Replace identified blank-source shots and unrelated modern presentation/fire visuals using already reviewed historical footage and actual historical images; preserve exact timings and finite source frames. No new source-clip inspection or script fact-review gate.",
-  "resume_run": "47079489226",
+  "purpose": "Correct specific finished-film problems found in the complete 121-shot sample review: unrelated interviews and fiction, source-only intertitles, conspicuous stock preview overlays and a conspiracy graphic. Use already reviewed Ethiopian archival footage and actual historical images; keep narration, speech timing, useful broad context and every unaffected picture. Source screening remains generous with no second clip inspection. Reuse the completed Gemini picture order and first source reviews; no new research or TTS.",
+  "resume_run": "47288873800",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
   "fresh_pictures": false,
@@ -95,6 +95,52 @@
     ],
     "archive-youtube-XQTREqK5KhM-59c6e836ee5de53167111dac": "youtube-Yk-_YFJwDH4-100000-145000",
     "frame-955df7339146a7988cf2bda7": "youtube-VY8PcUC3l_Y-7000-15000",
-    "archive-scm-410032-c4iforjune3kevinannettstewand-92d84a986a52df7950cf4e1b": "youtube-Yk-_YFJwDH4-100000-145000"
+    "archive-scm-410032-c4iforjune3kevinannettstewand-92d84a986a52df7950cf4e1b": "youtube-Yk-_YFJwDH4-100000-145000",
+    "archive-youtube-j1UmI5YCVQs-a56497394648eeea70e33d82": "commons-80215576",
+    "archive-scm-228521-aconversationwithlifeinameric-fb2ea2b107486c32f8bda9ef": "youtube-Yk-_YFJwDH4-25000-45000",
+    "frame-53d0ed331c5360a7a7991c97": "commons-80214839",
+    "archive-youtube-cCt1IWAUUNk-ba624c6a7d07f55a910b6fa5": "commons-56100340",
+    "frame-7ee067db3ab36e4193e7f5d6": "commons-56100340",
+    "archive-youtube-j1UmI5YCVQs-06a87b1a0610f1fd1c7d03d9": "commons-147612987",
+    "frame-f3b33a63a4c00ce2c4f15ac5": "commons-80213770",
+    "archive-scm-592991-thecelebrationofthebattleofad-cec66404adf508710858ad9d": [
+      "commons-89045861",
+      "commons-3499621"
+    ],
+    "archive-scm-224833-thebattleofadwaandethiopianpa-d00476402b7283c6f7c90c85": "commons-8298204",
+    "frame-7581e7573eaf41535ab8a402": "commons-8298204",
+    "archive-youtube-cCt1IWAUUNk-ac04b579fff365e1a0205b91": "commons-93556042",
+    "frame-257961f71c51f61739ec49df": "commons-93556042",
+    "archive-scm-335802-c4iforjuly9-part2-wrongillman-e6cbd4790e40428266b83499": "youtube-VY8PcUC3l_Y-38000-57000",
+    "archive-scm-592991-thecelebrationofthebattleofad-0f6a4f49af7a2a2d61870d7c": "youtube-Yk-_YFJwDH4-25000-45000",
+    "frame-230ca5c777d84d7dd9cec6f7": "commons-56052869",
+    "archive-filmography-jean-renoir-9b0c7a5da81f278b6e3c9ec6": "youtube-Yk-_YFJwDH4-1000-15000",
+    "archive-SCM-EYMTV-700131-5cfefe5dfae73c8aa3973086": "commons-139689343",
+    "frame-e0b48d05949d4e80b6ab77de": "commons-139689343",
+    "commons-62425169": "youtube-Yk-_YFJwDH4-25000-45000",
+    "commons-21920106": [
+      "commons-89045861",
+      "commons-3499620"
+    ],
+    "archive-filmography-jean-renoir-0732c34e0880880e44e1145c": "youtube-Yk-_YFJwDH4-100000-145000",
+    "archive-youtube-XQTREqK5KhM-6ae67d51dd3c328e334bd939": "commons-147612987",
+    "archive-youtube-XQTREqK5KhM-dde88fe44e724413b1225446": "commons-93556042",
+    "archive-youtube-XQTREqK5KhM-be80d8b9bf199a66ae4cb964": "youtube-VY8PcUC3l_Y-38000-57000",
+    "archive-SCM-EYMTV-700131-f5e8969b78aa176bca53551a": [
+      "commons-99470433",
+      "commons-145233431"
+    ],
+    "frame-7bca900ea4f33e054618b98a": [
+      "commons-99470433",
+      "commons-145233431"
+    ],
+    "commons-40104383": "commons-6914142",
+    "archive-1960-09-22_25_years_ago-103a0be1fc0764bed5856969": [
+      "archive-1960-09-22_25_years_ago-103a0be1fc0764bed5856969",
+      "youtube-Yk-_YFJwDH4-100000-145000",
+      "commons-195594678",
+      "commons-3499621",
+      "commons-89045861"
+    ]
   }
 }

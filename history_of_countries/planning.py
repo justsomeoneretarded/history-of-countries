@@ -183,7 +183,7 @@ def planning_batches(payload,max_characters,max_scenes=4):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v18-bounded-planning-batches",script,[s["duration"] for s in speech["scenes"]],
+    fingerprint=key("simple-order-v19-editorial-relevance-ranking",script,[s["duration"] for s in speech["scenes"]],
       [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection","editorial_observation")} for a in media["assets"]],media["scenes"],media.get("visual_mode","footage_first"))
     path=directory/"storyboard.json";previous=None
     if path.exists():
@@ -207,12 +207,14 @@ def make(api,script,speech,media,directory):
                 "Judge footage broadly by the subject and passage; no exact sentence, date, event or person match is required. "
                 "When multiple usable footage options exist, prefer the closest relationship to the event: exact event, same people or subject, "
                 "related context, and general scenery last. Rank alternatives without disqualifying weaker useful options. "
-                "Prefer useful moving footage and varied relevant images. Spread interviews through the film instead of using them all early. "
+                "Prefer useful moving footage and varied relevant images. Use interviews when their visible subject helps the passage. "
                 "Use different compositions on successive cues when useful alternatives exist; avoid repeating one still throughout a passage. "
                 "Prioritize broadly related camera footage for a moving documentary. Use brief portraits, maps or documents as visual anchors, then return to footage when available. "
                 "Do not fill whole passages with stills while useful footage is available. Static source title cards are weaker choices than actual camera footage. "
                 "Editorial observations rank comparable options; all supplied media remain available. Ordinary archival age or source branding is not a reason to abandon footage. "
-                "When options are similarly relevant, prefer cleaner framing. Mix footage of the subject with pictures of places, companies, people and objects discussed across the passage. "
+                "When options are similarly relevant, prefer cleaner framing. A moving unrelated presenter, unrelated fictional scene, conspiracy graphic or source intertitle is a weaker choice than an available relevant historical image. "
+                "Do not increase the footage percentage by choosing less useful pictures. Prominent stock-preview overlays are weaker than clean related alternatives when those exist; retain broad footage fallbacks. "
+                "Mix footage of the subject with pictures of places, companies, people and objects discussed across the passage. "
                 "Avoid long runs of one interview setup. Choose useful images even when interview footage still has unused seconds; the editor preserves your picture choices. "
                 "Video seconds are finite and clips are never looped; use their still-frame alternatives when needed. "
                 "A podcast backdrop is a fallback picture. Narration context does not identify the physical subject. "
