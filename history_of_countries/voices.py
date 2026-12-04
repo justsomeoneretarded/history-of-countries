@@ -68,6 +68,10 @@ def target_word_rate(requested, *, selection=None):
     rates = {row["name"]: float(row["words_per_minute"]) for row in data.get("ranking", [])
              if isinstance(row, dict) and isinstance(row.get("words_per_minute"), (int, float))
              and 100 <= row["words_per_minute"] <= 240}
+    production=data.get("production_word_rates",{})
+    for name,row in (production if isinstance(production,dict) else {}).items():
+        rate=row.get("words_per_minute") if isinstance(row,dict) else None
+        if isinstance(rate,(int,float)) and 100<=rate<=240:rates[name]=float(rate)
     names = ([data["primary"], data["fallback"]] if requested == "auto" else [requested])
     rate = rates.get(names[0], 160.)
     if requested == "auto" and all(name in rates for name in names):

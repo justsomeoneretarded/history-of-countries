@@ -144,7 +144,8 @@ def compact_media(asset):
          "width":asset.get("width"),"height":asset.get("height"),"duration_seconds":asset.get("duration_seconds"),
          "source_scene_id":inspection.get("scene_id"),"relationship":inspection.get("relation"),
          "derived_from_video":asset.get("derived_from_video"),"input_method":asset.get("inspection_mode"),
-         "editorial_observation":asset.get("editorial_observation")}
+         "editorial_observation":asset.get("editorial_observation"),"creator":asset.get("creator"),
+         "presentation":inspection.get("presentation") or asset.get("footage_presentation")}
     title=str(asset.get("title",""))
     if title and title!=asset.get("subject"):row["title"]=title[:120]
     return {key:value for key,value in row.items() if value is not None}
@@ -189,7 +190,7 @@ def planning_batches(payload,max_characters,max_scenes=4):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v21-film-wide-variety",script,[s["duration"] for s in speech["scenes"]],
+    fingerprint=key("simple-order-v22-no-frozen-repeats",script,[s["duration"] for s in speech["scenes"]],
       [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection","editorial_observation")} for a in media["assets"]],media["scenes"],media.get("visual_mode","footage_first"))
     path=directory/"storyboard.json";previous=None
     if path.exists():
@@ -217,7 +218,9 @@ def make(api,script,speech,media,directory):
                 "Use different compositions on successive cues when useful alternatives exist; avoid repeating one still throughout a passage. "
                 "Prioritize broadly related camera footage for a moving documentary. Use brief portraits, maps or documents as visual anchors, then return to footage when available. "
                 "Do not fill whole passages with stills while useful footage is available. Static source title cards are weaker choices than actual camera footage. "
-                "Editorial observations rank comparable options; all supplied media remain available. Ordinary archival age or source branding is not a reason to abandon footage. "
+                "Editorial observations rank comparable options; all supplied media remain available. Ordinary archival age and small corner logos are acceptable. "
+                "First prioritize useful subject matter and clear presentation. Large central stock-preview marks, source-only title cards and modern staged business scenes are weaker than available clean historical images or related camera footage. "
+                "Do not inflate the footage percentage with weaker pictures. General army footage remains useful, but when discussing marching infantry or cavalry prefer those visible activities over tanks and modern motor traffic if alternatives exist. "
                 "When options are similarly relevant, prefer cleaner framing. A moving unrelated presenter, unrelated fictional scene, conspiracy graphic or source intertitle is a weaker choice than an available relevant historical image. "
                 "Do not increase the footage percentage by choosing less useful pictures. Prominent stock-preview overlays are weaker than clean related alternatives when those exist; retain broad footage fallbacks. "
                 "Mix footage of the subject with pictures of places, companies, people and objects discussed across the passage. "
@@ -225,7 +228,8 @@ def make(api,script,speech,media,directory):
                 "Use used_seconds, previous_uses and recent_film_asset_ids to avoid bringing back the same map, portrait, memorial or interview frame when useful alternatives exist. "
                 "These are ranking hints, never usage bans. Reserve repeated anchors for a new explanatory purpose. "
                 "Spread useful moving footage across the beginning, middle and ending, instead of exhausting it at the start. "
-                "Video seconds are finite and clips are never looped; use their still-frame alternatives when needed. "
+                "Video seconds are finite. Sum the durations of every cue assigned to each video in this batch; do not exceed its remaining_seconds. "
+                "When its useful time runs out, choose a different relevant picture or available footage instead of repeatedly choosing the same frozen frame. "
                 "A podcast backdrop is a fallback picture. Narration context does not identify the physical subject. "
                 "Prefer frames close to 16:9 when alternatives are comparably useful; keep occasional portraits whole with side fill. "
                 "Keep images whole and use minimal dates; no artificial image motion. "
@@ -305,11 +309,27 @@ def _footage_reservations(script,speech,orders,records,fps):
     return reservations,remaining
 
 
+def _fallback_still(options,records,scene,cue,exposure,previous_asset):
+    """Rank available still alternatives when a planned video runs out."""
+    images=[aid for aid in options if records[aid].get("medium") not in VIDEO]
+    if not images:return None
+    wanted=_order_words(cue);context=_order_words(scene.get("narration",""))
+    previous_family=(records[previous_asset].get("derived_from_video") or previous_asset) if previous_asset in records else None
+    def score(aid):
+        asset=records[aid];label=str(asset.get("subject",""))+" "+" ".join(asset.get("tags",[]))
+        if asset.get("provider")=="Wikimedia Commons":label+=" "+str(asset.get("context",""))
+        terms=_order_words(label);value=3*len(wanted&terms)+len(context&terms)
+        family=asset.get("derived_from_video") or aid;used=exposure.get(family,0)
+        value-=min(max(0,value)*.35,2*used)
+        return (value,int(family!=previous_family),-used)
+    return max(images,key=score)
+
+
 def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=False,respect_choices=False):
     """Use the best remaining footage for each passage; keep broader fallbacks."""
     spoken={str(s["scene_id"]):s for s in speech["scenes"]}
     records={a["id"]:a for a in media["assets"]}
-    result=[];position=0.;cursor=0;video_frames={}
+    result=[];position=0.;cursor=0;video_frames={};visual_exposure={}
     previous_asset=None
     reservations,reserved=_footage_reservations(script,speech,orders,records,fps) if motion_first and respect_choices else ({},{})
     preferred={aid for ids in orders.values() for aid in ids if records[aid].get("medium") in VIDEO}
@@ -341,6 +361,8 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     planned_video=(desired,min(planned_video[1],allocation)) if planned_video and allocation>0 else None
                 planned_still=desired if records[desired].get("medium") not in VIDEO else next(
                     (aid for aid in options if records[aid].get("derived_from_video")==desired),None)
+                if planned_video is None and records[desired].get("medium") in VIDEO and (planned_still is not None or (motion_first and respect_choices)):
+                    planned_still=_fallback_still(options,records,scene,cue,visual_exposure,previous_asset)
                 if motion_first and respect_choices and planned_video is None and planned_still is None:
                     planned_still=next((aid for aid in options if records[aid].get("medium") not in VIDEO),None)
                 moving=[]
@@ -377,6 +399,8 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     "events":[],"source_start":source_start,
                     "relevance_rank":list(relation_rank(records[aid],scene,cue)) if records[aid].get("medium") in VIDEO else None})
                 if records[aid].get("medium") not in VIDEO:image_cues.add(index)
+                family=records[aid].get("derived_from_video") or aid
+                visual_exposure[family]=visual_exposure.get(family,0)+1
                 previous_asset=aid
                 begin=part_end
         position+=seconds;cursor=end

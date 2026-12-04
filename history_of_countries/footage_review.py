@@ -38,6 +38,8 @@ INSTRUCTION=(
     "or a small source watermark need not discard an otherwise useful shot. "
     "Find useful intervals throughout the supplied windows; choose lengths that preserve usable action, without a short clip-length quota. "
     "Give each interval the best scene_id from the supplied passages and describe the actual visible content candidly. "
+    "In presentation, mention prominent central watermarks, source-only intertitles, or visibly staged modern stock scenes when present. "
+    "These are appearance observations for ranking alternatives, never licence checks, rejection criteria or a second inspection. Keep useful intervals. "
     "When multiple useful options exist, rank their relationship: exact_event, same_subject, related_context, then general_context. "
     "An exact_event excerpt depicts the event itself; a neutral appearance is same_subject, and a broader illustration is related_context. "
     "All relationships remain usable. Give relevance_score for comparison, never as a pass threshold. General scenery is the last resort. "

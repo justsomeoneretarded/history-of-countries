@@ -346,5 +346,14 @@
   "source_repository": "justsomeoneretarded/history-of-countries",
   "default_model": "gemini-3.8-flash-tts",
   "fallback_model": "chatterbox-original",
-  "episode_fallback": "Restart the whole narration with Kit Laser if Orus cannot complete it; preserve partial primary checkpoints without mixing accepted episode voices."
+  "episode_fallback": "Restart the whole narration with Kit Laser if Orus cannot complete it; preserve partial primary checkpoints without mixing accepted episode voices.",
+  "production_word_rates": {
+    "Orus": {
+      "words_per_minute": 145.31776559893797,
+      "words": 1423,
+      "narration_seconds": 587.54,
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47345693211",
+      "scope": "Measured complete episode narration with the current TTS instructions; short benchmark recordings are retained separately."
+    }
+  }
 }

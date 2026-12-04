@@ -1,0 +1,384 @@
+{
+  "title": "Battle of Adwa",
+  "summary": "An invading army's plan to turn diplomatic claims into control collapses when it fights in separated pieces against an armed Ethiopian coalition.",
+  "accepted_title_terms": [
+    "adwa",
+    "adua"
+  ],
+  "evidence_binding": {
+    "topic_lead": {
+      "title_contains": "Battle of Adwa",
+      "url_contains": "/Battle_of_Adwa",
+      "fallback_to_first": true
+    }
+  },
+  "editorial_direction": [
+    "Keep this focused on the 1895–1896 campaign and its immediate context.",
+    "Use natural contractions and everyday spoken English. Never replace 'it's', 'they're', 'wouldn't' or 'couldn't' with formal expansions merely to sound grand.",
+    "Make a light spoken edit of 1280–1320 words total. Keep every scene and its concrete decisions, supply problems, reversals, and the final permission/peace payoff.",
+    "Add no factual details, exact numbers, quotations, private thoughts, new superlatives, or dramatic stock phrases. Keep the existing qualifications. Do not add the precise askari punishment details or a precise Ethiopian troop total.",
+    "Preserve Amba Alagi, Mekelle and Taytu's water strategy, the three leading brigades and reserve, the aftermath for Eritrean askaris, the fall of Crispi, and the settlement leaving Eritrea under Italian rule."
+  ],
+  "scenes": [
+    {
+      "scene_id": 1,
+      "chapter": "Hook",
+      "date_label": "Night of February 29, 1896",
+      "asset_search_term": "Italian army night march mountains Adwa Eritrea old military column",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "It's the middle of the night, and an invading army is losing track of itself. Italian columns are climbing into the hills near Adwa. They're meant to arrive together, take strong positions, and make the Ethiopians attack uphill. Instead, one column moves too far ahead. Another enters a different valley. The battle hasn't started, and the plan is already coming apart.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 2,
+      "chapter": "Hook",
+      "date_label": "March 1, 1896",
+      "asset_search_term": "Ethiopian soldiers cavalry Menelik army Adwa historical footage",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "Beyond those ridges waits a much larger Ethiopian army. By evening, Italy will have lost thousands of men, and a government in Rome will face collapse. Ethiopia will force an empire to negotiate. How does an invasion end like this? Start with a treaty that appears to say two different things.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 3,
+      "chapter": "Roots",
+      "date_label": "1880s",
+      "asset_search_term": "Italian troops Africa colonial Eritrea Massawa army embarkation archive",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "In the late nineteenth century, the young Kingdom of Italy wanted the imperial standing its European rivals already enjoyed. A foothold on the Red Sea promised trade, prestige, and room to expand. From the coast, the Ethiopian highlands looked like the next step. Their inhabitants had other plans.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 4,
+      "chapter": "Roots",
+      "date_label": "1889",
+      "asset_search_term": "Menelik II Ethiopian emperor portrait Treaty Wuchale",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "Menelik the Second became emperor in 1889. He needed weapons, recognition, and agreements with regional rulers who had armies of their own. Italy offered useful support. Menelik recognized Italian territory on the coast, and both sides signed the Treaty of Wuchale. Each government expected the bargain to strengthen its position.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 5,
+      "chapter": "Roots",
+      "date_label": "1889",
+      "asset_search_term": "Treaty Wuchale Article 17 Amharic Italian document Ethiopia",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "Then came Article Seventeen. In the Italian text, Ethiopia had to conduct its foreign relations through Rome. In the Amharic text, Menelik could ask for Italian help if he wanted it. One version offered assistance. The other handed Italy control of Ethiopian diplomacy. Rome announced a protectorate. Menelik hadn't agreed to one.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 6,
+      "chapter": "Roots",
+      "date_label": "1893",
+      "asset_search_term": "Menelik II Taytu Betul Ethiopian diplomatic delegation portraits",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "Menelik protested and eventually rejected the treaty in 1893. This wasn't an argument over grammar. If Italy's interpretation stood, foreign governments would deal with Rome instead of Ethiopia. Menelik would keep a crown while losing control of his country's future. Italian leaders had publicly claimed authority. Backing down would expose how little they actually possessed.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 7,
+      "chapter": "Roots",
+      "date_label": "1890–1895",
+      "asset_search_term": "Ethiopian soldiers rifles ammunition Menelik army military archive",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "Menelik also bought rifles and artillery. European merchants and rival powers were willing to supply them, despite Italian efforts to restrict the trade. Ethiopia wouldn't face the invasion with spears alone. Many soldiers would carry modern firearms. Rome's ambitions were running ahead of its understanding of the army it might have to fight.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 8,
+      "chapter": "Roots",
+      "date_label": "1895",
+      "asset_search_term": "Empress Taytu Betul Ras Makonnen Ethiopian royal army procession",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "Keeping that army together took politics. Empress Taytu Betul brought influence, troops, and strategic judgment. Regional commanders, including Ras Makonnen, Ras Mikael, and Ras Alula, brought their own forces. These leaders had ambitions and rivalries of their own. Menelik needed their cooperation, and foreign control threatened more than the emperor. It threatened their power, too.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 9,
+      "chapter": "Catalyst",
+      "date_label": "1895",
+      "asset_search_term": "Oreste Baratieri Italian Eritrean askari troops East Africa military footage",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "General Oreste Baratieri advanced from Eritrea to enforce Italy's claims. His army included Italian regulars and Eritrean askaris, African soldiers serving under Italian officers. Menelik called his forces north. As armies gathered, the campaign became a contest over roads, forts, food, and water. The first serious clashes would expose Italy's vulnerable forward positions.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 10,
+      "chapter": "Catalyst",
+      "date_label": "December 1895",
+      "asset_search_term": "Amba Alagi Ethiopian army Italian troops mountain fort battle",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "In December 1895, an isolated Italian detachment at Amba Alagi was defeated before support could reach it. Ethiopian commanders had brought their strength against a smaller force in difficult terrain. Menelik's coalition gained confidence. Baratieri received a warning: distant positions could become traps when the enemy chose where to concentrate.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 11,
+      "chapter": "Catalyst",
+      "date_label": "January 1896",
+      "asset_search_term": "Mekelle fort Ethiopia water well Italian garrison Taytu",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "At Mekelle, the Ethiopians besieged another Italian fort. Rather than spend men storming its walls, they put pressure on the garrison's water supply. Taytu played a central role in that strategy. In January 1896, the Italians agreed to leave, and Menelik allowed them safe passage. He gained the position without paying the price of an assault.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 12,
+      "chapter": "Catalyst",
+      "date_label": "February 1896",
+      "asset_search_term": "Ethiopian military supply pack mules grain market army camp archive",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "Now both armies faced a less glamorous enemy. Food was running short. Menelik's enormous gathering of soldiers and followers needed grain, animals, and fodder. The countryside couldn't feed it indefinitely. Baratieri's forward positions had supply problems, too. Waiting might weaken an opponent. It might also force your own army to leave first.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 13,
+      "chapter": "Catalyst",
+      "date_label": "February 1896",
+      "asset_search_term": "Francesco Crispi Oreste Baratieri Italian government Africa army",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "In Rome, Prime Minister Francesco Crispi demanded results. Baratieri considered withdrawing to stronger positions, but retreat carried a political cost. His brigade commanders urged an advance, fearing the consequences of staying put. Poor intelligence and pressure from home made a dangerous choice look increasingly attractive. Baratieri ordered a night march toward Adwa.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 14,
+      "chapter": "Catalyst",
+      "date_label": "February 29, 1896",
+      "asset_search_term": "Adwa mountain passes Italian army march camp Ethiopia",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "He had roughly seventeen thousand men against a much larger army. His answer was terrain: occupy the heights and make the Ethiopians attack uphill. That required separate columns to arrive where their commanders expected, close enough to support one another. In darkness, on unfamiliar mountain paths, the margin for error was small.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 15,
+      "chapter": "Turning Point",
+      "date_label": "Before dawn, March 1, 1896",
+      "asset_search_term": "Adwa terrain Italian brigades Albertone Arimondi Dabormida army map",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "Before dawn on March first, three brigades advanced while another remained in reserve. Albertone's force moved too far ahead on the left. Arimondi's central brigade was delayed. Dabormida's brigade entered a separate valley on the right. The army was losing the very thing the plan depended on: the ability to fight together.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 16,
+      "chapter": "Turning Point",
+      "date_label": "March 1, 1896",
+      "asset_search_term": "Ethiopian riflemen troops advancing Adwa Italian askari army",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "Albertone's brigade met concentrated Ethiopian attacks while its support was still out of reach. His askaris fought hard, but determination couldn't close the distance between the columns. Ethiopian commanders could bring greater strength against one exposed formation. Instead of facing a single defensive line, they were fighting pieces of an army.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 17,
+      "chapter": "Turning Point",
+      "date_label": "March 1, 1896",
+      "asset_search_term": "Menelik II Ras Makonnen Ethiopian warriors cavalry soldiers",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "The Ethiopian coalition now had to turn its political agreement into cooperation under fire. Menelik, Taytu, and regional commanders committed their forces and kept pressure on the divided enemy. Fresh troops mattered. So did the ability to direct them toward vulnerable positions. The coalition held together when the Italian plan needed it to break apart.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 18,
+      "chapter": "Turning Point",
+      "date_label": "March 1, 1896",
+      "asset_search_term": "Italian army retreat mountain valley Adwa Dabormida Arimondi",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "Baratieri tried to respond. Arimondi's brigade faced mounting pressure in the center, while Dabormida was too far away to provide the support that mattered. Terrain hid neighboring units. Messages took time. Moving the reserve couldn't restore the original plan. Each delay gave Ethiopian forces more room to overwhelm another isolated position.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 19,
+      "chapter": "Turning Point",
+      "date_label": "March 1, 1896",
+      "asset_search_term": "Italian soldiers Eritrean askari Ethiopian cavalry battlefield retreat",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "Retreat didn't solve the problem. Columns that had advanced separately couldn't suddenly withdraw as one army. Soldiers struggled back along confused mountain routes, pursued by Ethiopian infantry and cavalry. Groups continued to resist, but commanders could no longer make their forces act together. The same separation that weakened the attack now made escape more dangerous.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 20,
+      "chapter": "Turning Point",
+      "date_label": "Afternoon, March 1, 1896",
+      "asset_search_term": "Adwa battlefield Ethiopian soldiers Italian prisoners war archive",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "By late afternoon, the invasion force had been broken. Thousands of soldiers under Italian command were dead, and thousands more were prisoners. Ethiopian losses were heavy, too. Adwa wasn't won by a single blunder or a miracle. Weapons, numbers, leadership, and coordination had turned Italy's risky advance into defeat.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "normal",
+      "bg_music_mood": "tense"
+    },
+    {
+      "scene_id": 21,
+      "chapter": "Aftermath",
+      "date_label": "March 1896",
+      "asset_search_term": "Italian prisoners Eritrean soldiers Ethiopia Adwa historical photographs",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "The aftermath was brutal. Italian prisoners became bargaining power in negotiations. Captured Eritrean askaris, regarded as traitors by their captors, faced harsh punishment, including amputations. African soldiers had fought on both sides under different pressures. The victory protected Ethiopian independence, but it didn't spare the soldiers and families who had paid for it.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "calm",
+      "bg_music_mood": "reflective"
+    },
+    {
+      "scene_id": 22,
+      "chapter": "Aftermath",
+      "date_label": "March 1896",
+      "asset_search_term": "Francesco Crispi resignation Italy newspaper parliament Adwa defeat",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "In Italy, defeat brought demonstrations and political crisis. Crispi's government fell. The leaders who had demanded victory couldn't survive the result of the campaign. A new government had to negotiate with Menelik, who held prisoners and the stronger position. The relationship Rome had tried to impose through the treaty was gone.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "calm",
+      "bg_music_mood": "reflective"
+    },
+    {
+      "scene_id": 23,
+      "chapter": "Aftermath",
+      "date_label": "October 1896",
+      "asset_search_term": "Treaty Addis Ababa 1896 Menelik II Italy Eritrea border",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "The Treaty of Addis Ababa followed in October 1896. Italy recognized Ethiopian independence, and Wuchale was set aside. Menelik didn't drive Italy out of Eritrea. A further campaign meant more casualties, fresh supply problems, and uncertain gains. The peace secured Ethiopia's sovereignty while leaving Italian colonial rule on the coast.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "calm",
+      "bg_music_mood": "reflective"
+    },
+    {
+      "scene_id": 24,
+      "chapter": "Aftermath",
+      "date_label": "After 1896",
+      "asset_search_term": "Menelik II Ethiopia Adwa memorial Ethiopian people historical footage",
+      "location": "Ethiopia and Italy",
+      "source_ids": [
+        "topic_lead"
+      ],
+      "narration": "Adwa didn't end colonialism or settle every Ethiopian rivalry. It showed what an armed, organized coalition could achieve against an invading power. Return to that night march. Italy's plan needed separated columns to support one another. They couldn't. Ethiopia's commanders had to make their coalition work. They did. Italy had wanted Ethiopia to ask permission. After Adwa, Italy had to ask for peace.",
+      "visual_type": "photograph",
+      "subtitle_highlights": [],
+      "delivery": "calm",
+      "bg_music_mood": "reflective"
+    }
+  ]
+}
