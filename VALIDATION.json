@@ -148,10 +148,10 @@
   },
   "latest_pipeline_verification": {
     "date": "2026-12-04",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616747",
-    "commit": "d171a6c321a8fa3ac3bf1fc6b46fdbe52e89711f",
-    "tests_passed": 259,
-    "scope": "Complete test suite: broad acceptance and ranking, bounded planning inputs and clip budgets, failed-plan retry, raw-acquisition import without approval bypass, finite source frames, checkpoint recovery of explicit director intent, same-story cut reuse, real FFmpeg export, speech verification and audio mixing. Final film review uses actual finished-shot midpoint frames; no second source-clip editorial inspection."
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47334729046",
+    "commit": "e0ff7de3a7382e4a2b5741c20822830dd06b871a",
+    "tests_passed": 292,
+    "scope": "Full pipeline suite plus exact imported reference integrity/playability, canonical voice choices, provider-aware narration, fixed-model synthesis, whole-episode fallback after partial generation, unavailable-backend/configuration recovery, measured-rate writing budgets, complete real FFmpeg export after fallback runtime changes, invalid-listening retries, playback-order consistency, preserved script budgets for narrator-only resumes and an available saved default/fallback pair."
   },
   "latest_footage_research": {
     "date": "2026-12-04",
@@ -469,6 +469,13 @@
       "commit": "95bd877c2a5c363e750f07d971c5a769da0b9f39",
       "tests_passed": 259,
       "scope": "Existing complete pipeline checks plus explicit director replacements preserving the clock and finite source frames; same-story checkpoint recovery of corrections; and reuse of a reviewed same-story Gemini cut for targeted corrections."
+    },
+    {
+      "date": "2026-12-04",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616747",
+      "commit": "d171a6c321a8fa3ac3bf1fc6b46fdbe52e89711f",
+      "tests_passed": 259,
+      "scope": "Complete test suite: broad acceptance and ranking, bounded planning inputs and clip budgets, failed-plan retry, raw-acquisition import without approval bypass, finite source frames, checkpoint recovery of explicit director intent, same-story cut reuse, real FFmpeg export, speech verification and audio mixing. Final film review uses actual finished-shot midpoint frames; no second source-clip editorial inspection."
     }
   ],
   "latest_topic_comparison": {
@@ -1194,7 +1201,9 @@
       "Female": 688.43
     },
     "existing_full_video_narration_replaced": false,
-    "scope": "New runner selection and narration routes. Earlier published artifacts retain their original Charon takes."
+    "scope": "New runner selection and narration routes. Earlier published artifacts retain their original Charon takes.",
+    "tested_commit": "e0ff7de3a7382e4a2b5741c20822830dd06b871a",
+    "tests_passed": 292
   },
   "latest_narrator_comparison": {
     "date": "2026-12-04",

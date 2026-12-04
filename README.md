@@ -86,7 +86,7 @@ Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS
 
 ## Verification and completed productions
 
-The latest [CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616747) passed **259 tests**. A separate [live transfer run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935234804) passed all **four production excerpt cases** across two sources using the configured cookies and WARP HTTP CONNECT. These included keeping a 65-second playable newsreel despite a 210-second search estimate.
+The latest [CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47334729046) passed **292 tests**. A separate [live transfer run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935234804) passed all **four production excerpt cases** across two sources using the configured cookies and WARP HTTP CONNECT. These included keeping a 65-second playable newsreel despite a 210-second search estimate.
 
 | Topic | Full video | Source video time | Download |
 | --- | --- | --- | --- |
