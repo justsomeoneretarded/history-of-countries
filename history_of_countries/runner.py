@@ -1,6 +1,7 @@
 """Title and short brief to a simple narrated archival video on GitHub Actions."""
 from pathlib import Path
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -29,7 +30,7 @@ def validate_request(raw):
     if not isinstance(request["youtube_urls"],list) or len(request["youtube_urls"])>8:raise PipelineError("Supply at most eight YouTube URLs")
     if request["editorial_draft"] is not None and request["editorial_draft"] not in available_drafts():raise PipelineError("Unknown editorial draft")
     if type(request.get("preview_scene_count",3)) is not int or not 1<=request.get("preview_scene_count",3)<=150:raise PipelineError("Preview scene count must be 1 to 150")
-    for field in ("preview_full_research","retain_reviewed_media","broaden_sources"):
+    for field in ("preview_full_research","retain_reviewed_media","broaden_sources","reuse_catalogue"):
         if field in request and type(request[field]) is not bool:raise PipelineError(field+" must be true or false")
     for url in request["youtube_urls"]:media.youtube.video_id(url)
     return request
@@ -238,6 +239,23 @@ def apply_visual_notes(catalogue,notes):
         by_id.get(asset.get("derived_from_video")) or by_creator.get(str(asset.get("creator","")).casefold()) or asset.get("editorial_observation")}
         for asset in catalogue["assets"]]}
 
+def reusable_catalogue(script,work):
+    """Keep the exact ordering of verified saved media for a render-only retry."""
+    work=Path(work);path=work/"media/media.json";research=work/"media/footage-research.json"
+    if not path.exists() or not research.exists():return None
+    if read_json(research).get("script_fingerprint")!=key(script):return None
+    catalogue=read_json(path);roots=((work/"media").resolve(),(ROOT/"assets").resolve())
+    if any(str(scene["scene_id"]) not in catalogue.get("scenes",{}) for scene in script["scenes"]):return None
+    try:
+        for asset in catalogue["assets"]:
+            local=Path(asset["path"]).resolve()
+            if not any(local.is_relative_to(root) for root in roots) or not local.is_file():return None
+            if hashlib.sha256(local.read_bytes()).hexdigest()!=asset.get("sha256"):return None
+    except (OSError,KeyError,TypeError,ValueError):return None
+    print("Reusing the exact verified media catalogue for this accepted script.",flush=True)
+    return catalogue
+
+
 def run(request,work,output):
     request=validate_request(request);work=Path(work);output=Path(output)
     os.environ["RETAIN_REVIEWED_MEDIA"]=str(request.get("retain_reviewed_media",False)).lower()
@@ -259,7 +277,8 @@ def run(request,work,output):
     if request["phase"]!="voice":
         media_script={**script,"scenes":script["scenes"][:request.get("preview_scene_count",3)]} if request["phase"]=="preview" and not request.get("preview_full_research",False) else script
         bootstrap.ensure(script["title"]+" "+script.get("summary",""))
-        catalogue=media.build(media_script,work/"media",use_youtube=request["youtube"],youtube_urls=request["youtube_urls"])
+        catalogue=reusable_catalogue(script,work) if request.get("reuse_catalogue",False) else None
+        if catalogue is None:catalogue=media.build(media_script,work/"media",use_youtube=request["youtube"],youtube_urls=request["youtube_urls"])
         catalogue=apply_visual_notes(catalogue,request.get("visual_notes",[]))
         catalogue["visual_mode"]=request.get("visual_mode","footage_first")
         if request["phase"]=="full" and request["youtube"]:

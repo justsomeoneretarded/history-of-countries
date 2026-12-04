@@ -716,7 +716,7 @@ def audio_review(api, audio, measured):
         {"text": "Listen to the supplied original narration AUDIO. Evaluate natural conversational delivery, intelligibility, phrasing, expressive variation and intrusive synthetic/announcer characteristics. Do not judge historical facts or infer speaker identity. Do not automatically praise. Scores1–10. Note concrete audible strengths and defects. Measured diagnostics: " + json.dumps(measured)},
         {"inlineData": {"mimeType": "audio/wav", "data": base64.b64encode(Path(audio).read_bytes()).decode()}},
     ]}], "generationConfig": {"temperature": .15, "maxOutputTokens": 4000, "responseMimeType": "application/json", "responseJsonSchema": portable_schema(schema), "thinkingConfig": {"thinkingLevel": "LOW"}}}
-    response = api.request(model, "models/" + model + ":generateContent", body, "text")
+    response = api.request(model, "models/" + model + ":generateContent", body, "text", schema_mode="native")
     return json.loads("".join(p.get("text", "") for p in response["candidates"][0]["content"]["parts"] if not p.get("thought")))
 
 

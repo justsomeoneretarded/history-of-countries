@@ -11,11 +11,11 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": "adwa-final",
-  "purpose": "Finish the Adwa film after inspecting the actual Orus preview. Tighten the story to the measured full-episode voice rate, search original archives with shorter broader phrases while reusing the complete YouTube library, prefer clean historical imagery, and avoid repeated frozen frames. Reuse first source observations. Downloader transport is unchanged.",
-  "resume_run": "47345693211",
+  "purpose": "Repair the failed batch-11 picture-plan response without repeating successful cached work. Reuse the exact verified media catalogue and accepted Orus narration; retry invalid schema responses natively, preserve completed model batches, and use newly acquired clean archive footage for observed weak inserts. No new sourcing or TTS.",
+  "resume_run": "47372858579",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
-  "fresh_pictures": true,
+  "fresh_pictures": false,
   "visual_notes": [
     {
       "asset_id": "topic-image-fee1605c3ccdb0476bce86c1",
@@ -113,7 +113,7 @@
   "visual_mode": "footage_first",
   "refresh_footage": false,
   "retain_reviewed_media": true,
-  "broaden_sources": true,
+  "broaden_sources": false,
   "preview_scene_count": 6,
   "preview_full_research": true,
   "youtube_review_limit": 24,
@@ -138,16 +138,20 @@
       "ethiopia-31806b24732f5de72a3da561"
     ],
     "archive-the-minds-behind-human-safaris-run-the-world-5926680535a159b068b07f88": [
-      "commons-21918881",
-      "commons-21918886",
-      "commons-89045861",
-      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2"
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "commons-89045861"
     ],
     "archive-the-minds-behind-human-safaris-run-the-world-3bf77164c21d74daba64c98d": [
-      "commons-21918886",
-      "commons-89045861",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881"
+      "commons-89045861"
     ],
     "archive-youtube-XQTREqK5KhM-59c6e836ee5de53167111dac": [
       "commons-80213770",
@@ -166,70 +170,92 @@
       "commons-80213770"
     ],
     "archive-scm-335802-c4iforjuly9-part2-wrongillman-e6cbd4790e40428266b83499": [
-      "commons-21918881",
-      "commons-21918886",
-      "commons-89045861",
-      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2"
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-89045861"
     ],
     "archive-scm-335802-c4iforjuly9-part2-wrongillman-0a618de5173cf0f97526dd66": [
-      "commons-21918886",
-      "commons-89045861",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "commons-89045861"
     ],
     "archive-random-miniseries-vol-1-7fa9d10d011c48907f47cb80": [
-      "commons-89045861",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881",
-      "commons-21918886"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "commons-89045861"
     ],
     "archive-random-miniseries-vol-1-a28aae39b923ac638e22fca9": [
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881",
-      "commons-21918886",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "commons-89045861"
     ],
     "archive-random-miniseries-vol-1-e5f379ddde3d95abff595bc0": [
-      "commons-21918881",
-      "commons-21918886",
-      "commons-89045861",
-      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-89045861"
     ],
     "archive-filmography-jean-renoir-10d7215e7b36368e1b7b23f6": [
-      "commons-21918886",
-      "commons-89045861",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-89045861"
     ],
     "archive-filmography-jean-renoir-0732c34e0880880e44e1145c": [
-      "commons-89045861",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881",
-      "commons-21918886"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "commons-89045861"
     ],
     "archive-filmography-jean-renoir-9b0c7a5da81f278b6e3c9ec6": [
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881",
-      "commons-21918886",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
       "commons-89045861"
     ],
     "archive-nazi_concentration_camps-3373285c57c8939dbd7f2978": [
-      "commons-21918881",
-      "commons-21918886",
-      "commons-89045861",
-      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2"
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "commons-89045861"
     ],
     "archive-nazi_concentration_camps-7a6f00419a3dca572fddc73d": [
-      "commons-21918886",
-      "commons-89045861",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881"
+      "commons-89045861"
     ],
     "archive-nazi_concentration_camps-27fb7eb21b09945c45f38712": [
-      "commons-89045861",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881",
-      "commons-21918886"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-89045861"
     ],
     "archive-SCM-EYMTV-700131-5cfefe5dfae73c8aa3973086": [
       "commons-80214839",
@@ -248,10 +274,12 @@
       "commons-80214839"
     ],
     "archive-scm-410032-c4iforjune3kevinannettstewand-92d84a986a52df7950cf4e1b": [
-      "commons-21918886",
-      "commons-89045861",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "commons-89045861"
     ],
     "frame-7bca900ea4f33e054618b98a": [
       "commons-147612987",
@@ -262,16 +290,20 @@
       "commons-139689343"
     ],
     "youtube-I4dY095ayAs-19500-29600": [
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881",
-      "commons-21918886",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
       "commons-89045861"
     ],
     "youtube-NBlXWOyjWes-6000-9000": [
-      "commons-21918881",
-      "commons-21918886",
-      "commons-89045861",
-      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2"
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "commons-89045861"
     ],
     "youtube-_9r3_Rm1G-8-49000-68000": [
       "commons-80214839",
@@ -282,76 +314,100 @@
       "commons-80213770"
     ],
     "youtube-_9r3_Rm1G-8-108000-136000": [
-      "commons-89045861",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881",
-      "commons-21918886"
+      "commons-89045861"
     ],
     "youtube-71bcduuMkk0-210000-248000": [
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881",
-      "commons-21918886",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
       "commons-89045861"
     ],
     "youtube-9rULopY8I00-10000-26000": [
-      "commons-21918881",
-      "commons-21918886",
-      "commons-89045861",
-      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2"
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "commons-89045861"
     ],
     "youtube-9rULopY8I00-26000-44000": [
-      "commons-21918886",
-      "commons-89045861",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "commons-89045861"
     ],
     "youtube-i0jOHPR8tiY-0-19000": [
-      "commons-89045861",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881",
-      "commons-21918886"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "commons-89045861"
     ],
     "youtube-p4lCXKK2fG8-4000-12500": [
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881",
-      "commons-21918886",
       "commons-89045861"
     ],
     "youtube-p4lCXKK2fG8-20500-25000": [
-      "commons-21918881",
-      "commons-21918886",
-      "commons-89045861",
-      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2"
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-89045861"
     ],
     "youtube-p4lCXKK2fG8-25500-37000": [
-      "commons-21918886",
-      "commons-89045861",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "commons-89045861"
     ],
     "youtube-6m1Wtw_qQ2I-33840-93840": [
-      "commons-89045861",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881",
-      "commons-21918886"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "commons-89045861"
     ],
     "youtube-6m1Wtw_qQ2I-135360-195360": [
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881",
-      "commons-21918886",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "commons-89045861"
     ],
     "frame-25744ab4ed3f246c9b95c7a7": [
-      "commons-21918881",
-      "commons-21918886",
-      "commons-89045861",
-      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-89045861"
     ],
     "frame-370ef23431710bfd21cfe99f": [
-      "commons-21918886",
-      "commons-89045861",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
-      "commons-21918881"
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-89045861"
     ],
     "frame-de15d0f68890dc31e17babca": [
       "ethiopia-31806b24732f5de72a3da561",
@@ -360,6 +416,55 @@
       "commons-99470433",
       "commons-80213770",
       "commons-80214839"
+    ],
+    "archive-youtube-ggiVqr2PN98-62f88c23136dfdc0fd47894b": [
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "commons-89045861"
+    ],
+    "archive-youtube-ggiVqr2PN98-c754bb3cfe8959ba92f6370c": [
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "commons-89045861"
+    ],
+    "archive-youtube-ggiVqr2PN98-ed67202674a93a25893ca649": [
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "commons-89045861"
+    ],
+    "frame-2ed2943668552d461bcda775": [
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-89045861"
+    ],
+    "frame-fd1d858314f6686501986d8c": [
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-89045861"
+    ],
+    "frame-7f4e5009d21eea5e03d22557": [
+      "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
+      "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
+      "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
+      "commons-video-9504648-af16a924e00511d73af4935b",
+      "commons-89045861"
     ]
-  }
+  },
+  "reuse_catalogue": true
 }

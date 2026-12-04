@@ -237,15 +237,25 @@ def make(api,script,speech,media,directory):
             budget=int(os.getenv("GEMINI_INPUT_TOKEN_BUDGET","20000"))*3-len(instruction)-1000
             batches=planning_batches(payload,budget-8000);batch_count=len(batches)
             raw={"scenes":[]};allocated={};appearances={};recent=[]
+            progress_path=directory/"gemini/picture-plan-progress.json"
+            progress=read_json(progress_path) if progress_path.exists() else {}
+            completed=progress.get("batches",{}) if progress.get("fingerprint")==fingerprint and progress.get("aliases")==aliases else {}
             video_ids={asset["id"] for asset in payload["media"] if asset.get("medium") in VIDEO}
             for index,batch in enumerate(batches,1):
                 print(f"Gemini picture plan: batch {index}/{len(batches)}, {len(batch['scenes'])} passages",flush=True)
                 batch["film_seconds"]=sum(row["duration"] for row in speech["scenes"])
                 batch["recent_film_asset_ids"]=recent[-12:]
                 batch["media"]=[{**asset,"used_seconds":round(allocated.get(asset["id"],0.),2),"previous_uses":appearances.get(asset["id"],0),**({"remaining_seconds":max(0.,float(asset.get("duration_seconds") or 0)-allocated.get(asset["id"],0.))} if asset["id"] in video_ids else {})} for asset in batch["media"]]
-                answer=api.text(instruction,batch,schema,max_output=14000,
-                    model=os.getenv("GEMINI_PLANNER_MODEL","gemini-3.5-flash-lite"))
-                if not isinstance(answer,dict) or not isinstance(answer.get("scenes"),list):raise PipelineError("Planning batch returned no scenes")
+                answer=completed.get(str(index))
+                if answer is None:
+                    answer=api.text(instruction,batch,schema,max_output=14000,
+                        model=os.getenv("GEMINI_PLANNER_MODEL","gemini-3.5-flash-lite"))
+                if not isinstance(answer,dict) or not isinstance(answer.get("scenes"),list) or not answer["scenes"]:
+                    answer=api.text(instruction+" Return scene data, not the schema. Include every supplied passage.",
+                        batch,schema,max_output=14000,model=os.getenv("GEMINI_PLANNER_MODEL","gemini-3.5-flash-lite"),schema_mode="native")
+                if not isinstance(answer,dict) or not isinstance(answer.get("scenes"),list) or not answer["scenes"]:raise PipelineError("Planning batch returned no scenes")
+                completed[str(index)]=answer
+                save_json(progress_path,{"fingerprint":fingerprint,"aliases":aliases,"batches":completed})
                 raw["scenes"].extend(answer["scenes"])
                 cues={row["scene_id"]:row["shot_cues"] for row in batch["scenes"]}
                 for row in answer["scenes"]:
@@ -262,7 +272,15 @@ def make(api,script,speech,media,directory):
         except PipelineError as exc:
             # Simple editing remains possible using the same approved catalogue.
             failure=str(exc)
-            if previous and previous.get("mode","").startswith("Gemini"):
+            if isinstance(locals().get("raw"),dict) and raw.get("scenes"):
+                try:
+                    orders,repairs=repair_order(restore_ids(raw,aliases),script,media,orders)
+                    mode="Gemini_spoken_cue_media_order_partial"
+                    print("Preserved completed Gemini passages; local alternatives fill only missing cues: "+failure,flush=True)
+                except PipelineError:pass
+            if mode=="Gemini_spoken_cue_media_order_partial":
+                pass
+            elif previous and previous.get("mode","").startswith("Gemini"):
                 try:
                     orders=validate_order(previous,script,media)
                     mode="Gemini_previous_plan"
