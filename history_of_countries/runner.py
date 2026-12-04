@@ -56,6 +56,14 @@ def director_intent(request,work,script,catalog):
         replacements=request["shot_replacements"]
         save_json(path,{"script_fingerprint":key(script),"shot_replacements":replacements})
         return replacements
+    if "prior_shot_replacements" in request:
+        candidates=request["prior_shot_replacements"]
+        if not isinstance(candidates,dict):raise PipelineError("Prior corrections must map asset IDs")
+        available={asset["id"] for asset in catalog["assets"]}
+        replacements={source:targets for source,targets in candidates.items()
+            if source in available and all(target in available for target in ([targets] if isinstance(targets,str) else targets))}
+        save_json(path,{"script_fingerprint":key(script),"shot_replacements":replacements})
+        return replacements
     if not path.exists():return {}
     saved=read_json(path)
     if saved.get("script_fingerprint")!=key(script):return {}
@@ -224,8 +232,10 @@ def apply_visual_notes(catalogue,notes):
     notes=notes if isinstance(notes,list) else []
     by_id={row["asset_id"]:row["observation"][:600] for row in notes if isinstance(row,dict)
         and isinstance(row.get("asset_id"),str) and isinstance(row.get("observation"),str)}
+    by_creator={row["creator"].casefold():row["observation"][:600] for row in notes if isinstance(row,dict)
+        and isinstance(row.get("creator"),str) and isinstance(row.get("observation"),str)}
     return {**catalogue,"assets":[{**asset,"editorial_observation":by_id.get(asset["id"]) or
-        by_id.get(asset.get("derived_from_video")) or asset.get("editorial_observation")}
+        by_id.get(asset.get("derived_from_video")) or by_creator.get(str(asset.get("creator","")).casefold()) or asset.get("editorial_observation")}
         for asset in catalogue["assets"]]}
 
 def run(request,work,output):

@@ -51,3 +51,14 @@ def test_director_replacement_cannot_reintroduce_the_old_clips_frozen_frame():
     rows,revised=apply_director_replacements(script,speech,catalogue,board,{"old":"good"})
     assert {row["asset_id"] for row in rows}<={"good","good-frame"}
     assert set(catalogue["scenes"]["1"])=={"old","old-frame","good-frame"}
+
+def test_prior_corrections_are_rebound_only_to_assets_present_in_the_new_edit(tmp_path):
+    from history_of_countries.runner import director_intent,apply_visual_notes
+    from history_of_countries.core import read_json
+    catalogue={"assets":[{"id":"old","creator":"Preview source"},{"id":"good","creator":"Archive"}],"scenes":{"1":["old","good"]}}
+    request={"prior_shot_replacements":{"old":"good","no-longer-present":"good"}}
+    assert director_intent(request,tmp_path,{"title":"A story"},catalogue)=={"old":"good"}
+    assert read_json(tmp_path/"director-corrections.json")["shot_replacements"]=={"old":"good"}
+    noted=apply_visual_notes(catalogue,[{"creator":"Preview source","observation":"Prefer cleaner alternatives."}])
+    assert len(noted["assets"])==2 and noted["scenes"]==catalogue["scenes"]
+    assert noted["assets"][0]["editorial_observation"]=="Prefer cleaner alternatives."

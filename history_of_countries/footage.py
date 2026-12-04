@@ -93,7 +93,7 @@ def discover(script,directory,urls=()):
     expected=sum(len(s["narration"].split()) for s in script["scenes"])/165*60
     supplied=sum(a.get("duration_seconds",0) for a in yt["assets"])
     direct={"summary":{}}
-    if supplied<expected*.35 or os.getenv("OPEN_FOOTAGE_ALWAYS_RESEARCH")=="true":
+    if supplied<expected*.35 or os.getenv("OPEN_FOOTAGE_ALWAYS_RESEARCH")=="true" or retained is None:
         direct=open_footage.discover(api,script,directory/"open-footage",
                                     max_reviews=int(os.getenv("OPEN_FOOTAGE_REVIEW_LIMIT","24")))
         combined["assets"]+=direct["assets"]
