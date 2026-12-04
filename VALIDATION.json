@@ -147,11 +147,11 @@
     "scope": "Actual public search, production discovery, isolated source acquisition and local excerpt cutting. Transport-only reviewer; no Gemini or editorial approval and no finished video in this test."
   },
   "latest_pipeline_verification": {
-    "date": "2026-12-03",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47078647324",
-    "commit": "8e9607aacc4dc62792a9355e3b85c008cbf50c16",
-    "tests_passed": 256,
-    "scope": "Existing full pipeline tests plus bounded Gemini planning over a 1,201-item media library, finite clip budgets across planning batches, retry of a temporarily retained old plan, raw-byte import without editorial approval, and exactly one first source review of imported windows."
+    "date": "2026-12-04",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47287588418",
+    "commit": "95bd877c2a5c363e750f07d971c5a769da0b9f39",
+    "tests_passed": 259,
+    "scope": "Existing complete pipeline checks plus explicit director replacements preserving the clock and finite source frames; same-story checkpoint recovery of corrections; and reuse of a reviewed same-story Gemini cut for targeted corrections."
   },
   "latest_footage_research": {
     "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47064746496",
@@ -307,13 +307,12 @@
       "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920/artifacts/15636627415"
     },
     "adwa": {
-      "status": "bounded_plan_and_cached_raw_source_render_requested",
-      "source_checkpoint_run": "47064746496",
-      "source_windows_run": "47063472575",
+      "status": "targeted_director_correction_export_requested",
+      "source_checkpoint_run": "47079489226",
       "reuses_accepted_script_and_narration": true,
-      "source_review_resource_budget": 2,
-      "default_source_review_resource_budget": 24,
-      "final_youtube_footage_use_verified": false
+      "reuses_accepted_source_reviews": true,
+      "source_redownload_required": false,
+      "correction_count": 9
     }
   },
   "latest_review_cut": {
@@ -459,6 +458,13 @@
       "commit": "e5174da077ed12758a3986ad7481042b9af7c3cf",
       "tests_passed": 253,
       "scope": "Existing broad source acceptance, comparative selection, real FFmpeg composition and full export tests; rejected-cookie public retry; main-thread plugin initialization; isolated source worker handoff; repair of 0.8- and 1.5-second black gaps with bit-identical AAC packets."
+    },
+    {
+      "date": "2026-12-03",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47078647324",
+      "commit": "8e9607aacc4dc62792a9355e3b85c008cbf50c16",
+      "tests_passed": 256,
+      "scope": "Existing full pipeline tests plus bounded Gemini planning over a 1,201-item media library, finite clip budgets across planning batches, retry of a temporarily retained old plan, raw-byte import without editorial approval, and exactly one first source review of imported windows."
     }
   ],
   "latest_topic_comparison": {
@@ -639,30 +645,48 @@
       ]
     },
     "adwa": {
-      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47064746496",
-      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47064746496/artifacts/15704046416",
-      "commit": "32e356f6bcd72f1d0e571f792436dafbc2784485",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47079489226",
+      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47079489226/artifacts/15710410530",
+      "commit": "15ba152871ebaea6acf5554da591e43a5fd9b4fe",
       "duration_seconds": 472.433333,
       "technical_passed": true,
+      "source_video_seconds": 143.433,
+      "source_video_fraction": 0.30361,
+      "youtube_footage_seconds": 13.667,
+      "source_reviews_completed": 2,
+      "accepted_youtube_clips": 8,
+      "accepted_youtube_seconds": 126,
+      "planner_mode": "Gemini_spoken_cue_media_order",
+      "planner_batches": 6,
+      "planner_error": null,
       "black_intervals": [],
       "black_gap_repairs": [
         {
-          "start": 426,
-          "end": 426.8,
-          "held_frame_second": 427.55
+          "start": 346.2,
+          "end": 353.767,
+          "held_frame_second": 345.45
         },
         {
-          "start": 453.533,
+          "start": 379.4,
+          "end": 381.567,
+          "held_frame_second": 382.317
+        },
+        {
+          "start": 420.7,
+          "end": 422.533,
+          "held_frame_second": 419.95
+        },
+        {
+          "start": 443.267,
           "end": 457.833,
-          "held_frame_second": 458.583
+          "held_frame_second": 442.517
+        },
+        {
+          "start": 466.667,
+          "end": 472.4,
+          "held_frame_second": 465.917
         }
       ],
-      "source_video_seconds": 56.1,
-      "source_video_fraction": 0.11875,
-      "youtube_footage_seconds": 0,
-      "planner_mode": "Gemini_previous_plan",
-      "planner_error": "Input too long; split chapter",
-      "editorial_status": "Needs a fresh bounded picture plan and reliable reuse of acquired raw source files",
       "sampled_audio_listening": {
         "assessed": true,
         "review": {
@@ -671,13 +695,15 @@
           "rhythm": 8,
           "overacted": false,
           "observations": [
-            "Steady and engaging narrative pace.",
-            "Clear enunciation throughout the excerpts."
+            "Consistent delivery and pacing throughout the sections.",
+            "Clear pronunciation and steady cadence."
           ],
-          "issues": []
+          "issues": [
+            "Minor fluctuations in presence across excerpts due to source joins."
+          ]
         },
         "model_error": null,
-        "fingerprint": "45dcd6048eac75d749006593",
+        "fingerprint": "11ecb2c8fc0a116dcc327822",
         "scope": "Sampled actual final AAC soundtrack; no historical review",
         "sections": [
           {
@@ -696,7 +722,8 @@
         "audio_file": "listening-sample.wav"
       },
       "final_audio_lufs": -16.05,
-      "final_audio_true_peak_dbfs": -2.5
+      "final_audio_true_peak_dbfs": -2.5,
+      "editorial_status": "Targeted correction pass requested for blank-source holds and unsuitable modern source imagery identified in the finished-film samples."
     },
     "adwa_previous_exports": [
       {
@@ -756,6 +783,66 @@
             "seconds": 0.8
           }
         ]
+      },
+      {
+        "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47064746496",
+        "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47064746496/artifacts/15704046416",
+        "commit": "32e356f6bcd72f1d0e571f792436dafbc2784485",
+        "duration_seconds": 472.433333,
+        "technical_passed": true,
+        "black_intervals": [],
+        "black_gap_repairs": [
+          {
+            "start": 426,
+            "end": 426.8,
+            "held_frame_second": 427.55
+          },
+          {
+            "start": 453.533,
+            "end": 457.833,
+            "held_frame_second": 458.583
+          }
+        ],
+        "source_video_seconds": 56.1,
+        "source_video_fraction": 0.11875,
+        "youtube_footage_seconds": 0,
+        "planner_mode": "Gemini_previous_plan",
+        "planner_error": "Input too long; split chapter",
+        "editorial_status": "Needs a fresh bounded picture plan and reliable reuse of acquired raw source files",
+        "sampled_audio_listening": {
+          "assessed": true,
+          "review": {
+            "naturalness": 8,
+            "clarity": 9,
+            "rhythm": 8,
+            "overacted": false,
+            "observations": [
+              "Steady and engaging narrative pace.",
+              "Clear enunciation throughout the excerpts."
+            ],
+            "issues": []
+          },
+          "model_error": null,
+          "fingerprint": "45dcd6048eac75d749006593",
+          "scope": "Sampled actual final AAC soundtrack; no historical review",
+          "sections": [
+            {
+              "start": 0,
+              "seconds": 35
+            },
+            {
+              "start": 226.2166665,
+              "seconds": 20
+            },
+            {
+              "start": 445.433333,
+              "seconds": 27
+            }
+          ],
+          "audio_file": "listening-sample.wav"
+        },
+        "final_audio_lufs": -16.05,
+        "final_audio_true_peak_dbfs": -2.5
       }
     ]
   },

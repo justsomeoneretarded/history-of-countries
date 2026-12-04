@@ -11,8 +11,8 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": null,
-  "purpose": "Produce the full Adwa film with bounded fresh Gemini picture-planning batches and accepted Charon narration. Reuse the two actual newsreel files from the successful acquisition job as raw bytes; do not copy transport-test approvals. Both raw sources still require their first Gemini editorial source review. Limit this verification's source-review resource budget to those two cached sources; keep the normal default at 24. Preserve broad contextual acceptance and all normal clip ranking; no second downloaded-clip editorial inspection.",
-  "resume_run": "47064746496",
+  "purpose": "Apply targeted director corrections identified in the actual completed Adwa film. Keep the accepted script, Charon narration, reviewed Gemini base picture order and all unaffected shots. Reuse completed footage research and its existing first source reviews. Replace identified blank-source shots and unrelated modern presentation/fire visuals using already reviewed historical footage and actual historical images; preserve exact timings and finite source frames. No new source-clip inspection or script fact-review gate.",
+  "resume_run": "47079489226",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
   "fresh_pictures": false,
@@ -75,8 +75,26 @@
     "thumbnail_hook": "ITALY'S FATAL MISTAKE"
   },
   "visual_mode": "footage_first",
-  "refresh_footage": true,
-  "source_windows_run": "47063472575",
+  "refresh_footage": false,
+  "source_windows_run": "",
   "source_windows_artifact": "download-check",
-  "youtube_review_limit": 2
+  "youtube_review_limit": 2,
+  "shot_replacements": {
+    "archive-youtube-XQTREqK5KhM-5514b86dec660f81ee92029f": "youtube-Yk-_YFJwDH4-1000-15000",
+    "frame-4776020a48a3856c136398a3": [
+      "commons-129307847",
+      "commons-95440146",
+      "commons-139689343"
+    ],
+    "archive-youtube-XQTREqK5KhM-8aef851a72c085ba0281c40a": "youtube-VY8PcUC3l_Y-7000-15000",
+    "archive-youtube-XQTREqK5KhM-ea83be30e2fd88681de49c80": "commons-9414474",
+    "archive-youtube-XQTREqK5KhM-2ab46eddcb3b226ba3c96f80": "youtube-Yk-_YFJwDH4-100000-145000",
+    "frame-f04deec1c7fa2506a81c245e": [
+      "commons-21920145",
+      "commons-145233431"
+    ],
+    "archive-youtube-XQTREqK5KhM-59c6e836ee5de53167111dac": "youtube-Yk-_YFJwDH4-100000-145000",
+    "frame-955df7339146a7988cf2bda7": "youtube-VY8PcUC3l_Y-7000-15000",
+    "archive-scm-410032-c4iforjune3kevinannettstewand-92d84a986a52df7950cf4e1b": "youtube-Yk-_YFJwDH4-100000-145000"
+  }
 }

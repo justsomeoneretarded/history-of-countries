@@ -23,11 +23,40 @@ if path.exists():
     print("COUNTRIES_TIMELINE "+json.dumps([{k:row.get(k) for k in
       ("scene_id","asset_id","global_start","global_end","source_start","frames")} for row in data],ensure_ascii=False))
 
-for name,tag in (("contact-sheet.jpg","COUNTRIES_IMAGE"),("thumbnail.jpg","COUNTRIES_THUMBNAIL")):
+# Inspect actual finished-film frames, without another source-clip inspection.
+try:
+    movie=output/"final.mp4" if (output/"final.mp4").exists() else output/"review.mp4"
+    timeline=output/"timeline.json"
+    if movie.exists() and timeline.exists():
+        from PIL import ImageDraw
+        from history_of_countries.core import ffmpeg,save_json
+        from history_of_countries.typography import font
+        rows=json.loads(timeline.read_text());samples=[]
+        temporary=work/"final-frame-review";temporary.mkdir(parents=True,exist_ok=True)
+        for start in range(0,len(rows),24):
+            group=rows[start:start+24]
+            sheet=Image.new("RGB",(1280,204*((len(group)+3)//4)),(10,16,22));draw=ImageDraw.Draw(sheet)
+            for offset,row in enumerate(group):
+                at=(row["global_start"]+row["global_end"])/2
+                frame=temporary/"frame.jpg"
+                ffmpeg("-ss",str(at),"-i",movie,"-frames:v","1","-vf","scale=320:180",frame,timeout=90)
+                x,y=offset%4*320,offset//4*204
+                with Image.open(frame) as picture:sheet.paste(picture.convert("RGB"),(x,y))
+                draw.text((x+5,y+182),f"Shot {start+offset+1}, scene {row['scene_id']}, {at:.1f}s",font=font(13),fill="white")
+                samples.append({"shot":start+offset+1,"scene_id":row["scene_id"],"seconds":at,"asset_id":row["asset_id"]})
+                frame.unlink(missing_ok=True)
+            sheet.save(output/f"shot-contact-sheet-{start//24:02}.jpg",quality=87)
+        save_json(output/"shot-review.json",{"scope":"One sample from each actual finished shot; no source-clip approval or script fact review","samples":samples})
+except Exception as exc:
+    print("SHOT_REVIEW_SKIPPED "+type(exc).__name__)
+
+pictures=[("contact-sheet.jpg","COUNTRIES_IMAGE"),("thumbnail.jpg","COUNTRIES_THUMBNAIL")]
+pictures += [(path.name,"COUNTRIES_SHOT_SHEET_"+str(index)) for index,path in enumerate(sorted(output.glob("shot-contact-sheet-*.jpg")))]
+for name,tag in pictures:
     path=output/name
     if path.exists():
         with Image.open(path) as im:
-            im=im.convert("RGB");im.thumbnail((1440,1200));buffer=io.BytesIO();im.save(buffer,format="JPEG",quality=78)
+            im=im.convert("RGB");im.thumbnail((1600,1800) if tag.startswith("COUNTRIES_SHOT_SHEET") else (1440,1200));buffer=io.BytesIO();im.save(buffer,format="JPEG",quality=78)
         encoded=base64.b64encode(buffer.getvalue()).decode()
         print(tag+"_START")
         for i in range(0,len(encoded),8000):print(tag+"_CHUNK "+encoded[i:i+8000])
