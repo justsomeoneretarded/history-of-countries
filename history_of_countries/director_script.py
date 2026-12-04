@@ -552,6 +552,8 @@ def write(api, title, brief, minutes, evidence, directory):
             "Build genuine curiosity through information the audience needs to explain an event, then deliver that explanation within the next sequence. "
             "Introduce a new complication or payoff every few passages; do not manufacture cliffhangers or announce what is coming. "
             "Plan a middle with escalation and reversals rather than repeating an abstract question about power. "
+            "Choose actual incidents and material constraints from the evidence for that middle. The ending_payoff names a concrete change in power, territory, rules, ownership or people\'s options. "
+            "Do not plan a closing slogan about history, destiny, resilience, light or darkness. "
             "Return a chronological, shootable outline; no fabricated quotations, no reference creator's jokes or phrases."
         )
         if is_ethiopia:
@@ -590,6 +592,9 @@ def write(api, title, brief, minutes, evidence, directory):
         "Use words people say aloud. Prefer a named person making a choice, then show who gains or loses. Cut ornamental adjectives, abstract summaries and filler about resilience, destiny, echoes or storms. Use natural contractions where they fit. "
          "Every century changes the problem: make clear what the next ruler inherits, tries and gets wrong. "
         "Cut a repeated thesis sentence if it adds no new consequence. Do not end every scene with a maxim about power. "
+        "Give every middle passage a fresh incident, decision or material constraint; do not stretch one lesson across several scenes. "
+        "Human stakes come from documented actions and consequences, not imagined village ruins, empty chairs or private thoughts. "
+        "In Aftermath deliver the specific outcome promised by the opening and stop. Avoid an abstract final slogan about rewriting history or choices defining light. "
         "Make explanations tangible: money buys weapons; a treaty changes who can act; a border changes who decides. Keep those links within the evidence. "
         "Use an occasional understated, original comic observation about rulers' contradictions, with setup and consequence rather than a forced joke. "
         "Resolve narrative promises as the story moves; the ending pays off the opening without summarizing the whole chronology. Close the historical gaps specified in the outline. "
