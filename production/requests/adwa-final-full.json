@@ -11,8 +11,8 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": "adwa-final",
-  "purpose": "Compile the final directed edit from accepted narration and first-source observations. Keep chosen pictures when a short clip runs out. Use an explicit scene-by-scene picture order to prevent pottery, logos and other unused keyword matches from entering the film. No new source screening, downloading or TTS. Preserve the still frame of a deliberately selected source graphic as an available fallback. Apply the selected-picture priority only when preserving an explicit picture plan; keep unrestricted local variety behavior.",
-  "resume_run": "47392593842",
+  "purpose": "Final polish of the reviewed directed cut: remove repeated assignments to the 4.5-second legacy archive clip, retain full source frames, replace adjacent duplicate stills, and spread portrait and parliament pictures. Reuse accepted narration, script and source observations. No new TTS, sourcing or transport changes.",
+  "resume_run": "47397309981",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
   "fresh_pictures": false,
@@ -988,9 +988,9 @@
     "2": [
       "ethiopia-c783f18090807a4436d87382",
       "youtube-9S1C1oAoV6s-65000-75000",
-      "ethiopia-1935-2",
+      "commons-195594678",
       "ethiopia-31806b24732f5de72a3da561",
-      "ethiopia-03a54a5f11be5f1133123633"
+      "commons-99470433"
     ],
     "3": [
       "commons-2067974",
@@ -1014,22 +1014,22 @@
     ],
     "6": [
       "commons-80213770",
-      "youtube-9S1C1oAoV6s-245000-260000",
-      "ethiopia-03a54a5f11be5f1133123633",
+      "commons-147612987",
+      "commons-56100433",
       "commons-1253561",
-      "commons-89045861"
+      "ethiopia-87eb9eb8f4f1c49e9b214a0b"
     ],
     "7": [
       "ethiopia-7ee5e16a8e3bb4dd568b0e39",
       "archive-6114_Pathe_News_00_01_01_08-76a5a73224d8abd32d3d11e2",
-      "archive-ARC-39075-9b8fa384ee868b7f37a5a69d",
+      "youtube-Yk-_YFJwDH4-100000-145000",
       "youtube-9S1C1oAoV6s-65000-75000"
     ],
     "8": [
       "ethiopia-87eb9eb8f4f1c49e9b214a0b",
       "youtube-VY8PcUC3l_Y-7000-15000",
       "commons-80214839",
-      "ethiopia-1935-2",
+      "commons-88776368",
       "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234"
     ],
     "9": [
@@ -1042,7 +1042,7 @@
     "10": [
       "commons-21918881",
       "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
-      "commons-89045861",
+      "commons-129307847",
       "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
       "youtube-9S1C1oAoV6s-395000-415000"
     ],
@@ -1050,7 +1050,7 @@
       "ethiopia-87eb9eb8f4f1c49e9b214a0b",
       "archive-6114_Pathe_News_00_01_01_08-20bcd77f0660b24a245b0234",
       "commons-56052869",
-      "ethiopia-1935-2",
+      "commons-69063167",
       "commons-139689343"
     ],
     "12": [
@@ -1085,7 +1085,7 @@
       "commons-129307847",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
       "archive-6114_Pathe_News_00_01_01_08-926da43f2a1ba4c0e219d6f6",
-      "ethiopia-1935-2"
+      "commons-21918886"
     ],
     "17": [
       "ethiopia-87eb9eb8f4f1c49e9b214a0b",
@@ -1103,12 +1103,12 @@
       "youtube-9S1C1oAoV6s-395000-415000",
       "youtube-Yk-_YFJwDH4-100000-145000",
       "commons-video-9504648-af16a924e00511d73af4935b",
-      "ethiopia-1935-2",
+      "ethiopia-7ee5e16a8e3bb4dd568b0e39",
       "commons-69063167"
     ],
     "20": [
       "commons-3499620",
-      "commons-89045861",
+      "commons-21918881",
       "archive-1960-09-22_25_years_ago-fa5581521e3c379f65647bb2",
       "archive-yt_hr0bzrWA4ag-497d958ce3ebfdab91f41f24",
       "commons-195594678"
@@ -1116,7 +1116,7 @@
     "21": [
       "ethiopia-31806b24732f5de72a3da561",
       "ethiopia-e4d6a3bee50baa3a1bffece7",
-      "ethiopia-1935-2",
+      "youtube-9S1C1oAoV6s-91000-105000",
       "archive-yt_hr0bzrWA4ag-497d958ce3ebfdab91f41f24",
       "youtube-9S1C1oAoV6s-91000-105000"
     ],
@@ -1129,9 +1129,9 @@
     ],
     "23": [
       "ethiopia-31806b24732f5de72a3da561",
-      "ethiopia-03a54a5f11be5f1133123633",
+      "commons-80213770",
       "commons-56100433",
-      "youtube-9S1C1oAoV6s-245000-260000",
+      "commons-video-9504648-f1d013b4c9aafc1c37ac40fa",
       "commons-56100340"
     ],
     "24": [
