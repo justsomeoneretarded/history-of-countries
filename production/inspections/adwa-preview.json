@@ -1,4 +1,4 @@
 {
   "run_id": 47345693211,
-  "purpose": "Read saved source creators and assess the actual Orus preview AAC; no source-clip inspection."
+  "purpose": "Inspect saved source creators and actual AAC. Revision 2 supplies the parent commit for changed-request detection."
 }
