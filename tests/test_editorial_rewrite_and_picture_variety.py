@@ -113,3 +113,20 @@ def test_editorial_cache_preserves_the_writing_budget_instead_of_measured_length
     assert first["script_target_words_per_minute"]!=first["word_count"]/8.75
     again=editorial_story.write(api,"Battle of Adwa","Concrete choices.",8.75,evidence,tmp_path,"adwa-v2")
     assert first==again and api.calls==1
+
+def test_picture_retention_does_not_reintroduce_old_overlapping_clip_variants(tmp_path,monkeypatch):
+    from PIL import Image
+    from history_of_countries import media
+    monkeypatch.setenv("RETAIN_REVIEWED_MEDIA","true")
+    photo=tmp_path/"photo.jpg";Image.new("RGB",(320,180),"blue").save(photo)
+    movie=tmp_path/"older-short-window.mp4";movie.write_bytes(b"old accepted shorter window")
+    assets=[{"id":"photo","medium":"documentary_photo","subject":"The commander","path":str(photo),
+        "sha256":hashlib.sha256(photo.read_bytes()).hexdigest()},
+        {"id":"old-clip","medium":"video","path":str(movie),"sha256":hashlib.sha256(movie.read_bytes()).hexdigest()}]
+    save_json(tmp_path/"media.json",{"assets":assets,"scenes":{"1":["photo","old-clip"]}})
+    monkeypatch.setattr(media,"catalog",lambda *args,**kwargs:{"assets":[],"scenes":{},"provider_status":[]})
+    script={"title":"Battle of Adwa","scenes":[{"scene_id":1,"narration":"The commander chooses."}]}
+    result=media.build(script,tmp_path,fetch=False)
+    assert [asset["id"] for asset in result["assets"]]==["photo"]
+    assert result["scenes"]=={"1":["photo"]}
+    assert movie.read_bytes()==b"old accepted shorter window"

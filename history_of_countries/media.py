@@ -193,6 +193,8 @@ def build(script,directory,use_youtube=True,youtube_urls=(),fetch=True):
     if previous:
         retained=[]
         for asset in previous.get("assets",[]):
+            # The footage coordinator retains clips and removes overlapping windows.
+            if asset.get("medium") in {"video","archival_video","modern_documentary_video"}:continue
             try:
                 local=Path(asset["path"]).resolve()
                 roots=(directory.resolve(),(ROOT/"assets").resolve())
