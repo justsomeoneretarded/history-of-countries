@@ -351,6 +351,7 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
     previous_asset=None
     reservations,reserved=_footage_reservations(script,speech,orders,records,fps) if motion_first and respect_choices else ({},{})
     preferred={aid for ids in orders.values() for aid in ids if records[aid].get("medium") in VIDEO}
+    planned_images={aid for ids in orders.values() for aid in ids if records[aid].get("medium") not in VIDEO}
     for scene in script["scenes"]:
         scene={**scene,"_topic_title":script.get("title","")}
         ident=str(scene["scene_id"]);audio=spoken[ident]
@@ -380,7 +381,9 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                 planned_still=desired if records[desired].get("medium") not in VIDEO else next(
                     (aid for aid in options if records[aid].get("derived_from_video")==desired),None)
                 if planned_video is None and records[desired].get("medium") in VIDEO and (planned_still is not None or (motion_first and respect_choices)):
-                    planned_still=_fallback_still(options,records,scene,cue,visual_exposure,previous_asset)
+                    chosen_images=[aid for aid in options if aid in ids and aid in planned_images]
+                    known_images=chosen_images or [aid for aid in options if aid in planned_images]
+                    planned_still=_fallback_still(known_images or options,records,scene,cue,visual_exposure,previous_asset)
                 if motion_first and respect_choices and planned_video is None and planned_still is None:
                     planned_still=next((aid for aid in options if records[aid].get("medium") not in VIDEO),None)
                 moving=[]

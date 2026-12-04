@@ -38,7 +38,7 @@ def validate_request(raw):
 def picture_plan(api,script,speech,catalog,work,request,profile):
     """Retain the reviewed cut for a targeted correction of the same story."""
     path=Path(work)/"storyboard.json"
-    if request.get("shot_replacements") and path.exists():
+    if (request.get("shot_replacements") or request.get("scene_asset_orders")) and path.exists():
         saved=read_json(path)
         if (saved.get("script_fingerprint")==key(script) and saved.get("mode","").startswith("Gemini")
             and not saved.get("model_error")):
@@ -109,6 +109,26 @@ def apply_director_replacements(script,speech,catalog,storyboard,replacements,fp
         prefer_planned=True,motion_first=True,respect_choices=True)
     return shots,revised
 
+def apply_scene_orders(script,speech,catalog,storyboard,overrides,fps=30):
+    """Compile explicit director choices without changing source eligibility."""
+    if not overrides:return None,storyboard
+    if not isinstance(overrides,dict):raise PipelineError("Scene asset orders must map scene IDs to picture lists")
+    known={str(scene["scene_id"]) for scene in script["scenes"]}
+    records={asset["id"] for asset in catalog["assets"]}
+    orders={str(row["scene_id"]):list(row["asset_ids"]) for row in storyboard["scenes"]}
+    allowed={ident:list(ids) for ident,ids in catalog["scenes"].items()}
+    for ident,ids in overrides.items():
+        if ident not in known:raise PipelineError("A directed order selected an unknown scene")
+        if not isinstance(ids,list) or not 1<=len(ids)<=500 or any(not isinstance(aid,str) or aid not in records for aid in ids):
+            raise PipelineError("A directed order selected an unknown library asset")
+        orders[ident]=list(ids)
+        allowed[ident]=list(dict.fromkeys(ids+allowed.get(ident,[])))
+    revised={**storyboard,"mode":storyboard.get("mode","")+"+directed_scene_orders",
+        "directed_scenes":list(overrides),
+        "scenes":[{"scene_id":ident,"asset_ids":ids} for ident,ids in orders.items()]}
+    return planning.shots(script,speech,{**catalog,"scenes":allowed},orders,fps=fps,
+        prefer_planned=True,motion_first=True,respect_choices=True),revised
+
 def render(script,speech,catalog,work,output,profile,api=None,full_script=None,request=None):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     work=Path(work);directory=work/"simple-render";directory.mkdir(parents=True,exist_ok=True)
@@ -118,6 +138,11 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
     if directed is not None:
         shots,storyboard=directed,revised
         print("DIRECTOR_REPLACEMENTS "+json.dumps(storyboard["director_replacements"]),flush=True)
+    ordered,revised=apply_scene_orders(script,speech,catalog,storyboard,
+        (request or {}).get("scene_asset_orders"),fps=editing.PROFILES[profile][2])
+    if ordered is not None:
+        shots,storyboard=ordered,revised
+        print("DIRECTED_SCENES "+json.dumps(storyboard["directed_scenes"]),flush=True)
     outro=1.2 if profile=="cinematic" else 0.
     if outro:
         shots[-1]["outro_hold_seconds"]=outro
