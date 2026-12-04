@@ -4,6 +4,7 @@ import argparse,json,os,re,subprocess
 from history_of_countries.runner import validate_request
 from history_of_countries.core import save_json,key
 from history_of_countries.voices import needs_custom
+from history_of_countries.editorial_story import available_drafts
 
 def configure():
     event=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
@@ -82,7 +83,7 @@ def restore(media_only=False):
             accepted=json.loads(story_path.read_text());settings=json.loads(settings_path.read_text())
             same_story=all(request.get(k)==settings.get(k) for k in ("title","brief","minutes"))
             if same_story and accepted.get("title")==request.get("title"):
-                rate=request.get("script_target_wpm",accepted.get("script_target_words_per_minute",160))
+                rate=request.get("script_target_wpm",settings.get("script_target_wpm",accepted.get("script_target_words_per_minute",160)))
                 if type(rate) in (int,float) and 100<=rate<=210:
                     request["script_target_wpm"]=rate
                     request["retained_script_for_narrator"]=True
@@ -94,12 +95,14 @@ def restore(media_only=False):
         if script_path.exists() and settings_path.exists():
             accepted=json.loads(script_path.read_text());settings=json.loads(settings_path.read_text())
             same_story=all(request.get(k)==settings.get(k) for k in ("title","brief","minutes"))
+            name=settings.get("editorial_draft")
+            if name is None and "ethiop" in str(request.get("title","")).casefold():name="ethiopia"
             if (same_story and accepted.get("title")==request.get("title")
                 and str(accepted.get("provenance","")).startswith("original_director_draft")
-                and "ethiop" in str(request.get("title","")).casefold()):
-                request["editorial_draft"]="ethiopia"
+                and name in available_drafts()):
+                request["editorial_draft"]=name
                 save_json("work/input.json",request)
-                print("Recovered the accepted Ethiopia writing mode from its checkpoint.")
+                print("Recovered the accepted "+name+" writing mode from its checkpoint.")
     # Research checkpoints and production checkpoints have different work roots.
     # Rebase only local media-file fields; source URLs, claims and hashes stay intact.
     root=destination.resolve()

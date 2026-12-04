@@ -792,7 +792,8 @@ def main(argv=None):
                 except RequestException as exc:
                     raise PipelineError("Research source request failed (" + type(exc).__name__ + "); retry with saved checkpoints.") from None
             save_json(args.work / "research.json", evidence)
-            save_json(args.work / "request.json", {"title": args.title, "brief": args.brief, "minutes": args.minutes, "voice": args.voice, "style_version": 1})
+            save_json(args.work / "request.json", {"title": args.title, "brief": args.brief, "minutes": args.minutes, "voice": args.voice, "style_version": 1,
+              "editorial_draft": args.draft, "script_target_wpm": float(os.getenv("SCRIPT_TARGET_WPM",str(target_word_rate(args.voice))))})
             if args.draft:
                 from .editorial_story import write as editorial_write
                 editorial_write(api,args.title,args.brief,args.minutes,evidence,args.work,args.draft)
