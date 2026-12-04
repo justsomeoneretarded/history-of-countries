@@ -1,0 +1,50 @@
+name: Comparative narrator listening
+on:
+  push:
+    branches: [main]
+    paths: ['production/voice-judgement/*.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      PYTHONUNBUFFERED: '1'
+      GEMINI_SCHEMA_MODE: native
+      GEMINI_INTERVAL_SECONDS: '65'
+      GEMINI_TEXT_REQUEST_BUDGET: '12'
+      GEMINI_INPUT_TOKEN_BUDGET: '40000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python scripts/bootstrap_media.py
+      - run: python -m pip install -e '.[test]'
+      - run: python -m pytest -q
+      - uses: actions/download-artifact@v4
+        with:
+          name: narrator-comparison
+          run-id: 47315279828
+          github-token: '${{ github.token }}'
+          path: output/voice-comparison
+      - name: Compare all voices and check preference after reversing playback order
+        env:
+          GEMINI_API_KEY: '${{ secrets.gemini_api_key }}'
+        run: python scripts/voice_judgement.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: narrator-comparison-v2
+          path: output/voice-comparison
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: narrator-listening-checkpoint
+          path: work/voice-judgement
+          retention-days: 30
