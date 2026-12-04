@@ -15,3 +15,15 @@ def test_workflow_resume_recovers_the_accepted_writing_mode_only_for_the_same_st
  actual=read_json("work/input.json")
  assert actual["editorial_draft"]==(None if changed_brief else "ethiopia")
  assert actual["voice"]=="Kore" and actual["brief"]==raw["brief"]
+
+def test_explicit_original_writing_budget_survives_a_preview_resume(tmp_path,monkeypatch):
+ monkeypatch.chdir(tmp_path);monkeypatch.setenv("RESUME_ARTIFACT","countries-checkpoint")
+ settings={"title":"Battle of Adwa","brief":"A campaign of concrete choices.","minutes":8.75}
+ save_json("work/restore/request.json",settings)
+ save_json("work/restore/script.json",{"title":settings["title"],"provenance":"original_director_draft_with_Gemini_spoken_edit",
+     "script_target_words_per_minute":160.8,"scenes":[]})
+ save_json("work/input.json",{**settings,"voice":"Orus","editorial_draft":"adwa-v2","script_target_wpm":155})
+ request.restore()
+ actual=read_json("work/input.json")
+ assert actual["script_target_wpm"]==155 and actual["editorial_draft"]=="adwa-v2"
+ assert actual["retained_script_for_narrator"] is True

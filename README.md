@@ -103,6 +103,14 @@ Both topics use the same title-and-brief runner. Technical checks cover encoding
 
 The download also includes the planned search terms, recorded outcomes and sourcing report. Narration can be resumed independently of fresh footage research. The runner does not upload to YouTube.
 
+## Editorial drafts and comparison previews
+
+An original director draft can be saved as `episodes/<name>-story.json` and selected with `editorial_draft` in a production request. Gemini performs one bounded spoken edit. Five chapters stay within the narration intake, with concrete incidents and a definite ending.
+
+For an editorial rewrite, `retain_reviewed_media: true` keeps existing local pictures and first source observations; it does not inspect downloaded clips again. `refresh_footage: true` and `broaden_sources: true` request additional YouTube and archive research. Useful broader footage remains available and is ranked against closer alternatives.
+
+A request can use `phase: "preview"`, `preview_scene_count: 6` and `preview_full_research: true` to research the complete story before rendering its opening. Resume that checkpoint with `phase: "full"` to reuse the accepted writing, narration and source observations. The picture planner tracks still-image and footage use across batches, and the sourcing report records actual repeated-image exposure. Variety is a preference among useful alternatives.
+
 ## Earlier productions
 
 The test workflow checks source selection, broad acceptance, comparative ranking, checkpoint reuse, real FFmpeg composition, audio mixing and complete exports using synthetic transport fixtures. These tests do not certify live Gemini quotas, universal download access or viewer retention.

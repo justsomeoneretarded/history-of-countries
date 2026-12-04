@@ -82,7 +82,7 @@ def restore(media_only=False):
             accepted=json.loads(story_path.read_text());settings=json.loads(settings_path.read_text())
             same_story=all(request.get(k)==settings.get(k) for k in ("title","brief","minutes"))
             if same_story and accepted.get("title")==request.get("title"):
-                rate=accepted.get("script_target_words_per_minute",160)
+                rate=request.get("script_target_wpm",accepted.get("script_target_words_per_minute",160))
                 if type(rate) in (int,float) and 100<=rate<=210:
                     request["script_target_wpm"]=rate
                     request["retained_script_for_narrator"]=True

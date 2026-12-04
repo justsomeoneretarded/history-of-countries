@@ -101,7 +101,7 @@ def write(api,title,brief,minutes,evidence,directory,name):
         error=str(exc);print("Using the complete original director draft: "+error,flush=True)
     accepted=normalize_script(accepted);metrics=script_metrics(accepted)
     accepted.update(fingerprint=signature,word_count=metrics["words"],target_seconds=minutes*60,
-      script_target_words_per_minute=metrics["words"]/max(.01,minutes),provenance=mode)
+      script_target_words_per_minute=float(os.getenv("SCRIPT_TARGET_WPM","160")),provenance=mode)
     save_json(path,accepted);save_json(directory/"writing-metrics.json",metrics)
     save_json(directory/"editorial-writing.json",{"mode":mode,"model_error":error,
       "opening":accepted["scenes"][0]["narration"],"ending":accepted["scenes"][-1]["narration"],

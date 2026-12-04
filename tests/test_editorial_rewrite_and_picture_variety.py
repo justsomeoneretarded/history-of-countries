@@ -98,3 +98,18 @@ def test_preview_can_research_full_story_before_cutting_its_opening():
             validate_request({**request,"preview_scene_count":invalid})
     with pytest.raises(PipelineError,match="broaden_sources"):
         validate_request({**request,"broaden_sources":"yes"})
+
+def test_editorial_cache_preserves_the_writing_budget_instead_of_measured_length(tmp_path,monkeypatch):
+    monkeypatch.setenv("SCRIPT_TARGET_WPM","155")
+    evidence={"sources":[{"id":"live","title":"Battle of Adwa","url":"https://en.wikipedia.org/wiki/Battle_of_Adwa"}]}
+    class API:
+        calls=0
+        def text(self,instruction,payload,schema,**kwargs):
+            self.calls+=1
+            return {"scenes":[{"scene_id":row["scene_id"],"narration":row["narration"]} for row in payload["draft"]["scenes"]]}
+    api=API()
+    first=editorial_story.write(api,"Battle of Adwa","Concrete choices.",8.75,evidence,tmp_path,"adwa-v2")
+    assert first["script_target_words_per_minute"]==155
+    assert first["script_target_words_per_minute"]!=first["word_count"]/8.75
+    again=editorial_story.write(api,"Battle of Adwa","Concrete choices.",8.75,evidence,tmp_path,"adwa-v2")
+    assert first==again and api.calls==1
