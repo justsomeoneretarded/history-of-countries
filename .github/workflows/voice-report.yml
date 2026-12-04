@@ -1,0 +1,50 @@
+name: Inspect narrator comparison
+on:
+  push:
+    branches: [main]
+    paths: ['production/voice-reports/*.json']
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Narrator comparison run
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the completed sample artifact
+        run: |
+          python - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          event=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          data=event.get("inputs",{}) if os.environ["GITHUB_EVENT_NAME"]=="workflow_dispatch" else json.loads(Path("production/voice-reports/latest.json").read_text())
+          run=str(data["run_id"])
+          if not re.fullmatch(r"[0-9]+",run):raise ValueError("Numeric comparison run required")
+          with open(os.environ["GITHUB_ENV"],"a") as output:output.write("VOICE_REPORT_RUN="+run+"\n")
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: voice-sample-gemini
+          run-id: '${{ env.VOICE_REPORT_RUN }}'
+          github-token: '${{ github.token }}'
+          path: input/voices
+      - name: Publish reusable voice configuration and sample measurements
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path("input/voices")
+          designed=root/"gemini-designed.json"
+          if designed.exists():
+              print("VOICE_DESIGNED_CONFIG "+json.dumps(json.loads(designed.read_text())))
+          for path in sorted(root.glob("*/candidate.json")):
+              row=json.loads(path.read_text())
+              print("VOICE_SAMPLE_CONFIG "+json.dumps({key:row.get(key) for key in ("name","settings","provider","model","seconds","words_per_minute","verification")}))
+          PY

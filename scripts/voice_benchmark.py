@@ -219,6 +219,10 @@ def review(root, api):
                  "finalist_comparisons": comparisons,
                  "scope": "Best of the tested candidates according to measured checks and Gemini listening; "
                           "not a human preference vote or a universal best-voice claim."}
+    designed = root / "gemini-designed.json"
+    if designed.exists():
+        selection["designed_voice"] = read_json(designed)
+        print("VOICE_DESIGNED_CONFIG " + json.dumps(selection["designed_voice"]), flush=True)
     save_json(root / "selection.json", selection)
     save_json(root / "comparison.json", {"selection": selection, "candidates": candidates})
     print("VOICE_SELECTION " + json.dumps(selection), flush=True)
