@@ -382,8 +382,8 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     (aid for aid in options if records[aid].get("derived_from_video")==desired),None)
                 if planned_video is None and records[desired].get("medium") in VIDEO and (planned_still is not None or (motion_first and respect_choices)):
                     chosen_images=[aid for aid in options if records[aid].get("medium") not in VIDEO and
-                        (aid in ids or records[aid].get("derived_from_video")==desired)]
-                    known_images=chosen_images or [aid for aid in options if aid in planned_images]
+                        (aid in ids or records[aid].get("derived_from_video")==desired)] if respect_choices else []
+                    known_images=(chosen_images or [aid for aid in options if aid in planned_images]) if respect_choices else []
                     planned_still=_fallback_still(known_images or options,records,scene,cue,visual_exposure,previous_asset)
                 if motion_first and respect_choices and planned_video is None and planned_still is None:
                     planned_still=next((aid for aid in options if records[aid].get("medium") not in VIDEO),None)

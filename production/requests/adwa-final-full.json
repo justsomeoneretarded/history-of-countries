@@ -11,7 +11,7 @@
   "phase": "full",
   "review_cut": false,
   "editorial_draft": "adwa-final",
-  "purpose": "Compile the final directed edit from accepted narration and first-source observations. Keep chosen pictures when a short clip runs out. Use an explicit scene-by-scene picture order to prevent pottery, logos and other unused keyword matches from entering the film. No new source screening, downloading or TTS. Preserve the still frame of a deliberately selected source graphic as an available fallback.",
+  "purpose": "Compile the final directed edit from accepted narration and first-source observations. Keep chosen pictures when a short clip runs out. Use an explicit scene-by-scene picture order to prevent pottery, logos and other unused keyword matches from entering the film. No new source screening, downloading or TTS. Preserve the still frame of a deliberately selected source graphic as an available fallback. Apply the selected-picture priority only when preserving an explicit picture plan; keep unrestricted local variety behavior.",
   "resume_run": "47392593842",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
