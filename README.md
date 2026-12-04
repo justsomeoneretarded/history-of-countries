@@ -11,9 +11,11 @@ Create a simple history documentary from a title and a short brief using GitHub 
 
 **Charon** is the default Gemini narrator. Puck, Kore, Fenrir, Orus, Aoede and **auto** are also available; auto compares actual voice recordings. A full production exports `final.mp4`. An explicitly requested review exports `review.mp4` and remains marked as a review. The runner does not upload to YouTube.
 
+[Open the title-and-brief runner](https://github.com/justsomeoneretarded/history-of-countries/actions/workflows/video.yml).
+
 Titles can name a country, battle, person or company. When resuming, enable **refresh_footage** to retry sourcing while retaining the accepted script and voice.
 
-Saved checkpoints can be resumed without regenerating accepted narration. A newer footage-research run can be combined with a prior narration checkpoint.
+Saved checkpoints can be resumed without regenerating accepted narration. A newer footage-research run can be combined with a prior narration checkpoint. Acquired raw source windows can also be imported from a prior run; those bytes still receive their first source review. An existing accepted review is reused when resuming its checkpoint.
 
 ## Generous footage selection
 
@@ -36,7 +38,7 @@ When several clips can illustrate a passage, rank their relationship in this ord
 3. Related context.
 4. General scenery.
 
-Ranking is comparative: a lower-ranked useful clip remains available. Gemini chooses pictures and footage for each passage. The editor follows those picture choices and reserves finite footage for intended later uses. It advances through source frames without looping and uses whole images when footage runs out.
+Ranking is comparative: a lower-ranked useful clip remains available. Motion alone does not outrank useful content: prefer a related historical picture over an unrelated presenter, fictional scene, conspiracy graphic or source-only title card. Prefer clean related alternatives to conspicuous stock previews when available; broad footage remains usable. Gemini chooses pictures and footage for each passage. The editor follows those picture choices and reserves finite footage for intended later uses. It advances through source frames without looping and uses whole images when footage runs out.
 
 Shorter playable previews remain useful when a search-duration estimate is too long. The actual viewed and acquired frame ranges are recorded. Footage coverage measures time occupied by source video files, including any stills or titles inside them.
 
@@ -46,9 +48,11 @@ The source review records a relationship and relevance score. The edit records e
 
 The story uses five internal chapters: Hook, Roots, Catalyst, Turning Point and Aftermath. It opens with understandable stakes, follows decisions and consequences, varies sentence rhythm, uses restrained original wit and earns its ending. There is no manual script fact-approval stage.
 
-Gemini writes and edits the story, plans footage searches, inspects sources, orders media and generates narration. The picture planner uses Gemini 3.5 Flash Lite. If a new structured response fails, a still-valid earlier Gemini plan is retained; malformed response caches are retried. Current configured models are Gemini 3.1 Flash Lite, Gemini 3.5 Flash Lite and Gemini 3.8 Flash TTS. The voice is checked for missing speech before final mixing.
+Gemini writes and edits the story, plans footage searches, inspects sources, orders media and generates narration. The picture planner uses Gemini 3.5 Flash Lite in bounded batches, carrying remaining clip time between batches. If a new structured response fails, a still-valid earlier Gemini plan is retained temporarily and retried on the next resume. Large source libraries no longer force one oversized prompt. Current configured models are Gemini 3.1 Flash Lite, Gemini 3.5 Flash Lite and Gemini 3.8 Flash TTS. The voice is checked for missing speech before final mixing.
 
 Audio mastering uses a high-pass filter, gentle EQ, light compression, measured normalization and music ducking. The final mix targets about −16 LUFS with controlled peaks. Sampled Gemini listening reports are observations, not a guarantee of perfect pronunciation or audience retention.
+
+Each completed film includes a midpoint frame from every shot in numbered contact sheets. These inspect the finished cut, without another editorial inspection of individual downloaded clips. Explicit director replacements can use the existing approved library and same-story picture plan while preserving narration and timings.
 
 Visual changes usually follow spoken phrases every 3–6 seconds. Images stay whole without artificial pans or zooms. Prefer widescreen sources; occasional portraits receive subtle side fill. On-screen text stays minimal. Full source credits belong in the accompanying files.
 
@@ -62,18 +66,24 @@ Gemini requests retain the existing minimum 65-second spacing, bounded retries a
 
 Downloads use Node, yt-dlp, the configured proof-of-origin service, optional cookies and Cloudflare WARP through an HTTP CONNECT proxy. This route supports FFmpeg's selected-range downloads. Live transport checks exercise the production excerpt function. If a YouTube download fails, an available public Archive copy may be tried. Original and acquired source URLs remain recorded. Large transfers retain byte/time ceilings to keep hosted runners bounded. Temporary credentials stay outside exported artifacts.
 
+YouTube access still varies between hosted runners. A successful transport test does not guarantee access on every production runner; retained playable source windows avoid repeating a transfer that already succeeded.
+
 Public searches run without private cookies. Each source download starts in a fresh process with its own session copy; rejected configured sessions also get an actual public download attempt. The [live search-to-download test](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472575) acquired 65- and 210-second source windows after public search. This verifies transport plumbing; Gemini source review and the finished edit remain separate stages.
 
 Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS_PER_QUERY`, `YOUTUBE_METADATA_LIMIT`, `YOUTUBE_REVIEW_LIMIT`, `YOUTUBE_MAX_CLIPS`, `YOUTUBE_SEARCH_SECONDS`, `YOUTUBE_TOTAL_SECONDS` and `OPEN_FOOTAGE_REVIEW_LIMIT`. Research jobs allow up to 180 minutes and full production jobs up to 240 minutes, including waits and uploads.
 
 ## Verification and completed productions
 
-The latest [CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472663) passed **253 tests**. A separate [live transfer run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935234804) passed all **four production excerpt cases** across two sources using the configured cookies and WARP HTTP CONNECT. These included keeping a 65-second playable newsreel despite a 210-second search estimate.
+The latest [CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616747) passed **259 tests**. A separate [live transfer run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935234804) passed all **four production excerpt cases** across two sources using the configured cookies and WARP HTTP CONNECT. These included keeping a 65-second playable newsreel despite a 210-second search estimate.
 
 | Topic | Full video | Source video time | Download |
 | --- | --- | --- | --- |
 | Bill Ackman | 8:00 | 36.2% | [Video, thumbnail and upload files](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920/artifacts/15636627415) |
-| Battle of Adwa | 7:52 prior export; corrected render requested | 11.9%; no YouTube in prior export | [Export and reports](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47052008277/artifacts/15697245185) |
+| Battle of Adwa | 7:52 | 28.2%; includes 99.4 seconds from YouTube | [Video, thumbnail and upload files](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757/artifacts/15820199200) |
+
+The final Adwa cut passed 1080p/30 fps encoding, speech and timing checks, with no detected black gaps and final audio at −16.05 LUFS / −2.50 dBTP. The completed edit contains 133.1 seconds of source video, compared with 56.1 seconds in the earlier still-heavy export. All 118 shot midpoint frames and the thumbnail were reviewed. Explicit replacements removed unrelated studio interviews, fictional dialogue scenes, a conspiracy graphic and conspicuous stock-preview scenes. No new TTS, footage research or second source inspection was needed for this correction.
+
+Higher footage percentages in superseded cuts included unsuitable inserts. The final edit prioritizes useful historical pictures over that percentage. Maps, artwork and a memorial still repeat, and many sources need side fill. Gemini's sampled final-mix review scored Adwa 7/10 for naturalness, 8/10 for clarity and 7/10 for rhythm, noting slight mechanical cadence and minor flat intonation; these are sampled observations, not a perfect-voice claim.
 
 Both topics use the same title-and-brief runner. Technical checks cover encoding, speech completeness, audio levels, black gaps and whole-frame presentation. Sampled finished-film frames and Gemini listening observations are recorded in [VALIDATION.json](VALIDATION.json). Footage percentage measures source-video time, not movement within every source frame or audience retention. Bill's cut still repeats interview imagery and includes some weak contextual pictures.
 

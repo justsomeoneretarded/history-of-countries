@@ -148,14 +148,16 @@
   },
   "latest_pipeline_verification": {
     "date": "2026-12-04",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47287588418",
-    "commit": "95bd877c2a5c363e750f07d971c5a769da0b9f39",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616747",
+    "commit": "d171a6c321a8fa3ac3bf1fc6b46fdbe52e89711f",
     "tests_passed": 259,
-    "scope": "Existing complete pipeline checks plus explicit director replacements preserving the clock and finite source frames; same-story checkpoint recovery of corrections; and reuse of a reviewed same-story Gemini cut for targeted corrections."
+    "scope": "Complete test suite: broad acceptance and ranking, bounded planning inputs and clip budgets, failed-plan retry, raw-acquisition import without approval bypass, finite source frames, checkpoint recovery of explicit director intent, same-story cut reuse, real FFmpeg export, speech verification and audio mixing. Final film review uses actual finished-shot midpoint frames; no second source-clip editorial inspection."
   },
   "latest_footage_research": {
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47064746496",
-    "date": "2026-12-03",
+    "date": "2026-12-04",
+    "acquisition_and_first_review_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47079489226",
+    "finished_cut_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757",
+    "raw_source_windows_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472575",
     "youtube": {
       "planned_queries": 400,
       "attempted_queries": 400,
@@ -166,21 +168,21 @@
       "preflight_status": "not_run",
       "access_route": "per_candidate_download",
       "eligible_candidates": 600,
-      "video_reviews_started": 24,
-      "video_reviews_completed": 0,
-      "cached_source_windows": 0,
+      "video_reviews_started": 2,
+      "video_reviews_completed": 2,
+      "cached_source_windows": 2,
       "metadata_budget_seconds": 900,
       "authentication_blocked_candidates": 0,
       "previously_reviewed_sources": 0,
-      "camera_shortlist_count": 24,
+      "camera_shortlist_count": 2,
       "camera_shortlist_mode": "Gemini_metadata_screening_batched",
-      "accepted_clips": 0,
-      "accepted_seconds": 0,
-      "scenes_with_footage": 0,
+      "accepted_clips": 8,
+      "accepted_seconds": 126,
+      "scenes_with_footage": 4,
       "total_scenes": 24,
       "capacity_results": 3200,
       "legacy_capacity_results": 15,
-      "elapsed_seconds": 1812.4,
+      "elapsed_seconds": 541.3,
       "uncovered_scene_ids": [
         "1",
         "2",
@@ -190,10 +192,7 @@
         "6",
         "7",
         "8",
-        "9",
-        "10",
         "11",
-        "12",
         "13",
         "14",
         "15",
@@ -204,28 +203,25 @@
         "20",
         "21",
         "22",
-        "23",
-        "24"
+        "23"
       ],
-      "error_counts": {
-        "PipelineError": 24
-      },
-      "acquired_clips": 0,
-      "acquired_seconds": 0,
+      "error_counts": {},
+      "acquired_clips": 8,
+      "acquired_seconds": 126,
       "actual_excerpt_check": false,
       "selection_policy": "generous-footage-v2-local-source-recovery"
     },
     "open_sources": {
       "candidate_sources": 25,
-      "video_reviews": 8,
-      "reused_clips": 59,
-      "accepted_clips": 59,
-      "accepted_seconds": 1627.41,
-      "scenes_with_footage": 17,
+      "video_reviews": 7,
+      "reused_clips": 76,
+      "accepted_clips": 65,
+      "accepted_seconds": 1810.43,
+      "scenes_with_footage": 18,
       "focused_source_ids": [],
-      "elapsed_seconds": 1581.4,
-      "acquired_clips": 76,
-      "acquired_seconds": 1866.62,
+      "elapsed_seconds": 1014.9,
+      "acquired_clips": 82,
+      "acquired_seconds": 2049.64,
       "actual_excerpt_check": false,
       "selection_policy": "generous-footage-v2-local-source-recovery",
       "uncovered_scene_ids": [
@@ -234,12 +230,12 @@
         "6",
         "9",
         "11",
-        "12",
         "16"
       ]
     },
     "second_editorial_inspection": false,
-    "qualification": "YouTube transport remained blocked on the full-production runner despite successful independent acquisition. The library grew, but the oversized planner input retained the old picture plan. Bounded planning batches and raw acquisition reuse are being tested."
+    "source_review_resource_budget": 2,
+    "qualification": "Retained raw source windows from a successful real acquisition received their first Gemini source review in run 47079489226, yielding eight usable intervals/126 seconds. Completed reviews and playable media were reused for the directed cuts. Normal workflow source-review budget remains 24. Independent transfer success does not guarantee YouTube access on all hosted runners."
   },
   "latest_narration": {
     "date": "2026-11-29",
@@ -300,19 +296,20 @@
     "scope": "Complete narration master only, not a video."
   },
   "current_production": {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "bill_ackman": {
       "status": "complete",
       "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920",
       "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920/artifacts/15636627415"
     },
     "adwa": {
-      "status": "targeted_director_correction_export_requested",
-      "source_checkpoint_run": "47079489226",
+      "status": "complete",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757",
+      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757/artifacts/15820199200",
+      "commit": "d171a6c321a8fa3ac3bf1fc6b46fdbe52e89711f",
       "reuses_accepted_script_and_narration": true,
       "reuses_accepted_source_reviews": true,
-      "source_redownload_required": false,
-      "correction_count": 9
+      "youtube_published": false
     }
   },
   "latest_review_cut": {
@@ -465,10 +462,17 @@
       "commit": "8e9607aacc4dc62792a9355e3b85c008cbf50c16",
       "tests_passed": 256,
       "scope": "Existing full pipeline tests plus bounded Gemini planning over a 1,201-item media library, finite clip budgets across planning batches, retry of a temporarily retained old plan, raw-byte import without editorial approval, and exactly one first source review of imported windows."
+    },
+    {
+      "date": "2026-12-04",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47287588418",
+      "commit": "95bd877c2a5c363e750f07d971c5a769da0b9f39",
+      "tests_passed": 259,
+      "scope": "Existing complete pipeline checks plus explicit director replacements preserving the clock and finite source frames; same-story checkpoint recovery of corrections; and reuse of a reviewed same-story Gemini cut for targeted corrections."
     }
   ],
   "latest_topic_comparison": {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "production_policy": {
       "any_topic": true,
       "licence_screening": false,
@@ -641,69 +645,95 @@
           "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46932484581",
           "source_video_fraction": 0.06209,
           "observation": "Full export passed technical checks but source previews were discarded when estimated duration exceeded actual newsreel length. Superseded by the short-preview fix."
+        },
+        {
+          "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47064746496",
+          "source_video_fraction": 0.11875,
+          "observation": "Oversized single picture-planning input retained an older still-heavy cut."
+        },
+        {
+          "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47079489226",
+          "source_video_fraction": 0.30361,
+          "observation": "Bounded fresh Gemini picture planning selected more footage, but unsuitable source sections and long repaired holds remained."
+        },
+        {
+          "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47288873800",
+          "source_video_fraction": 0.31997,
+          "observation": "Initial director replacements removed blank source sections. Dense finished-shot grids exposed further unrelated presenters, fictional scenes and title inserts."
+        },
+        {
+          "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757",
+          "source_video_fraction": 0.28173,
+          "youtube_footage_seconds": 99.4,
+          "observation": "Completed 118-shot directed cut. Unrelated presenters, fiction, conspiracy slides and conspicuous stock-preview scenes replaced by historical images and already reviewed archival footage; source-video percentage is informational."
         }
       ]
     },
     "adwa": {
-      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47079489226",
-      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47079489226/artifacts/15710410530",
-      "commit": "15ba152871ebaea6acf5554da591e43a5fd9b4fe",
-      "duration_seconds": 472.433333,
+      "date": "2026-12-04",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757",
+      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757/artifacts/15820199200",
+      "commit": "d171a6c321a8fa3ac3bf1fc6b46fdbe52e89711f",
+      "duration_seconds": 472.44,
+      "script_words": 1326,
+      "narration": {
+        "voice": "Charon",
+        "narration_seconds": 471.24,
+        "words_per_minute": 168.83116883116884,
+        "target_seconds": 525,
+        "reference_seconds": 525.58,
+        "runtime_within_10_percent_of_target": false,
+        "time_stretch_applied": false
+      },
       "technical_passed": true,
-      "source_video_seconds": 143.433,
-      "source_video_fraction": 0.30361,
-      "youtube_footage_seconds": 13.667,
+      "delivery": {
+        "upload_ready": true,
+        "preview": false,
+        "duration_seconds": 472.44,
+        "voice": "Charon",
+        "technical_passed": true,
+        "sourcing_passed": true,
+        "review_cut": false,
+        "status": "upload_ready",
+        "visual_style": "Complete historical images and real footage, phrase-aligned cuts, discreet dates and no animation",
+        "source_crop": false,
+        "image_animation": false,
+        "outro_seconds": 1.2,
+        "youtube_published": false,
+        "quality_scope": "Encoded-media, timing, speech-verification and provenance checks; no animation-score approval stage"
+      },
+      "source_video_seconds": 133.1,
+      "source_video_fraction": 0.28173,
+      "youtube_footage_seconds": 99.4,
       "source_reviews_completed": 2,
+      "source_review_resource_budget": 2,
       "accepted_youtube_clips": 8,
       "accepted_youtube_seconds": 126,
-      "planner_mode": "Gemini_spoken_cue_media_order",
-      "planner_batches": 6,
+      "planner_mode": "Gemini_spoken_cue_media_order+director_corrections",
+      "planner_reused_for_same_story_director_corrections": true,
       "planner_error": null,
       "black_intervals": [],
-      "black_gap_repairs": [
-        {
-          "start": 346.2,
-          "end": 353.767,
-          "held_frame_second": 345.45
-        },
-        {
-          "start": 379.4,
-          "end": 381.567,
-          "held_frame_second": 382.317
-        },
-        {
-          "start": 420.7,
-          "end": 422.533,
-          "held_frame_second": 419.95
-        },
-        {
-          "start": 443.267,
-          "end": 457.833,
-          "held_frame_second": 442.517
-        },
-        {
-          "start": 466.667,
-          "end": 472.4,
-          "held_frame_second": 465.917
-        }
-      ],
+      "black_gap_repairs": [],
+      "long_unchanged_images": [],
       "sampled_audio_listening": {
         "assessed": true,
         "review": {
-          "naturalness": 8,
-          "clarity": 9,
-          "rhythm": 8,
+          "type": "object",
+          "naturalness": 7,
+          "clarity": 8,
+          "rhythm": 7,
           "overacted": false,
           "observations": [
-            "Consistent delivery and pacing throughout the sections.",
-            "Clear pronunciation and steady cadence."
+            "The speaker delivers the narration with a calm and measured pace.",
+            "The tone is appropriately solemn and fits the historical subject matter."
           ],
           "issues": [
-            "Minor fluctuations in presence across excerpts due to source joins."
+            "A slight mechanical cadence is detectable in a few phrasings.",
+            "Minor intonation flatness on some transition words."
           ]
         },
         "model_error": null,
-        "fingerprint": "11ecb2c8fc0a116dcc327822",
+        "fingerprint": "e345544f6ea15271a5ed6c74",
         "scope": "Sampled actual final AAC soundtrack; no historical review",
         "sections": [
           {
@@ -711,11 +741,11 @@
             "seconds": 35
           },
           {
-            "start": 226.2166665,
+            "start": 226.22,
             "seconds": 20
           },
           {
-            "start": 445.433333,
+            "start": 445.44,
             "seconds": 27
           }
         ],
@@ -723,7 +753,41 @@
       },
       "final_audio_lufs": -16.05,
       "final_audio_true_peak_dbfs": -2.5,
-      "editorial_status": "Targeted correction pass requested for blank-source holds and unsuitable modern source imagery identified in the finished-film samples."
+      "frames": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30
+      },
+      "finished_frame_review": {
+        "scope": "One actual final-frame midpoint per shot; 118 shots reviewed in five grids plus the thumbnail. This is not continuous playback, a second source inspection or historical fact approval.",
+        "shot_count": 118,
+        "grid_count": 5,
+        "observations": [
+          "Previously identified unrelated studio interviews, fictional dialogue scenes, conspiracy graphic and conspicuous stock-preview scenes are absent from the selected timeline and sampled final frames.",
+          "Blank-source holds were replaced; no detected black intervals or reported long unchanged images in this export.",
+          "Actual historical photographs, paintings, maps and Ethiopian/Italian archival footage remain; broad period context is used without exact event/date eligibility checks."
+        ],
+        "limits": [
+          "Historical paintings, maps and a memorial repeat across passages.",
+          "Many images use substantial side fill; average image foreground fill is 72.64%.",
+          "Archival source watermarks and period filming dates are retained; footage does not claim to be a recording of the 1896 battle."
+        ]
+      },
+      "creative_limits": "Working simpler documentary cut, not a measured retention or premium-production claim. Source-video time fell relative to the first director pass because unsuitable moving inserts were replaced with relevant historical images. The sampled audio reviewer noted slight mechanical cadence and minor intonation flatness.",
+      "packaging": {
+        "passed": true,
+        "title_characters": 65,
+        "description_characters": 2448,
+        "description_budget": 4900,
+        "thumbnail_bytes": 141811,
+        "required_visual_attributions": 33,
+        "grouped_credits": true,
+        "reference_links_in_description": false,
+        "complete_credits_file": "sources-and-credits.txt",
+        "description_sources_omitted": 0,
+        "licence_screening": false
+      },
+      "editorial_status": "Completed directed cut; technical checks and sampled finished-shot review complete."
     },
     "adwa_previous_exports": [
       {
@@ -843,6 +907,122 @@
         },
         "final_audio_lufs": -16.05,
         "final_audio_true_peak_dbfs": -2.5
+      },
+      {
+        "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47079489226",
+        "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47079489226/artifacts/15710410530",
+        "commit": "15ba152871ebaea6acf5554da591e43a5fd9b4fe",
+        "duration_seconds": 472.433333,
+        "technical_passed": true,
+        "source_video_seconds": 143.433,
+        "source_video_fraction": 0.30361,
+        "youtube_footage_seconds": 13.667,
+        "source_reviews_completed": 2,
+        "accepted_youtube_clips": 8,
+        "accepted_youtube_seconds": 126,
+        "planner_mode": "Gemini_spoken_cue_media_order",
+        "planner_batches": 6,
+        "planner_error": null,
+        "black_intervals": [],
+        "black_gap_repairs": [
+          {
+            "start": 346.2,
+            "end": 353.767,
+            "held_frame_second": 345.45
+          },
+          {
+            "start": 379.4,
+            "end": 381.567,
+            "held_frame_second": 382.317
+          },
+          {
+            "start": 420.7,
+            "end": 422.533,
+            "held_frame_second": 419.95
+          },
+          {
+            "start": 443.267,
+            "end": 457.833,
+            "held_frame_second": 442.517
+          },
+          {
+            "start": 466.667,
+            "end": 472.4,
+            "held_frame_second": 465.917
+          }
+        ],
+        "sampled_audio_listening": {
+          "assessed": true,
+          "review": {
+            "naturalness": 8,
+            "clarity": 9,
+            "rhythm": 8,
+            "overacted": false,
+            "observations": [
+              "Consistent delivery and pacing throughout the sections.",
+              "Clear pronunciation and steady cadence."
+            ],
+            "issues": [
+              "Minor fluctuations in presence across excerpts due to source joins."
+            ]
+          },
+          "model_error": null,
+          "fingerprint": "11ecb2c8fc0a116dcc327822",
+          "scope": "Sampled actual final AAC soundtrack; no historical review",
+          "sections": [
+            {
+              "start": 0,
+              "seconds": 35
+            },
+            {
+              "start": 226.2166665,
+              "seconds": 20
+            },
+            {
+              "start": 445.433333,
+              "seconds": 27
+            }
+          ],
+          "audio_file": "listening-sample.wav"
+        },
+        "final_audio_lufs": -16.05,
+        "final_audio_true_peak_dbfs": -2.5,
+        "editorial_status": "Superseded: dense finished-film review exposed additional unrelated presenters, fiction, source-only titles and conspicuous stock previews."
+      },
+      {
+        "date": "2026-12-04",
+        "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47288873800",
+        "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47288873800/artifacts/15819822589",
+        "commit": "ea636b62e81920637d0c1b1eb6c7e63d9efcda71",
+        "duration_seconds": 472.44,
+        "technical_passed": true,
+        "source_video_seconds": 151.167,
+        "source_video_fraction": 0.31997,
+        "youtube_footage_seconds": 54.233,
+        "black_intervals": [],
+        "sampled_audio_listening": {
+          "assessed": false,
+          "review": null,
+          "model_error": "Listening model returned an invalid score",
+          "fingerprint": "deea23f4cc7a42b1de48a752",
+          "scope": "Sampled actual final AAC soundtrack; no historical review",
+          "sections": [
+            {
+              "start": 0,
+              "seconds": 35
+            },
+            {
+              "start": 226.22,
+              "seconds": 20
+            },
+            {
+              "start": 445.44,
+              "seconds": 27
+            }
+          ],
+          "audio_file": "listening-sample.wav"
+        },
+        "editorial_status": "Superseded: reviewing one actual final frame per shot exposed unsuitable inserts missed by the 12-frame overview; further explicit replacements requested."
       }
     ]
   },
@@ -891,6 +1071,94 @@
         "scenic_queries": "last resort",
         "different_year_related_event_context": true
       }
+    },
+    {
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47064746496",
+      "date": "2026-12-03",
+      "youtube": {
+        "planned_queries": 400,
+        "attempted_queries": 400,
+        "cached_queries": 399,
+        "search_result_rows": 3057,
+        "unique_candidates": 1522,
+        "metadata_inspected": 600,
+        "preflight_status": "not_run",
+        "access_route": "per_candidate_download",
+        "eligible_candidates": 600,
+        "video_reviews_started": 24,
+        "video_reviews_completed": 0,
+        "cached_source_windows": 0,
+        "metadata_budget_seconds": 900,
+        "authentication_blocked_candidates": 0,
+        "previously_reviewed_sources": 0,
+        "camera_shortlist_count": 24,
+        "camera_shortlist_mode": "Gemini_metadata_screening_batched",
+        "accepted_clips": 0,
+        "accepted_seconds": 0,
+        "scenes_with_footage": 0,
+        "total_scenes": 24,
+        "capacity_results": 3200,
+        "legacy_capacity_results": 15,
+        "elapsed_seconds": 1812.4,
+        "uncovered_scene_ids": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24"
+        ],
+        "error_counts": {
+          "PipelineError": 24
+        },
+        "acquired_clips": 0,
+        "acquired_seconds": 0,
+        "actual_excerpt_check": false,
+        "selection_policy": "generous-footage-v2-local-source-recovery"
+      },
+      "open_sources": {
+        "candidate_sources": 25,
+        "video_reviews": 8,
+        "reused_clips": 59,
+        "accepted_clips": 59,
+        "accepted_seconds": 1627.41,
+        "scenes_with_footage": 17,
+        "focused_source_ids": [],
+        "elapsed_seconds": 1581.4,
+        "acquired_clips": 76,
+        "acquired_seconds": 1866.62,
+        "actual_excerpt_check": false,
+        "selection_policy": "generous-footage-v2-local-source-recovery",
+        "uncovered_scene_ids": [
+          "1",
+          "2",
+          "6",
+          "9",
+          "11",
+          "12",
+          "16"
+        ]
+      },
+      "second_editorial_inspection": false,
+      "qualification": "YouTube transport remained blocked on the full-production runner despite successful independent acquisition. The library grew, but the oversized planner input retained the old picture plan. Bounded planning batches and raw acquisition reuse are being tested."
     }
   ],
   "cold_download_verification": {
