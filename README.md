@@ -86,22 +86,24 @@ Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS
 
 ## Verification and completed productions
 
-The latest [CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47334729046) passed **292 tests**. A separate [live transfer run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46935234804) passed all **four production excerpt cases** across two sources using the configured cookies and WARP HTTP CONNECT. These included keeping a 65-second playable newsreel despite a 210-second search estimate.
+The latest [pipeline CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822564) passed **325 tests**. The new cases cover recovery from malformed model responses, preservation and resumption of completed picture plans, reuse of the same verified media catalogue, and retention of chosen pictures when a short clip runs out. Existing coverage includes complete FFmpeg exports, source ranking, narration fallback and whole-frame editing.
 
 | Topic | Full video | Source video time | Download |
 | --- | --- | --- | --- |
 | Bill Ackman | 8:00 | 36.2% | [Video, thumbnail and upload files](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46933065920/artifacts/15636627415) |
-| Battle of Adwa | 7:52 | 28.2%; includes 99.4 seconds from YouTube | [Video, thumbnail and upload files](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757/artifacts/15820199200) |
+| Battle of Adwa | 8:14 | 38.0%; 188.1 seconds | [Video, thumbnail and upload files](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822556/artifacts/15879610738) |
 
-The final Adwa cut passed 1080p/30 fps encoding, speech and timing checks, with no detected black gaps and final audio at −16.05 LUFS / −2.50 dBTP. The completed edit contains 133.1 seconds of source video, compared with 56.1 seconds in the earlier still-heavy export. All 118 shot midpoint frames and the thumbnail were reviewed. Explicit replacements removed unrelated studio interviews, fictional dialogue scenes, a conspiracy graphic and conspicuous stock-preview scenes. No new TTS, footage research or second source inspection was needed for this correction.
+The new Adwa film uses a 1,211-word original story and Orus / Gemini 3.8 Flash TTS throughout. Its opening follows the separated Italian night march, the middle explains the treaty, coalition and supply decisions, and the ending returns to the invasion's failed premise. The accepted narration runs at 147.4 words per minute without time stretching.
 
-Higher footage percentages in superseded cuts included unsuitable inserts. The final edit prioritizes useful historical pictures over that percentage. Maps, artwork and a memorial still repeat, and many sources need side fill. Gemini's sampled final-mix review scored Adwa 7/10 for naturalness, 8/10 for clarity and 7/10 for rhythm, noting slight mechanical cadence and minor flat intonation; these are sampled observations, not a perfect-voice claim.
+The completed export passed 1080p/30 fps H.264/AAC, speech-completeness and timing checks, with no detected black gaps and final audio at -16.05 LUFS / -2.65 dBTP. All 117 shot midpoint frames and the thumbnail were reviewed. The final mix's actual opening, middle and ending AAC excerpts were assessed by Gemini: 8/10 naturalness, 9/10 clarity and 8/10 rhythm. These are sampled automated observations.
 
-The earlier full exports retain their original Charon narration. New productions use the selected narrator.
+The [production comparison](reports/adwa-refinement-comparison.md) records the baseline, short comparison preview, rejected drafts and final measurements. The preview's high footage share included distracting stock overlays. A later malformed planning response discarded earlier scene choices and produced a repetitive fallback edit. The repaired planner retains completed choices and retries the response format; the final editorial pass replaces observed weak inserts using the saved source library and an explicit scene-by-scene picture order.
 
-Both topics use the same title-and-brief runner. Technical checks cover encoding, speech completeness, audio levels, black gaps and whole-frame presentation. Sampled finished-film frames and Gemini listening observations are recorded in [VALIDATION.json](VALIDATION.json). Footage percentage measures source-video time, not movement within every source frame or audience retention. Bill's cut still repeats interview imagery and includes some weak contextual pictures.
+The film preserves complete source frames, uses discreet dates and includes no artificial image pans or animation. Some archival material has a narrow aspect ratio and needs side fill. Footage percentage measures source-video time, rather than motion within every source frame or audience retention.
 
-The download also includes the planned search terms, recorded outcomes and sourcing report. Narration can be resumed independently of fresh footage research. The runner does not upload to YouTube.
+The deeper research acquired 58 YouTube excerpts versus eight in the baseline, plus more original archive material. Sources remain broadly usable: closer subject relationships rank ahead of general context when alternatives exist. No licence screening, exact-date or sentence-match eligibility gate, or second inspection of downloaded source clips was added. Finished-film review informs this particular edit.
+
+Bill's earlier full export retains Charon narration and its existing visual limitations. Both topics use the same title-and-brief runner. [VALIDATION.json](VALIDATION.json) records the evidence and scope. Artifacts include the actual search plan, recorded outcomes, sourcing report, captions, thumbnail, title and description. The runner does not upload to YouTube.
 
 ## Editorial drafts and comparison previews
 
@@ -110,6 +112,9 @@ An original director draft can be saved as `episodes/<name>-story.json` and sele
 For an editorial rewrite, `retain_reviewed_media: true` keeps existing local pictures and first source observations; it does not inspect downloaded clips again. `refresh_footage: true` and `broaden_sources: true` request additional YouTube and archive research. Useful broader footage remains available and is ranked against closer alternatives.
 
 A request can use `phase: "preview"`, `preview_scene_count: 6` and `preview_full_research: true` to research the complete story before rendering its opening. Resume that checkpoint with `phase: "full"` to reuse the accepted writing, narration and source observations. The picture planner tracks still-image and footage use across batches, and the sourcing report records actual repeated-image exposure. Variety is a preference among useful alternatives.
+
+
+A failed picture-plan response retries its output format and retains completed batches. `reuse_catalogue: true` supports a render-only retry with the same verified media ordering. Optional `scene_asset_orders` maps scene IDs to selected library IDs for explicit director edits. Exhausted clips prefer the edit’s chosen pictures, while broader source alternatives remain available. Compact upload descriptions retain their complete introduction.
 
 ## Earlier productions
 

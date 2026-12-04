@@ -148,133 +148,72 @@
   },
   "latest_pipeline_verification": {
     "date": "2026-12-04",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47334729046",
-    "commit": "e0ff7de3a7382e4a2b5741c20822830dd06b871a",
-    "tests_passed": 292,
-    "scope": "Full pipeline suite plus exact imported reference integrity/playability, canonical voice choices, provider-aware narration, fixed-model synthesis, whole-episode fallback after partial generation, unavailable-backend/configuration recovery, measured-rate writing budgets, complete real FFmpeg export after fallback runtime changes, invalid-listening retries, playback-order consistency, preserved script budgets for narrator-only resumes and an available saved default/fallback pair."
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822564",
+    "commit": "bd95882f52f2460da034b101c352f806812902f8",
+    "tests_passed": 325,
+    "scope": "Complete suite including FFmpeg exports, source ranking and broad acceptance, narrator integrity and whole-episode fallback, native structured-response recovery, partial picture-plan persistence/resume, exact catalogue reuse, chosen-picture fallback and explicit scene orders. Compact descriptions retain their complete introduction."
   },
   "latest_footage_research": {
     "date": "2026-12-04",
-    "acquisition_and_first_review_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47079489226",
-    "finished_cut_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757",
-    "raw_source_windows_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472575",
-    "youtube": {
-      "planned_queries": 400,
-      "attempted_queries": 400,
-      "cached_queries": 399,
-      "search_result_rows": 3057,
-      "unique_candidates": 1522,
-      "metadata_inspected": 600,
-      "preflight_status": "not_run",
-      "access_route": "per_candidate_download",
-      "eligible_candidates": 600,
-      "video_reviews_started": 2,
-      "video_reviews_completed": 2,
-      "cached_source_windows": 2,
-      "metadata_budget_seconds": 900,
-      "authentication_blocked_candidates": 0,
-      "previously_reviewed_sources": 0,
-      "camera_shortlist_count": 2,
-      "camera_shortlist_mode": "Gemini_metadata_screening_batched",
-      "accepted_clips": 8,
-      "accepted_seconds": 126,
-      "scenes_with_footage": 4,
-      "total_scenes": 24,
-      "capacity_results": 3200,
-      "legacy_capacity_results": 15,
-      "elapsed_seconds": 541.3,
-      "uncovered_scene_ids": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "11",
-        "13",
-        "14",
-        "15",
-        "16",
-        "17",
-        "18",
-        "19",
-        "20",
-        "21",
-        "22",
-        "23"
-      ],
-      "error_counts": {},
-      "acquired_clips": 8,
-      "acquired_seconds": 126,
-      "actual_excerpt_check": false,
-      "selection_policy": "generous-footage-v2-local-source-recovery"
+    "episode": "Battle of Adwa",
+    "source_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47372858579",
+    "final_usage_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47401412195",
+    "youtube_queries": 400,
+    "youtube_unique_candidates": 1030,
+    "youtube_clips": 58,
+    "new_archive_candidates": 52,
+    "new_archive_first_reviews": 11,
+    "archive_clips": 109,
+    "research_deduplicated_clips": 167,
+    "research_seconds": 4055.21,
+    "older_commons_video_entries": 2,
+    "source_catalogue": {
+      "entries": 472,
+      "video_entries": 169,
+      "derived_frames": 169,
+      "original_stills": 134
     },
-    "open_sources": {
-      "candidate_sources": 25,
-      "video_reviews": 7,
-      "reused_clips": 76,
-      "accepted_clips": 65,
-      "accepted_seconds": 1810.43,
-      "scenes_with_footage": 18,
-      "focused_source_ids": [],
-      "elapsed_seconds": 1014.9,
-      "acquired_clips": 82,
-      "acquired_seconds": 2049.64,
-      "actual_excerpt_check": false,
-      "selection_policy": "generous-footage-v2-local-source-recovery",
-      "uncovered_scene_ids": [
-        "1",
-        "2",
-        "6",
-        "9",
-        "11",
-        "16"
-      ]
-    },
-    "second_editorial_inspection": false,
-    "source_review_resource_budget": 2,
-    "qualification": "Retained raw source windows from a successful real acquisition received their first Gemini source review in run 47079489226, yielding eight usable intervals/126 seconds. Completed reviews and playable media were reused for the directed cuts. Normal workflow source-review budget remains 24. Independent transfer success does not guarantee YouTube access on all hosted runners."
+    "scope": "First-source observations and playable local media retained across the editorial rewrite. No new source-clip review during final picture corrections. Research supply differs from edited use.",
+    "licence_screening": false,
+    "exact_date_place_person_sentence_gate": false,
+    "source_clip_second_editorial_inspection": false
   },
   "latest_narration": {
-    "date": "2026-11-29",
-    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46304644250",
-    "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46304644250/artifacts/15327553531",
-    "model": "gemini-3.8-flash-tts",
-    "script_words": 1517,
-    "expected_seconds": 547.19,
-    "assembled_seconds": 547.19,
-    "sample_rate": 48000,
-    "channels": 2,
-    "passed": true,
-    "encoded_seconds": 547.2,
-    "codec": "aac",
-    "integrated_lufs": -16.36,
-    "true_peak_dbfs": -4.19,
-    "voice": "Charon",
+    "date": "2026-12-04",
+    "episode": "Battle of Adwa",
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47401412195",
+    "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822556/artifacts/15879610738",
+    "voice": "Orus",
     "provider": "Gemini",
+    "model": "gemini-3.8-flash-tts",
     "models_used": [
       "gemini-3.8-flash-tts"
     ],
-    "verified_scenes": 24,
+    "script_words": 1211,
+    "narration_seconds": 493.09,
+    "words_per_minute": 147.3564663651666,
+    "full_film_seconds": 494.3,
+    "sample_rate": 48000,
+    "channels": 2,
+    "integrated_lufs": -16.05,
+    "true_peak_dbfs": -2.65,
     "time_stretch_applied": false,
-    "words_per_minute": 166.34075915130026,
+    "fallback_used": false,
     "listening": {
       "assessed": true,
       "review": {
-        "naturalness": 9,
-        "clarity": 10,
-        "rhythm": 9,
+        "naturalness": 8,
+        "clarity": 9,
+        "rhythm": 8,
         "overacted": false,
         "observations": [
-          "The voice delivery is natural, calm, and professional with consistent pacing.",
-          "Pronunciation of foreign names and terms is clear and well-articulated."
+          "Clear, articulate delivery with good pacing and narrative weight.",
+          "Consistent voice quality across all sampled sections."
         ],
         "issues": []
       },
       "model_error": null,
-      "fingerprint": "39e286c9fc91e6318c2a1b11",
+      "fingerprint": "0811df16ba50627f4b599dc8",
       "scope": "Sampled actual final AAC soundtrack; no historical review",
       "sections": [
         {
@@ -282,18 +221,18 @@
           "seconds": 35
         },
         {
-          "start": 263.6,
+          "start": 237.15,
           "seconds": 20
         },
         {
-          "start": 520.2,
+          "start": 467.3,
           "seconds": 27
         }
       ],
       "audio_file": "listening-sample.wav"
     },
-    "upload_ready": false,
-    "scope": "Complete narration master only, not a video."
+    "scope": "Complete accepted narration used in the finished film, with sampled review of actual encoded opening, middle and ending AAC audio.",
+    "passed": true
   },
   "current_production": {
     "date": "2026-12-04",
@@ -304,11 +243,21 @@
     },
     "adwa": {
       "status": "complete",
-      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757",
-      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757/artifacts/15820199200",
-      "commit": "d171a6c321a8fa3ac3bf1fc6b46fdbe52e89711f",
-      "reuses_accepted_script_and_narration": true,
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47401412195",
+      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822556/artifacts/15879610738",
+      "delivery_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822556",
+      "commit": "52bb8cc33e2ffcca1a3abbdd65be9542cf60db10",
+      "delivery_commit": "bd95882f52f2460da034b101c352f806812902f8",
+      "video_sha256": "102dd0547f7c251fb6ef6c5e4fb159ea501c0acd959a8f7e1682109abea197d8",
+      "duration_seconds": 494.3,
+      "voice": "Orus",
+      "script_words": 1211,
+      "shots": 117,
+      "source_video_seconds": 188.067,
+      "source_video_fraction": 0.38047,
+      "largest_still_exposure_seconds": 20.967,
       "reuses_accepted_source_reviews": true,
+      "source_clip_second_editorial_inspection": false,
       "youtube_published": false
     }
   },
@@ -476,6 +425,31 @@
       "commit": "d171a6c321a8fa3ac3bf1fc6b46fdbe52e89711f",
       "tests_passed": 259,
       "scope": "Complete test suite: broad acceptance and ranking, bounded planning inputs and clip budgets, failed-plan retry, raw-acquisition import without approval bypass, finite source frames, checkpoint recovery of explicit director intent, same-story cut reuse, real FFmpeg export, speech verification and audio mixing. Final film review uses actual finished-shot midpoint frames; no second source-clip editorial inspection."
+    },
+    {
+      "date": "2026-12-04",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47334729046",
+      "commit": "e0ff7de3a7382e4a2b5741c20822830dd06b871a",
+      "tests_passed": 292,
+      "scope": "Full pipeline suite plus exact imported reference integrity/playability, canonical voice choices, provider-aware narration, fixed-model synthesis, whole-episode fallback after partial generation, unavailable-backend/configuration recovery, measured-rate writing budgets, complete real FFmpeg export after fallback runtime changes, invalid-listening retries, playback-order consistency, preserved script budgets for narrator-only resumes and an available saved default/fallback pair."
+    },
+    {
+      "date": "2026-12-04",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47388733467",
+      "commit": "614771e95bfc4d2641ab42c3943f712126bea6fc",
+      "tests_passed": 320
+    },
+    {
+      "date": "2026-12-04",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47397309923",
+      "commit": "fb715bf8570a6ee18f5f554388be7b7735684cca",
+      "tests_passed": 324
+    },
+    {
+      "date": "2026-12-04",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47397521901",
+      "commit": "40c87302681da3378e5a1658049aa3405e9a67bf",
+      "tests_passed": 325
     }
   ],
   "latest_topic_comparison": {
@@ -1041,6 +1015,17 @@
       "uses_saved_narration": true,
       "uses_newer_footage_checkpoint": true,
       "next_research_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46366431260"
+    },
+    {
+      "episode": "Battle of Adwa",
+      "status": "complete",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757",
+      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757/artifacts/15820199200",
+      "commit": "d171a6c321a8fa3ac3bf1fc6b46fdbe52e89711f",
+      "reuses_accepted_script_and_narration": true,
+      "reuses_accepted_source_reviews": true,
+      "youtube_published": false,
+      "superseded_by": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47401412195"
     }
   ],
   "previous_footage_research": [
@@ -1166,6 +1151,90 @@
       },
       "second_editorial_inspection": false,
       "qualification": "YouTube transport remained blocked on the full-production runner despite successful independent acquisition. The library grew, but the oversized planner input retained the old picture plan. Bounded planning batches and raw acquisition reuse are being tested."
+    },
+    {
+      "date": "2026-12-04",
+      "acquisition_and_first_review_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47079489226",
+      "finished_cut_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47291616757",
+      "raw_source_windows_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472575",
+      "youtube": {
+        "planned_queries": 400,
+        "attempted_queries": 400,
+        "cached_queries": 399,
+        "search_result_rows": 3057,
+        "unique_candidates": 1522,
+        "metadata_inspected": 600,
+        "preflight_status": "not_run",
+        "access_route": "per_candidate_download",
+        "eligible_candidates": 600,
+        "video_reviews_started": 2,
+        "video_reviews_completed": 2,
+        "cached_source_windows": 2,
+        "metadata_budget_seconds": 900,
+        "authentication_blocked_candidates": 0,
+        "previously_reviewed_sources": 0,
+        "camera_shortlist_count": 2,
+        "camera_shortlist_mode": "Gemini_metadata_screening_batched",
+        "accepted_clips": 8,
+        "accepted_seconds": 126,
+        "scenes_with_footage": 4,
+        "total_scenes": 24,
+        "capacity_results": 3200,
+        "legacy_capacity_results": 15,
+        "elapsed_seconds": 541.3,
+        "uncovered_scene_ids": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "11",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23"
+        ],
+        "error_counts": {},
+        "acquired_clips": 8,
+        "acquired_seconds": 126,
+        "actual_excerpt_check": false,
+        "selection_policy": "generous-footage-v2-local-source-recovery"
+      },
+      "open_sources": {
+        "candidate_sources": 25,
+        "video_reviews": 7,
+        "reused_clips": 76,
+        "accepted_clips": 65,
+        "accepted_seconds": 1810.43,
+        "scenes_with_footage": 18,
+        "focused_source_ids": [],
+        "elapsed_seconds": 1014.9,
+        "acquired_clips": 82,
+        "acquired_seconds": 2049.64,
+        "actual_excerpt_check": false,
+        "selection_policy": "generous-footage-v2-local-source-recovery",
+        "uncovered_scene_ids": [
+          "1",
+          "2",
+          "6",
+          "9",
+          "11",
+          "16"
+        ]
+      },
+      "second_editorial_inspection": false,
+      "source_review_resource_budget": 2,
+      "qualification": "Retained raw source windows from a successful real acquisition received their first Gemini source review in run 47079489226, yielding eight usable intervals/126 seconds. Completed reviews and playable media were reused for the directed cuts. Normal workflow source-review budget remains 24. Independent transfer success does not guarantee YouTube access on all hosted runners."
     }
   ],
   "cold_download_verification": {
@@ -1200,10 +1269,16 @@
       "Kit Laser": 898.81,
       "Female": 688.43
     },
-    "existing_full_video_narration_replaced": false,
-    "scope": "New runner selection and narration routes. Earlier published artifacts retain their original Charon takes.",
+    "existing_full_video_narration_replaced": true,
+    "scope": "Three exact Top10 reference voices remain selectable. Auto uses the compared Orus primary and Kit Laser fallback. The revised full Adwa film uses Orus; Bill Ackman's existing export retains Charon.",
     "tested_commit": "e0ff7de3a7382e4a2b5741c20822830dd06b871a",
-    "tests_passed": 292
+    "tests_passed": 292,
+    "latest_full_episode": {
+      "episode": "Battle of Adwa",
+      "voice": "Orus",
+      "model": "gemini-3.8-flash-tts",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47401412195"
+    }
   },
   "latest_narrator_comparison": {
     "date": "2026-12-04",
@@ -1579,5 +1654,372 @@
       "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47311372671",
       "result": "All nine recordings completed. First listening stage stopped on malformed numeric output; native schema and cache-safe retries resolved this without regenerating audio."
     }
-  ]
+  ],
+  "previous_narration_reports": [
+    {
+      "date": "2026-11-29",
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46304644250",
+      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46304644250/artifacts/15327553531",
+      "model": "gemini-3.8-flash-tts",
+      "script_words": 1517,
+      "expected_seconds": 547.19,
+      "assembled_seconds": 547.19,
+      "sample_rate": 48000,
+      "channels": 2,
+      "passed": true,
+      "encoded_seconds": 547.2,
+      "codec": "aac",
+      "integrated_lufs": -16.36,
+      "true_peak_dbfs": -4.19,
+      "voice": "Charon",
+      "provider": "Gemini",
+      "models_used": [
+        "gemini-3.8-flash-tts"
+      ],
+      "verified_scenes": 24,
+      "time_stretch_applied": false,
+      "words_per_minute": 166.34075915130026,
+      "listening": {
+        "assessed": true,
+        "review": {
+          "naturalness": 9,
+          "clarity": 10,
+          "rhythm": 9,
+          "overacted": false,
+          "observations": [
+            "The voice delivery is natural, calm, and professional with consistent pacing.",
+            "Pronunciation of foreign names and terms is clear and well-articulated."
+          ],
+          "issues": []
+        },
+        "model_error": null,
+        "fingerprint": "39e286c9fc91e6318c2a1b11",
+        "scope": "Sampled actual final AAC soundtrack; no historical review",
+        "sections": [
+          {
+            "start": 0,
+            "seconds": 35
+          },
+          {
+            "start": 263.6,
+            "seconds": 20
+          },
+          {
+            "start": 520.2,
+            "seconds": 27
+          }
+        ],
+        "audio_file": "listening-sample.wav"
+      },
+      "upload_ready": false,
+      "scope": "Complete narration master only, not a video."
+    }
+  ],
+  "latest_refinement_comparison": {
+    "date": "2026-12-04",
+    "scope": [
+      "More varied real footage and historical images",
+      "Concrete conversational story and hook",
+      "Short comparison preview followed by a full Adwa export"
+    ],
+    "excluded": "Download transport changes; youtube.py and warp_proxy.sh unchanged.",
+    "baseline": {
+      "run": "47291616757",
+      "seconds": 472.433,
+      "script_words": 1326,
+      "voice": "Charon",
+      "shots": 118,
+      "distinct_assets": 45,
+      "source_video_seconds": 133.1,
+      "source_video_fraction": 0.28173,
+      "most_repeated_still_seconds": 34.8
+    },
+    "preview": {
+      "run": "47345693211",
+      "artifact": "15854983967",
+      "seconds": 152.24,
+      "voice": "Orus",
+      "source_video_seconds": 92.6,
+      "source_video_fraction": 0.60828,
+      "shots": 38,
+      "review": "All 38 shot midpoints inspected. Higher footage share included conspicuous stock-preview overlays and a repeatedly frozen short tank clip, so this was not accepted as the final edit.",
+      "audio_audit": {
+        "run": "47366954558",
+        "review_model": "gemini-3.6-flash",
+        "naturalness": 8,
+        "clarity": 9,
+        "rhythm": 8,
+        "overacted": false,
+        "scope": "Actual encoded AAC from the 2:32 comparison preview; automated observations."
+      }
+    },
+    "first_full": {
+      "run": "47372858579",
+      "artifact": "15865124182",
+      "seconds": 494.3,
+      "script_words": 1211,
+      "voice": "Orus",
+      "source_video_seconds": 70.933,
+      "source_video_fraction": 0.1435,
+      "shots": 119,
+      "mode": "local_relevant_media+director_corrections",
+      "accepted": false,
+      "reason": "Malformed model response in planning batch 11 discarded the ten completed model batches. Technically playable but excessively repetitive; all 119 shot midpoints inspected."
+    },
+    "source_expansion": {
+      "youtube_queries": 400,
+      "youtube_unique_candidates": 1030,
+      "youtube_clips": 58,
+      "new_archive_candidates": 52,
+      "new_archive_first_reviews": 11,
+      "archive_clips": 109,
+      "combined_research_clips": 167,
+      "combined_clip_seconds": 4055.21,
+      "catalogue_video_entries": 169,
+      "original_still_entries": 134,
+      "note": "Catalogue additionally includes two older Commons video entries. Source-video seconds do not measure motion within each frame or audience retention."
+    },
+    "story": {
+      "accepted_words": 1211,
+      "chapters": {
+        "Hook": 111,
+        "Roots": 293,
+        "Catalyst": 305,
+        "Turning Point": 294,
+        "Aftermath": 208
+      },
+      "narration_seconds": 493.09,
+      "wpm": 147.3564663651666,
+      "provider": "Gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Orus",
+      "fallback_used": false,
+      "time_stretch": false,
+      "manual_fact_review_required": false
+    },
+    "repairs": [
+      "Native structured-output retry for schema echoes",
+      "Keep completed picture-plan batches on partial failures",
+      "Persist completed picture-plan batches across retries",
+      "Reuse the byte-verified media catalogue in its original order",
+      "Reserve finite footage over the complete film",
+      "Rank cleaner useful pictures without changing broad source acceptance"
+    ],
+    "ci": {
+      "run": 47388733467,
+      "job": 145236024427,
+      "commit": "614771e95bfc4d2641ab42c3943f712126bea6fc",
+      "tests_passed": 320
+    },
+    "repaired_full": {
+      "run": "47388733449",
+      "artifact": "15871770228",
+      "seconds": 494.3,
+      "shots": 121,
+      "visual_families": 59,
+      "moving_seconds": 294.167,
+      "moving_fraction": 0.59512,
+      "yt_seconds": 129.733,
+      "plan": "Gemini_spoken_cue_media_order+director_corrections",
+      "model_error": null,
+      "cache_first_batches": 10,
+      "new_planning_requests": 4,
+      "source_research_repeated": false,
+      "tts_repeated": false,
+      "audio_review": {
+        "naturalness": 8,
+        "clarity": 9,
+        "rhythm": 8,
+        "overacted": false
+      },
+      "review": "All 121 shot midpoints and thumbnail reviewed; observed preview overlays and weak inserts retained, so queued a final editing correction."
+    },
+    "cleanup_full": {
+      "run": "47392593842",
+      "artifact": "15871752374",
+      "seconds": 494.3,
+      "shots": 125,
+      "moving_seconds": 225.033,
+      "moving_fraction": 0.45526,
+      "visual_families": 47,
+      "most_repeated_still_seconds": 28.233,
+      "accepted": false,
+      "reviewed_shot_midpoints": 125,
+      "reason": "Large preview overlays were removed, but exhausted video fallback selected unused keyword matches, including pottery and a modern party logo. Added a generic chosen-picture fallback priority and explicit final scene orders."
+    },
+    "first_directed_full": {
+      "run": "47397309981",
+      "artifact": "15876127749",
+      "seconds": 494.3,
+      "shots": 120,
+      "moving_seconds": 192.1,
+      "moving_fraction": 0.38863,
+      "visual_families": 48,
+      "most_repeated_still_seconds": 25,
+      "accepted": false,
+      "reviewed_shot_midpoints": 120,
+      "reason": "Clean intended pictures, but the 4.5-second legacy archival clip was assigned to six cues and caused adjacent fallback duplicates. Final polish removes those assignments and spreads repeated portraits/political imagery."
+    },
+    "final": {
+      "date": "2026-12-04",
+      "run_id": 47401412195,
+      "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47401412195",
+      "commit": "52bb8cc33e2ffcca1a3abbdd65be9542cf60db10",
+      "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822556/artifacts/15879610738",
+      "original_render_artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47401412195/artifacts/15877233823",
+      "delivery_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822556",
+      "delivery_commit": "bd95882f52f2460da034b101c352f806812902f8",
+      "duration_seconds": 494.3,
+      "script_words": 1211,
+      "voice": "Orus",
+      "provider": "Gemini",
+      "tts_model": "gemini-3.8-flash-tts",
+      "shots": 117,
+      "distinct_assets": 47,
+      "visual_families": 47,
+      "moving_seconds": 188.067,
+      "moving_fraction": 0.38047,
+      "youtube_seconds": 74.133,
+      "most_used_still_seconds": 20.967,
+      "image_foreground_fill": 0.6451,
+      "naturalness": 8,
+      "clarity": 9,
+      "rhythm": 8,
+      "overacted": false,
+      "audio_lufs": -16.05,
+      "true_peak_dbfs": -2.65,
+      "black_intervals": [],
+      "technical_passed": true,
+      "scene_count": 24,
+      "speech_coverage_min": 0.9475409836065574,
+      "source_crop": false,
+      "image_animation": false,
+      "date_only_overlay": true,
+      "review": {
+        "shot_midpoints_reviewed": 117,
+        "thumbnail_reviewed": true,
+        "audio_scope": "Sampled actual final AAC soundtrack; no historical review",
+        "source_clip_second_editorial_inspection": false,
+        "observations": "No observed large stock-preview overlays, modern party logos, unrelated studio inserts, pottery or adjacent exhausted-clip fallback pairs in the final shot midpoints.",
+        "limitations": "Some original newsreel corner marks, soft historical camera footage, recurring visual anchors and substantial side fill for narrow images remain."
+      },
+      "budget": {
+        "deficits": [],
+        "source_video_seconds": 188.06666666666666
+      },
+      "upload_ready": true,
+      "youtube_published": false,
+      "metadata_recovery": {
+        "source_video_run": 47401412195,
+        "video_sha256": "102dd0547f7c251fb6ef6c5e4fb159ea501c0acd959a8f7e1682109abea197d8",
+        "encoded_video_unchanged": true,
+        "audio_unchanged": true,
+        "description_intro": "It's the middle of the night, and an invading army is losing track of itself. Italian columns are climbing into the hills near Adwa. They're meant to arrive together, take strong positions, and make the Ethiopians attack uphill. Instead, one column moves too far ahead. Another enters a different valley. The battle hasn't started, and the plan is already coming apart.\n\nAn examination of the 1896 Battle of Adwa, detailing how Menelik II and an armed Ethiopian coalition exploited divided Italian columns to secure victory, forcing a treaty recognizing Ethiopian independence, while noting subsequent conflicts in the region.",
+        "description_characters": 3502,
+        "change": "Restored complete Gemini-written introduction, prefixed its own narrative hook and clarified chapter labels."
+      },
+      "test_suite": {
+        "run": 47403822564,
+        "job": 145288990208,
+        "commit": "bd95882f52f2460da034b101c352f806812902f8",
+        "tests_passed": 325
+      },
+      "video_sha256": "102dd0547f7c251fb6ef6c5e4fb159ea501c0acd959a8f7e1682109abea197d8"
+    },
+    "completed_exports_compared": 7,
+    "report": "https://github.com/justsomeoneretarded/history-of-countries/blob/main/reports/adwa-refinement-comparison.md"
+  },
+  "latest_adwa_validation": {
+    "date": "2026-12-04",
+    "run_id": 47401412195,
+    "run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47401412195",
+    "commit": "52bb8cc33e2ffcca1a3abbdd65be9542cf60db10",
+    "artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822556/artifacts/15879610738",
+    "original_render_artifact": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47401412195/artifacts/15877233823",
+    "delivery_run": "https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822556",
+    "delivery_commit": "bd95882f52f2460da034b101c352f806812902f8",
+    "duration_seconds": 494.3,
+    "script_words": 1211,
+    "voice": "Orus",
+    "provider": "Gemini",
+    "tts_model": "gemini-3.8-flash-tts",
+    "shots": 117,
+    "distinct_assets": 47,
+    "visual_families": 47,
+    "moving_seconds": 188.067,
+    "moving_fraction": 0.38047,
+    "youtube_seconds": 74.133,
+    "most_used_still_seconds": 20.967,
+    "image_foreground_fill": 0.6451,
+    "naturalness": 8,
+    "clarity": 9,
+    "rhythm": 8,
+    "overacted": false,
+    "audio_lufs": -16.05,
+    "true_peak_dbfs": -2.65,
+    "black_intervals": [],
+    "technical_passed": true,
+    "scene_count": 24,
+    "speech_coverage_min": 0.9475409836065574,
+    "source_crop": false,
+    "image_animation": false,
+    "date_only_overlay": true,
+    "review": {
+      "shot_midpoints_reviewed": 117,
+      "thumbnail_reviewed": true,
+      "audio_scope": "Sampled actual final AAC soundtrack; no historical review",
+      "source_clip_second_editorial_inspection": false,
+      "observations": "No observed large stock-preview overlays, modern party logos, unrelated studio inserts, pottery or adjacent exhausted-clip fallback pairs in the final shot midpoints.",
+      "limitations": "Some original newsreel corner marks, soft historical camera footage, recurring visual anchors and substantial side fill for narrow images remain."
+    },
+    "budget": {
+      "deficits": [],
+      "source_video_seconds": 188.06666666666666
+    },
+    "upload_ready": true,
+    "youtube_published": false,
+    "metadata_recovery": {
+      "source_video_run": 47401412195,
+      "video_sha256": "102dd0547f7c251fb6ef6c5e4fb159ea501c0acd959a8f7e1682109abea197d8",
+      "encoded_video_unchanged": true,
+      "audio_unchanged": true,
+      "description_intro": "It's the middle of the night, and an invading army is losing track of itself. Italian columns are climbing into the hills near Adwa. They're meant to arrive together, take strong positions, and make the Ethiopians attack uphill. Instead, one column moves too far ahead. Another enters a different valley. The battle hasn't started, and the plan is already coming apart.\n\nAn examination of the 1896 Battle of Adwa, detailing how Menelik II and an armed Ethiopian coalition exploited divided Italian columns to secure victory, forcing a treaty recognizing Ethiopian independence, while noting subsequent conflicts in the region.",
+      "description_characters": 3502,
+      "change": "Restored complete Gemini-written introduction, prefixed its own narrative hook and clarified chapter labels."
+    },
+    "test_suite": {
+      "run": 47403822564,
+      "job": 145288990208,
+      "commit": "bd95882f52f2460da034b101c352f806812902f8",
+      "tests_passed": 325
+    },
+    "video_sha256": "102dd0547f7c251fb6ef6c5e4fb159ea501c0acd959a8f7e1682109abea197d8",
+    "framing": {
+      "source_crop": false,
+      "image_animation": false,
+      "fit": "Complete foreground contained proportionally within the output frame; prefer native widescreen media",
+      "frame_size": [
+        1920,
+        1080
+      ],
+      "date_only_overlay": true,
+      "shots": 117,
+      "video_continuity": "Consecutive footage cuts use increasing source offsets"
+    },
+    "package_checks": {
+      "passed": true,
+      "title_characters": 60,
+      "description_characters": 3502,
+      "description_budget": 4900,
+      "thumbnail_bytes": 440207,
+      "required_visual_attributions": 39,
+      "grouped_credits": true,
+      "reference_links_in_description": false,
+      "complete_credits_file": "sources-and-credits.txt",
+      "description_sources_omitted": 0,
+      "licence_screening": false,
+      "complete_description_intro": true
+    },
+    "delivery_metadata_only_change": true
+  }
 }
