@@ -250,8 +250,12 @@ def run(request,work,output):
     speech=read_json(work/"speech/speech.json")
     if {str(s["scene_id"]) for s in speech["scenes"]}!={str(s["scene_id"]) for s in script["scenes"]}:raise PipelineError("Speech/script scene IDs do not match")
     if any(s.get("verification",{}).get("accepted") is not True for s in speech["scenes"]):raise PipelineError("Unverified narration cannot be exported")
+    save_json(output/"narrator-selection.json",{
+      "requested":request["voice"],"selected":speech["voice"],
+      "provider":speech.get("provider","Gemini"),"models_used":speech.get("models_used",[]),
+      "selection":speech.get("selection"),"scope":"Actual complete episode narration; no mid-episode provider substitution"})
     audition=work/"voice-auditions/audition.json"
-    if audition.exists():
+    if audition.exists() and not speech.get("routing_fingerprint"):
         shutil.copy2(audition,output/"voice-comparison.json")
         for source in (work/"voice-auditions").glob("*.wav"):
             target=output/"voice-samples"/source.name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)

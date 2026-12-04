@@ -143,3 +143,41 @@ def test_final_comparison_uses_the_best_complete_candidate_from_each_provider():
     pair = finalists([row("Puck", "Gemini", 8), row("Algieba", "Gemini", 9),
                       row("Warguy", "Chatterbox", 7), row("Female", "Chatterbox", 10, False)])
     assert [item["name"] for item in pair] == ["Warguy", "Algieba"]
+
+def test_missing_reference_configuration_can_use_the_other_complete_provider(tmp_path, monkeypatch):
+    monkeypatch.setattr(voices, "choices", lambda requested: ["Gemini custom", "Charon"])
+    original = voices.spec
+    def settings(name):
+        if name == "Gemini custom":
+            raise PipelineError("Designed voice is unavailable")
+        return original(name)
+    monkeypatch.setattr(voices, "spec", settings)
+    monkeypatch.setattr(narration, "adapter",
+        lambda *a: SimpleNamespace(close=lambda: None))
+    def synth(speaker, script, name, directory):
+        path = directory/"complete.wav"
+        path.write_bytes(b"complete fallback fixture")
+        return {"voice": name, "provider": "Gemini", "models_used": ["gemini-3.8-flash-tts"],
+                "scenes": [{"audio": path.name, "verification": {"accepted": True}}]}
+    monkeypatch.setattr(narration.gemini_speech, "produce", synth)
+    result = narration.produce(None, {"scenes": []}, "auto", tmp_path)
+    assert result["voice"] == "Charon" and result["selection"]["fallback_used"]
+    assert "unavailable" in result["selection"]["attempts"][0]["error"]
+
+def test_missing_optional_backend_import_triggers_whole_episode_fallback(tmp_path, monkeypatch):
+    monkeypatch.setattr(voices, "choices", lambda requested: ["Warguy", "Charon"])
+    calls = []
+    monkeypatch.setattr(narration, "adapter", lambda api, settings, directory:
+        SimpleNamespace(name=settings["name"], close=lambda: None))
+    def synth(speaker, script, name, directory):
+        calls.append(name)
+        if name == "Warguy":
+            raise ImportError("Optional TTS backend could not initialize")
+        path = directory/"complete.wav"
+        path.write_bytes(b"complete fallback fixture")
+        return {"voice": name, "provider": "Gemini", "models_used": ["gemini-3.8-flash-tts"],
+                "scenes": [{"audio": path.name, "verification": {"accepted": True}}]}
+    monkeypatch.setattr(narration.gemini_speech, "produce", synth)
+    result = narration.produce(None, {"scenes": []}, "auto", tmp_path)
+    assert calls == ["Warguy", "Charon"]
+    assert result["selection"]["fallback_used"] is True

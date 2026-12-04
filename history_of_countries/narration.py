@@ -54,7 +54,12 @@ def produce(api, script, requested, directory):
     directory.mkdir(parents=True, exist_ok=True)
     requested = voices.canonical_voice(requested)
     names = voices.choices(requested)
-    settings = [voices.spec(name) for name in names]
+    settings = []
+    for name in names:
+        try:
+            settings.append(voices.spec(name))
+        except (PipelineError, OSError, ValueError) as exc:
+            settings.append({"name": name, "unavailable": str(exc)})
     routing = key("episode-narrator-v1", script, requested,
                   [{k: v for k, v in item.items() if k != "reference"} for item in settings])
     index = directory / "speech.json"
@@ -67,8 +72,11 @@ def produce(api, script, requested, directory):
     for number, item in enumerate(settings):
         takes = directory / "takes" / key(item["name"], item.get("reference_sha256"), item.get("voice"))
         takes.mkdir(parents=True, exist_ok=True)
-        speaker = adapter(api, item, takes)
+        speaker = None
         try:
+            if item.get("unavailable"):
+                raise PipelineError(item["unavailable"])
+            speaker = adapter(api, item, takes)
             result = gemini_speech.produce(speaker, script, item["name"], takes)
             if any(row.get("verification", {}).get("accepted") is not True for row in result["scenes"]):
                 raise PipelineError("Narrator returned incomplete speech")
@@ -83,7 +91,7 @@ def produce(api, script, requested, directory):
                   "provider": result["provider"], "models": result["models_used"],
                   "fallback_used": number > 0}), flush=True)
             return result
-        except (PipelineError, OSError, RuntimeError, ValueError) as exc:
+        except (PipelineError, OSError, RuntimeError, ValueError, ImportError) as exc:
             attempts.append({"voice": item["name"], "error": str(exc), "exception": type(exc).__name__})
             save_json(directory / "voice-attempts.json", {"attempts": attempts})
             if number + 1 == len(settings):
@@ -91,5 +99,6 @@ def produce(api, script, requested, directory):
             print("Primary narration could not complete. Restarting the entire episode with "
                   + names[number + 1] + "; accepted partial takes remain cached.", flush=True)
         finally:
-            speaker.close()
+            if speaker is not None:
+                speaker.close()
     raise PipelineError("No complete narration was produced")
