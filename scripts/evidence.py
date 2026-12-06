@@ -8,6 +8,12 @@ for root,names in ((work,["writing-metrics.json","editorial-writing.json","narra
         path=root/name
         if path.exists():
             print("COUNTRIES_REPORT "+json.dumps({"file":str(path),"data":json.loads(path.read_text())},ensure_ascii=False))
+path=work/"media/youtube/query-plan.json"
+if path.exists():
+    value=json.loads(path.read_text())
+    print("COUNTRIES_QUERY_PLAN "+json.dumps({k:value.get(k) for k in
+        ("query_policy","canonical_subject","topic_aliases","scene_aliases","model_error","model_expanded_scenes","capacity_results","scene_query_counts","queries")},ensure_ascii=False))
+
 path=output/"storyboard.json"
 if path.exists():
     data=json.loads(path.read_text())

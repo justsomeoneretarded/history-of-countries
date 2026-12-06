@@ -412,7 +412,7 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                         family=records[pair[0]].get("derived_from_video") or pair[0]
                         variety=min(.6,.08*visual_exposure.get(family,0))
                         return (rank[0],2*rank[1]+rank[2]+rank[3]/100-variety,int(pair[0]!=previous_asset),*rank[4:])
-                    aid,available=planned_video if (prefer_planned or respect_choices) and planned_video else max(videos,key=choice)
+                    aid,available=planned_video if (prefer_planned or motion_first or respect_choices) and planned_video else max(videos,key=choice)
                     part_end=min(finish,begin+available)
                     source_start=video_frames.get(aid,0)/fps
                     video_frames[aid]=video_frames.get(aid,0)+part_end-begin
