@@ -60,7 +60,7 @@ def test_metadata_triage_cannot_invent_sources_or_scene_ids_and_reuses_its_cache
                 {"source_id":"camera","scene_ids":["1"],"reason":"Likely real camera footage"}]}
     api=Model()
     sources,report=triage.shortlist(api,metadata,script,tmp_path,4)
-    assert [item["id"] for item in sources]==["music","camera"]
+    assert [item["id"] for item in sources]==["camera","music"]
     assert sources[0]["query_scene_ids"]==["1"]
     assert report["scope"]=="Likely camera sources only; not visual approval."
     assert triage.shortlist(api,metadata,script,tmp_path,4)[0]==sources

@@ -177,7 +177,7 @@ def topic_context_images(script,directory):
     single={name:count for name,count in single.items()
         if count>=2 and name not in included and name not in sentence_words}
     for name,count in Counter(single).most_common(5):
-        queries.extend([name,name+" logo"])
+        queries.append(name)
     queries=list(dict.fromkeys(queries))
     prototype=script["scenes"][0]
     leads={**script,"scenes":[{**prototype,"scene_id":"topic-"+str(index),"asset_search_term":query}

@@ -59,7 +59,7 @@ on:
       youtube_review_limit:
         description: Source-review resource budget; does not change clip eligibility
         type: number
-        default: 24
+        default: 64
       resume_repository:
         description: Optional owner/repository for that checkpoint
         type: string
@@ -89,17 +89,18 @@ jobs:
       GEMINI_EDITOR_MODEL: gemini-3.6-flash
       GEMINI_AUDIO_REVIEW_MODEL: gemini-3.6-flash
       GEMINI_FOOTAGE_MODEL: gemini-3.5-flash-lite
+      FOOTAGE_TARGET_FRACTION: '0.70'
       YOUTUBE_SEARCH_QUERIES: '400'
-      YOUTUBE_RESULTS_PER_QUERY: '8'
-      YOUTUBE_METADATA_LIMIT: '600'
-      YOUTUBE_REVIEW_LIMIT: '24'
-      YOUTUBE_MAX_CLIPS: '128'
+      YOUTUBE_RESULTS_PER_QUERY: '20'
+      YOUTUBE_METADATA_LIMIT: '1200'
+      YOUTUBE_REVIEW_LIMIT: '64'
+      YOUTUBE_MAX_CLIPS: '256'
       YOUTUBE_SEARCH_SECONDS: '1200'
-      YOUTUBE_TOTAL_SECONDS: '4800'
+      YOUTUBE_TOTAL_SECONDS: '7200'
       OPEN_FOOTAGE_REVIEW_LIMIT: '16'
       GEMINI_TTS_MODEL: gemini-3.8-flash-tts
       GEMINI_MEDIA_LEDGER: work/countries/gemini/usage.json
-      GEMINI_TEXT_REQUEST_BUDGET: '96'
+      GEMINI_TEXT_REQUEST_BUDGET: '128'
       GEMINI_TTS_REQUEST_BUDGET: '16'
       GEMINI_INPUT_TOKEN_BUDGET: '40000'
     steps:

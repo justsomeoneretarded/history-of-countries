@@ -17,8 +17,9 @@ def test_company_names_and_acronyms_receive_their_own_image_queries(tmp_path,mon
         "Bill Ackman challenged MBIA. MBIA fought back. Valeant expanded. Valeant collapsed. "
         "Herbalife faced a campaign. Herbalife resisted. Target was a retailer. Target mattered."}]}
     result=media.topic_context_images(script,tmp_path)
-    assert {"MBIA","Valeant","Herbalife","Target","Target logo"}<=set(queries)
+    assert {"MBIA","Valeant","Herbalife","Target"}<=set(queries)
     assert result["scenes"]=={"1":["picture"]}
+    assert not any(query.endswith(" logo") for query in queries)
 
 
 def test_sentence_openers_do_not_displace_named_subject_queries(tmp_path,monkeypatch):

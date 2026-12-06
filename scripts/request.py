@@ -21,7 +21,7 @@ def configure():
           "footage_resume_run":raw.get("footage_resume_run",""),
           "source_windows_run":raw.get("source_windows_run",""),
           "source_windows_artifact":raw.get("source_windows_artifact","download-check"),
-          "youtube_review_limit":int(raw.get("youtube_review_limit",24))}
+          "youtube_review_limit":int(raw.get("youtube_review_limit",64))}
     else:
         paths=subprocess.check_output(["git","diff-tree","--no-commit-id","--name-only","-r","HEAD"],text=True).splitlines()
         paths=[p for p in paths if re.fullmatch(r"production/requests/[A-Za-z0-9_.-]+\.json",p)]
@@ -39,7 +39,7 @@ def configure():
     if source_run and not re.fullmatch(r"[0-9]+",source_run):raise SystemExit("Numeric acquired-source run ID required")
     source_artifact=str(request.get("source_windows_artifact","download-check"))
     if not re.fullmatch(r"[A-Za-z0-9_.-]{1,120}",source_artifact):raise SystemExit("Use a source artifact name")
-    review_limit=int(request.get("youtube_review_limit",os.getenv("YOUTUBE_REVIEW_LIMIT","24")))
+    review_limit=int(request.get("youtube_review_limit",os.getenv("YOUTUBE_REVIEW_LIMIT","64")))
     if not 1<=review_limit<=64:raise SystemExit("Source review budget must be 1 to 64")
     save_json("work/input.json",request)
     with open(os.environ["GITHUB_ENV"],"a") as env:

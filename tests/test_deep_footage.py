@@ -23,11 +23,14 @@ def test_uploaded_today_archive_preserves_its_depicted_event_year():
     assert youtube.related(info,scene(asset_search_term="Ethiopian cavalry",date_label="1935"))
     assert not search.context(info,scene(asset_search_term="Ethiopian cavalry",date_label="1896"))["period_conflict"]
 
-def test_search_capacity_exceeds_old_capacity_by_100_times_and_spreads_first_round(tmp_path):
+def test_search_uses_bounded_distinct_terms_and_spreads_first_round(tmp_path):
     script={"title":"The Entire History of Ethiopia","scenes":[scene(i,asset_search_term=f"Lalibela churches viewpoint {i}",location=f"Site {i}") for i in range(1,25)]}
     queries,note=search.plan_queries(None,script,tmp_path,search.Limits())
-    assert len(queries)==search.Limits().max_queries
-    assert note["capacity_results"]>=100*15
+    assert 24<=len(queries)<search.Limits().max_queries
+    assert note["capacity_results"]==len(queries)*search.Limits().results_per_query
+    assert all(len(q["query"].split())<=7 for q in queries)
+    from history_of_countries.footage_queries import signature
+    assert len({signature(q["query"]) for q in queries})==len(queries)
     assert {q["scene_id"] for q in queries[:24]}=={str(i) for i in range(1,25)}
     tiers=[q["search_tier"] for q in queries]
     first_scenic=tiers.index("last_resort")

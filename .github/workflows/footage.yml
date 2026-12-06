@@ -41,16 +41,16 @@ jobs:
       GEMINI_FOOTAGE_MODEL: gemini-3.5-flash-lite
       GEMINI_MODEL: gemini-3.1-flash-lite
       GEMINI_INPUT_TOKEN_BUDGET: '40000'
-      GEMINI_TEXT_REQUEST_BUDGET: '48'
+      GEMINI_TEXT_REQUEST_BUDGET: '128'
       GEMINI_MEDIA_LEDGER: work/footage/gemini/usage.json
       YOUTUBE_FORCE_RESEARCH: 'true'
       YOUTUBE_SEARCH_QUERIES: '400'
-      YOUTUBE_RESULTS_PER_QUERY: '8'
-      YOUTUBE_METADATA_LIMIT: '600'
+      YOUTUBE_RESULTS_PER_QUERY: '20'
+      YOUTUBE_METADATA_LIMIT: '1200'
       YOUTUBE_REVIEW_LIMIT: '64'
       YOUTUBE_MAX_CLIPS: '256'
       YOUTUBE_SEARCH_SECONDS: '1200'
-      YOUTUBE_TOTAL_SECONDS: '4800'
+      YOUTUBE_TOTAL_SECONDS: '7200'
     steps:
       - uses: actions/checkout@v4
         with:

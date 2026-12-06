@@ -213,8 +213,6 @@ def archive_search_queries(script,directory):
     for term in terms:
         tokens=[token for token in re.findall(r"[A-Za-z]+",term) if token.casefold() not in ignored]
         if 1<=len(tokens)<=4:phrases.append(" ".join(tokens))
-        if len(tokens)>2:
-            phrases.extend(" ".join(tokens[i:i+2]) for i in range(min(3,len(tokens)-1)))
     # Primary film collections get first access; broad named-subject searches stay.
     unique=list(dict.fromkeys(phrase for phrase in phrases if len(phrase)>=4))[:30]
     result += ["mediatype:movies AND "+collections+" AND "+quoted(phrase) for phrase in unique[:10]]

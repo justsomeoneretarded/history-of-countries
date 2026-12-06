@@ -163,7 +163,7 @@ def _call(api,parts,payload):
     body={"contents":[{"role":"user","parts":[{"text":text},*parts]}],
           "generationConfig":{"temperature":.15,"maxOutputTokens":9000,"responseMimeType":"application/json",
                               "responseJsonSchema":portable_schema(SCHEMA),"thinkingConfig":{"thinkingLevel":"LOW"}}}
-    response=api.request(model,"models/"+model+":generateContent",body,"text")
+    response=getattr(api,"optional_request",api.request)(model,"models/"+model+":generateContent",body,"text")
     return json.loads(json_text("".join(p.get("text","") for p in response["candidates"][0]["content"]["parts"] if not p.get("thought")),model))
 
 

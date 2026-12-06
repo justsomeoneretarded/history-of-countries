@@ -12,7 +12,8 @@ def test_large_camera_pool_is_screened_in_bounded_batches_and_reuses_completed_r
             return {"candidates":[{"source_id":payload["sources"][0]["id"],"scene_ids":["1"],"reason":"Likely camera footage"}]}
     api=Model()
     selected,report=triage.shortlist(api,metadata,script,tmp_path,10)
-    assert len(selected)==3 and api.calls==3
+    assert len(selected)==10 and api.calls==3
+    assert {"0","100","200"}<={item["id"] for item in selected}
     assert report["complete"] is True
     assert triage.shortlist(api,metadata,script,tmp_path,10)[0]==selected
     assert api.calls==3

@@ -295,15 +295,16 @@ def cached_source_windows(directory):
 
 def research_queue(metadata,previous,script):
     """Advance through a restored research pool rather than its same top sources."""
-    if not isinstance(previous,dict) or previous.get("version")!=VERSION or previous.get("script_fingerprint")!=key(script) or previous.get("source_review_policy")!=REVIEW_POLICY:
+    if not isinstance(previous,dict) or previous.get("script_fingerprint")!=key(script) or previous.get("source_review_policy")!=REVIEW_POLICY:
         return list(metadata),[],set()
     reports={row.get("source_id"):row for row in previous.get("inspection_reports",[]) if isinstance(row,dict)}
     acquired=set()
     for asset in previous.get("assets",[]):
         try:acquired.add(video_id(asset.get("original_source_url") or asset["source_url"]))
         except (KeyError,TypeError,PipelineError):pass
-    fresh=[item for item in metadata if item["id"] not in reports]
-    retry=[item for item in metadata if item["id"] in reports and item["id"] not in acquired and reports[item["id"]].get("segments")]
+    failed={row.get("video_id") for row in previous.get("provider_status",[]) if row.get("status")=="unavailable" and row.get("stage")=="video_inspection"}
+    fresh=[item for item in metadata if item["id"] not in reports and item["id"] not in failed]
+    retry=[item for item in metadata if (item["id"] in failed) or (item["id"] in reports and item["id"] not in acquired and reports[item["id"]].get("segments"))]
     return fresh,retry,set(reports)
 
 def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factory=None,api=None,limits=None,reviewer=None,access_urls=(),previous=None):
@@ -382,7 +383,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
                 else:
                     failed_streak=0
                     status.append({"provider":"YouTube","query":row["query"],"scene_id":row["scene_id"],
-                                   "search_tier":row.get("search_tier","specific"),
+                                   "search_tier":row.get("search_tier","specific"),"query_family":row.get("query_family","subject"),"scene_ids":row.get("scene_ids",[row["scene_id"]]),
                                    "status":"searched","candidate_count":len(values),"cached":cached})
                 for item in values:
                     old=candidates.setdefault(item["id"],{**item,"query_scene_ids":[]})
@@ -451,7 +452,7 @@ def discover(script,directory,urls=(),max_queries=None,max_clips=None,ydl_factor
     retry=retry[:min(4,limits.review_limit)]
     pinned=[item for item in fresh+retry if item["id"] in manual_ids or item["id"] in recovered]
     chosen=[];chosen_ids=set()
-    for item in pinned+retry+ordered:
+    for item in pinned+ordered+retry:
         if item["id"] not in chosen_ids:chosen.append(item);chosen_ids.add(item["id"])
     ordered=chosen[:limits.review_limit]
     counters["camera_shortlist_count"]=len(ordered)

@@ -190,14 +190,14 @@ def planning_batches(payload,max_characters,max_scenes=4):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v22-no-frozen-repeats",script,[s["duration"] for s in speech["scenes"]],
+    fingerprint=key("simple-order-v23-broad-motion-before-stills",script,[s["duration"] for s in speech["scenes"]],
       [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection","editorial_observation")} for a in media["assets"]],media["scenes"],media.get("visual_mode","footage_first"))
     path=directory/"storyboard.json";previous=None
     if path.exists():
         previous=read_json(path)
         if previous.get("fingerprint")==fingerprint and (api is None or (previous.get("mode","").startswith("Gemini") and not previous.get("model_error"))):
             orders=validate_order(previous,script,media)
-            return shots(script,speech,media,orders,prefer_planned=previous.get("mode","").startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first",respect_choices=True),{**previous,"timing_policy":"reserve-planned-footage-v1"}
+            return shots(script,speech,media,orders,prefer_planned=previous.get("mode","").startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first",respect_choices=media.get("visual_mode","footage_first")!="footage_first"),{**previous,"timing_policy":"reserve-planned-footage-v1"}
     orders=_local_order(script,media,speech);mode="local_relevant_media";failure=None;repairs=[];batch_count=0
     if api is not None:
         schema={"type":"object","required":["scenes"],"properties":{"scenes":{"type":"array","items":{
@@ -224,7 +224,7 @@ def make(api,script,speech,media,directory):
                 "When options are similarly relevant, prefer cleaner framing. A moving unrelated presenter, unrelated fictional scene, conspiracy graphic or source intertitle is a weaker choice than an available relevant historical image. "
                 "Do not increase the footage percentage by choosing less useful pictures. Prominent stock-preview overlays are weaker than clean related alternatives when those exist; retain broad footage fallbacks. "
                 "Mix footage of the subject with pictures of places, companies, people and objects discussed across the passage. "
-                "Avoid long runs of one interview setup. Choose useful images even when interview footage still has unused seconds; the editor preserves your picture choices. "
+                 "Avoid long runs of one interview setup. Brief still anchors break up footage, and related available footage takes priority over repeated stills. "
                 "Use used_seconds, previous_uses and recent_film_asset_ids to avoid bringing back the same map, portrait, memorial or interview frame when useful alternatives exist. "
                 "These are ranking hints, never usage bans. Reserve repeated anchors for a new explanatory purpose. "
                 "Spread useful moving footage across the beginning, middle and ending, instead of exhausting it at the start. "
@@ -291,7 +291,7 @@ def make(api,script,speech,media,directory):
     result={"fingerprint":fingerprint,"script_fingerprint":key(script),"visual_mode":media.get("visual_mode","footage_first"),"ranking_policy":"comparative_relevance_only","planning_batches":batch_count,"mode":mode,"model_error":failure,"repairs":repairs,
             "scenes":[{"scene_id":ident,"asset_ids":ids} for ident,ids in orders.items()]}
     save_json(path,result)
-    return shots(script,speech,media,orders,prefer_planned=mode.startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first",respect_choices=True),{**result,"timing_policy":"reserve-planned-footage-v1"}
+    return shots(script,speech,media,orders,prefer_planned=mode.startswith("Gemini"),motion_first=media.get("visual_mode","footage_first")=="footage_first",respect_choices=media.get("visual_mode","footage_first")!="footage_first"),{**result,"timing_policy":"reserve-planned-footage-v1"}
 
 def _footage_reservations(script,speech,orders,records,fps):
     """Spread the model's finite footage choices across its intended passages.
@@ -403,7 +403,9 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                 elif videos:
                     def choice(pair):
                         rank=relation_rank(records[pair[0]],scene,cue)
-                        return (*rank[:4],int(pair[0]!=previous_asset),*rank[4:])
+                        family=records[pair[0]].get("derived_from_video") or pair[0]
+                        variety=min(.6,.08*visual_exposure.get(family,0))
+                        return (rank[0],2*rank[1]+rank[2]+rank[3]/100-variety,int(pair[0]!=previous_asset),*rank[4:])
                     aid,available=planned_video if (prefer_planned or respect_choices) and planned_video else max(videos,key=choice)
                     part_end=min(finish,begin+available)
                     source_start=video_frames.get(aid,0)/fps

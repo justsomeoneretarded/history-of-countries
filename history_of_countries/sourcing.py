@@ -35,6 +35,7 @@ def preflight(catalog,target_minutes):
 
 def assess(script,catalog,shots,required=True):
     minimum=minimum_fraction()
+    target=float(os.getenv("FOOTAGE_TARGET_FRACTION","0.70"))
     records={a["id"]:a for a in catalog["assets"]}
     total=sum(s["global_end"]-s["global_start"] for s in shots)
     moving=0.;youtube_seconds=0.;covered=set();holds=[];current=None;image_area=0.;image_time=0.;exposure={}
@@ -60,6 +61,8 @@ def assess(script,catalog,shots,required=True):
                 ratio=w/h/(16/9)
                 image_area+=min(ratio,1/ratio)*seconds;image_time+=seconds
     fraction=moving/max(total,.01);failures=[];warnings=[]
+    if required and fraction<target:
+        warnings.append(f"Source-video share {fraction:.1%} is below the editorial target {target:.0%}; continue broader sourcing or revise the picture plan when possible.")
     if required and fraction<minimum:
         warnings.append(f"Moving footage covers {fraction:.1%}; reported for editorial information only.")
     long_holds=sorted((h for h in holds if h["seconds"]>10),key=lambda h:-h["seconds"])
@@ -68,7 +71,7 @@ def assess(script,catalog,shots,required=True):
     if fill is not None and fill<.8:warnings.append("Many images need substantial background fill; source more frames close to 16:9.")
     if required and not youtube_seconds:warnings.append("No YouTube footage reached the actual edit; see discovery reasons.")
     return {"passed":not failures,"required":False,"coverage_is_informational":True,"status":"needs_sourcing" if failures else "passed",
-            "minimum_footage_fraction":minimum,"duration_seconds":round(total,3),
+            "minimum_footage_fraction":minimum,"target_footage_fraction":target,"target_met":fraction>=target,"duration_seconds":round(total,3),
             "moving_footage_seconds":round(moving,3),"moving_footage_fraction":round(fraction,5),
             "youtube_footage_seconds":round(youtube_seconds,3),"scenes_with_footage":len(covered),
             "scenes_without_footage":[str(s["scene_id"]) for s in script["scenes"] if str(s["scene_id"]) not in covered],

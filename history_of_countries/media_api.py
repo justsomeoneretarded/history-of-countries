@@ -26,6 +26,13 @@ class MediaAPI:
   # Keep audit/pacing history across resumes, but bound work per Actions run.
   # A guessed daily application ceiling must not impersonate the provider's quota.
   self.run_id=os.getenv('GITHUB_RUN_ID') or os.environ.setdefault('GEMINI_BUDGET_SESSION',uuid.uuid4().hex)
+ def optional_request(self,model,endpoint,body,kind):
+  """Bound one optional source call; preserve ordinary writing/TTS retries."""
+  previous=getattr(self,'_optional_source_call',False)
+  self._optional_source_call=True
+  try:return self.request(model,endpoint,body,kind,schema_mode='native')
+  finally:self._optional_source_call=previous
+
  def request(self,model,endpoint,body,kind,schema_mode=None):
   if model not in (TEXT_MODELS if kind=='text' else TTS_MODELS):raise PipelineError('Unverified free-tier model; no paid fallback')
   if kind=='text':
@@ -69,7 +76,9 @@ class MediaAPI:
    image_parts=sum('inlineData' in p or 'fileData' in p for p in parts)
    config=body.get('generationConfig',{})
    print(f'Gemini request: model={model} schema={mode} text_chars={text_chars} media_parts={image_parts} max_output={config.get("maxOutputTokens",0)}',flush=True)
-  for attempt in range(3):
+  attempts=1 if getattr(self,'_optional_source_call',False) else 3
+  request_seconds=120 if getattr(self,'_optional_source_call',False) else (300 if kind=='text' and body.get('generationConfig',{}).get('maxOutputTokens',0)>18000 else 180)
+  for attempt in range(attempts):
    state=read_json(self.ledger) if self.ledger.exists() else {'calls':[],'last_start':0}
    calls=[c for c in state['calls'] if self.clock()-c['time']<86400]
    budget=int(os.getenv('GEMINI_TEXT_REQUEST_BUDGET' if kind=='text' else 'GEMINI_TTS_REQUEST_BUDGET','48' if kind=='text' else '16'))
@@ -86,7 +95,7 @@ class MediaAPI:
      # Keep the established SDK's wire conversion for newer text-model enums/schema.
      from google import genai
      from google.genai import types
-     deadline=300000 if body.get('generationConfig',{}).get('maxOutputTokens',0)>18000 else 180000
+     deadline=request_seconds*1000
      client=genai.Client(api_key=self.secret,http_options={'timeout':deadline,'retry_options':{'attempts':1}})
      try:
       generated=client.models.generate_content(model=model,contents=body['contents'],config=types.GenerateContentConfig.model_validate(body['generationConfig']))
@@ -94,9 +103,9 @@ class MediaAPI:
      except Exception as exc:
       r=requests.Response();r.status_code=getattr(exc,'code',None) or 504;r._content=str(getattr(exc,'message','SDK deadline')).encode()
      finally:client.close()
-    else:r=self.session.post('https://generativelanguage.googleapis.com/v1beta/'+endpoint,headers={'x-goog-api-key':self.secret or 'test','Content-Type':'application/json'},json=body,timeout=(15,300 if kind=='text' and body.get('generationConfig',{}).get('maxOutputTokens',0)>18000 else 180))
+    else:r=self.session.post('https://generativelanguage.googleapis.com/v1beta/'+endpoint,headers={'x-goog-api-key':self.secret or 'test','Content-Type':'application/json'},json=body,timeout=(15,request_seconds))
    except requests.RequestException:
-    if attempt==2:raise PipelineError('Gemini network deadline; accepted checkpoints preserved') from None
+    if attempt==attempts-1:raise PipelineError('Gemini network deadline; accepted checkpoints preserved') from None
     continue
    if r.ok:
     result=r.json()
@@ -119,9 +128,9 @@ class MediaAPI:
    detail=r.text.replace(self.secret,'[REDACTED]') if self.secret else r.text
    print(f'Gemini {model}: HTTP {r.status_code}: {detail[:650]}',flush=True)
    if r.status_code==429:
-    if any(s in detail.lower() for s in ('perday','per_day','per day','daily')) or attempt==2:raise QuotaDeferred('Gemini quota exhausted; resume saved checkpoint later')
+    if any(s in detail.lower() for s in ('perday','per_day','per day','daily')) or attempt==attempts-1:raise QuotaDeferred('Gemini quota exhausted; resume saved checkpoint later')
    elif r.status_code not in (500,502,503,504):raise PipelineError(f'Gemini {model} HTTP {r.status_code}; no substitute provider used')
-   if attempt==2:raise TransientAPIUnavailable(f'Gemini {model} unavailable after three attempts')
+   if attempt==attempts-1:raise TransientAPIUnavailable(f'Gemini {model} unavailable after '+('three attempts' if attempts==3 else 'one optional source attempt'))
    retry=min(180,max(65,float(r.headers.get('Retry-After','65'))))
    while retry>0:self.sleeper(min(45,retry));retry-=min(45,retry)
   raise PipelineError('No Gemini result')

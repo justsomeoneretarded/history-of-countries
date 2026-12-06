@@ -50,3 +50,18 @@ def test_broad_army_footage_beats_country_scenery_without_an_exact_year_match():
     scenery={"id":"scenic","medium":"video","subject":"Belgium aerial mountain landscape"}
     army={"id":"army","medium":"video","subject":"Troops advancing on horseback in another decade"}
     assert [asset["id"] for asset in ranked_clips([scenery,army],passage)]==["army","scenic"]
+
+def test_normal_gemini_edit_uses_available_broad_footage_despite_an_all_still_model_order(tmp_path):
+    class API:
+        calls=0
+        def text(self,instruction,payload,schema,**kwargs):
+            self.calls+=1
+            return {"scenes":[{"scene_id":"1","asset_ids":["A1"]*len(payload["scenes"][0]["shot_cues"])}]}
+    api=API();media=pool();script={"title":"A campaign","scenes":[scene()]}
+    speech={"scenes":[{"scene_id":1,"duration":18}]}
+    rows,board=planning.make(api,script,speech,media,tmp_path)
+    assert rows[0]["asset_id"]=="portrait"
+    assert sum(row["frames"] for row in rows if row["asset_id"] in {"event","context"})>=400
+    assert "card" not in {row["asset_id"] for row in rows}
+    assert sum(row["frames"] for row in rows)==540
+    assert planning.make(api,script,speech,media,tmp_path)[0]==rows and api.calls==1
