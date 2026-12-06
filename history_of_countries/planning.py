@@ -380,7 +380,7 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     planned_video=(desired,min(planned_video[1],allocation)) if planned_video and allocation>0 else None
                 planned_still=desired if records[desired].get("medium") not in VIDEO else next(
                     (aid for aid in options if records[aid].get("derived_from_video")==desired),None)
-                if planned_video is None and records[desired].get("medium") in VIDEO and (planned_still is not None or (motion_first and respect_choices)):
+                if planned_video is None and records[desired].get("medium") in VIDEO and (planned_still is not None or motion_first):
                     chosen_images=[aid for aid in options if records[aid].get("medium") not in VIDEO and
                         (aid in ids or (static_backdrop(records[desired]) and records[aid].get("derived_from_video")==desired))] if respect_choices else []
                     known_images=(chosen_images or [aid for aid in options if aid in planned_images]) if respect_choices else []
