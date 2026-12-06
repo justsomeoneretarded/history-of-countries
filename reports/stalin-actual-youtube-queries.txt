@@ -1,0 +1,337 @@
+Actual YouTube searches from Stalin production 47696206302
+All 334 planned terms were attempted; per-query outcomes are in the video's search-terms.json.
+
+001	[subject]	scenes 1	Moscow 1941
+002	[subject]	scenes 2	The Kremlin Moscow
+003	[subject]	scenes 3	Gori Georgia
+004	[subject]	scenes 4	Tiflis Georgia
+005	[subject]	scenes 5	Caucasus region history
+006	[subject]	scenes 6	Siberia exile
+007	[subject]	scenes 7	Petrograd 1917
+008	[subject]	scenes 8	Moscow 1922
+009	[subject]	scenes 9	Leon Trotsky speech
+010	[subject]	scenes 10	Moscow 1928
+011	[subject]	scenes 11	Soviet collective farm
+012	[subject]	scenes 12	Soviet industrial factory
+013	[subject]	scenes 13	Moscow show trials
+014	[subject]	scenes 14	Soviet Gulag camp
+015	[subject]	scenes 15	Nazi invasion Soviet Union
+016	[subject]	scenes 16	Moscow wartime 1941
+017	[subject]	scenes 17	Red Army Berlin
+018	[subject]	scenes 18	Iron Curtain Europe
+019	[subject]	scenes 19	Kuntsevo Dacha exterior
+020	[alias]	scenes 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21	Joseph Stalin
+021	[subject]	scenes 21	Stalin funeral procession
+022	[related]	scenes 1,15	World War Two Eastern Front
+023	[related]	scenes 2	Soviet leadership history
+024	[related]	scenes 3	Caucasus history 19th century
+025	[related]	scenes 4	Russian revolutionary movement
+026	[related]	scenes 5	Russian Empire law enforcement
+027	[related]	scenes 6	Siberian exile system
+028	[related]	scenes 7	Russian Revolution
+029	[related]	scenes 8	Early Soviet government
+030	[related]	scenes 9	Left Opposition Soviet Union
+031	[related]	scenes 10	Soviet political history 1920s
+032	[related]	scenes 11	Soviet agriculture history
+033	[related]	scenes 12	First Five-Year Plan
+034	[related]	scenes 13	The Great Purge
+035	[related]	scenes 14	Gulag system history
+036	[related]	scenes 15	Nazi-Soviet Pact
+037	[related]	scenes 16	Great Patriotic War history
+038	[related]	scenes 17	Battle of Berlin
+039	[related]	scenes 18	Cold War history
+040	[related]	scenes 19	Soviet leaders residences
+041	[related]	scenes 20	Death and state funeral of Joseph Stalin
+042	[related]	scenes 21	State funeral traditions
+043	[subject]	scenes 1	1941 German invasion of Soviet Union
+044	[subject]	scenes 2	Joseph Stalin Kremlin
+045	[subject]	scenes 3	Gori Georgia 19th century street
+046	[subject]	scenes 4	Georgian revolutionary underground
+047	[subject]	scenes 5	Tsarist era police Russian empire
+048	[subject]	scenes 6	Bolshevik party meeting 1910s
+049	[subject]	scenes 7	Russian revolution 1917 crowds
+050	[subject]	scenes 8	Stalin sitting at desk with documents
+051	[subject]	scenes 9	Leon Trotsky speaking at a podium
+052	[subject]	scenes 10	Soviet party officials in meeting
+053	[subject]	scenes 11	Soviet collective farm peasants
+054	[subject]	scenes 12	Soviet industrial factory construction
+055	[subject]	scenes 13	Stalin show trials
+056	[subject]	scenes 14	Soviet Gulag forced labor
+057	[subject]	scenes 15	Nazi invasion of Soviet Union
+058	[subject]	scenes 16	Stalin wartime leadership propaganda
+059	[subject]	scenes 17	Red Army victory parade Moscow
+060	[subject]	scenes 18	Soviet Eastern Bloc map animation
+061	[subject]	scenes 19	Stalin Kuntsevo Dacha exterior
+062	[alias]	scenes 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21	Stalin
+063	[subject]	scenes 21	Stalin funeral procession Moscow
+064	[subject]	scenes 1	German tanks Moscow
+065	[related]	scenes 2	Moscow architecture
+066	[subject]	scenes 3	Gori street 19th century
+067	[subject]	scenes 4	Georgian revolutionaries
+068	[subject]	scenes 5	Tsarist police
+069	[subject]	scenes 6	St. Petersburg 1910s
+070	[subject]	scenes 7	Russian Revolution crowds
+071	[subject]	scenes 8	Soviet secretariat
+072	[subject]	scenes 9	Leon Trotsky podium
+073	[subject]	scenes 10	Soviet party officials
+074	[subject]	scenes 11	Soviet peasants 1929
+075	[subject]	scenes 12	Magnitogorsk construction
+076	[subject]	scenes 13	Moscow trials 1937
+077	[subject]	scenes 14	Gulag forced labor
+078	[subject]	scenes 15	Operation Barbarossa 1941
+079	[subject]	scenes 16	Soviet wartime industry
+080	[subject]	scenes 17	Berlin 1945 ruins
+081	[subject]	scenes 18	Eastern Bloc map
+082	[subject]	scenes 19	Stalin dacha Moscow
+083	[subject]	scenes 20	Stalin 1953
+084	[subject]	scenes 21	Red Square Moscow 1953
+085	[related]	scenes 1	Operation Barbarossa
+086	[alias]	scenes 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21	Ioseb Jughashvili
+087	[related]	scenes 3	Russian Empire towns
+088	[related]	scenes 4	Caucasus underground
+089	[related]	scenes 5	Early Lenin history
+090	[related]	scenes 6	Russian Social Democratic Labour Party
+091	[related]	scenes 7	Petrograd Soviet
+092	[related]	scenes 8	Moscow 1920s
+093	[related]	scenes 9	Soviet political struggles 1920s
+094	[related]	scenes 10	Moscow government buildings
+095	[related]	scenes 11	Collectivization in the USSR
+096	[related]	scenes 12	Soviet industrial history
+097	[related]	scenes 13	Moscow Trials history
+098	[related]	scenes 14	Soviet forced labor camps
+099	[subject]	scenes 15	German invasion USSR
+100	[related]	scenes 16	Soviet home front WW2
+101	[related]	scenes 17	End of World War Two Europe
+102	[related]	scenes 18	Eastern Bloc formation
+103	[related]	scenes 19	Moscow suburbs history
+104	[related]	scenes 20	Soviet leadership 1953
+105	[related]	scenes 21	Red Square historical events
+106	[subject]	scenes 1	It's October
+107	[subject]	scenes 2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,19,21	He
+108	[subject]	scenes 3	Georgia Caucasus
+109	[subject]	scenes 4	Tbilisi history
+110	[subject]	scenes 4,5,7	Bolsheviks
+111	[subject]	scenes 6	While
+112	[subject]	scenes 7	Romanov
+113	[subject]	scenes 8	Moscow archives
+114	[subject]	scenes 9	Moscow congress 1924
+115	[subject]	scenes 10	If
+116	[subject]	scenes 11	Russian agriculture 1920s
+117	[subject]	scenes 12,14	Millions
+118	[subject]	scenes 13	Soviet courtroom trial
+119	[subject]	scenes 14	As
+120	[related]	scenes 15	Battle of the Soviet border
+121	[subject]	scenes 16	Survival
+122	[subject]	scenes 15,17	Red Army
+123	[subject]	scenes 18	Europe
+124	[subject]	scenes 19	Moscow dacha 1950s
+125	[subject]	scenes 20	On March
+126	[subject]	scenes 21	Thousands
+127	[subject]	scenes 1	Soviet leadership Kremlin
+128	[subject]	scenes 2	Soviet Kremlin 1941
+129	[related]	scenes 3	Georgia historical sites
+130	[related]	scenes 4	Early Bolsheviks
+131	[subject]	scenes 5	Russian Empire police
+132	[subject]	scenes 6	Bolshevik party meeting
+133	[subject]	scenes 7	Petrograd uprising
+134	[related]	scenes 8	Soviet administration
+135	[related]	scenes 9	Leon Trotsky history
+136	[subject]	scenes 10	Moscow meeting 1920s
+137	[related]	scenes 11	Rural Soviet Union
+138	[subject]	scenes 12	Soviet industrialization
+139	[related]	scenes 13	Soviet legal history
+140	[subject]	scenes 14	Siberian labor camp
+141	[alias]	scenes 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21	Koba
+142	[subject]	scenes 16	Great Patriotic War
+143	[subject]	scenes 17	Moscow victory parade
+144	[subject]	scenes 18	Moscow 1949
+145	[related]	scenes 19	Post-war Soviet Union
+146	[subject]	scenes 20	Moscow March 1953
+147	[subject]	scenes 21	Stalin funeral crowds
+148	[related]	scenes 1	Soviet Union wartime history
+149	[related]	scenes 2	Kremlin history
+150	[subject]	scenes 3	Gori
+151	[subject]	scenes 4	Bolshevik underground
+152	[related]	scenes 5	Caucasus 1900s
+153	[related]	scenes 6	Pre-revolution Russia
+154	[related]	scenes 7	1917 historical events
+155	[subject]	scenes 8	General Secretary
+156	[subject]	scenes 9	Trotsky
+157	[related]	scenes 10	Communist Party Soviet Union
+158	[subject]	scenes 5,6,11	Lenin
+159	[related]	scenes 12	1930s economic development
+160	[subject]	scenes 13	Great Purge trial
+161	[related]	scenes 14	Repression in the Soviet Union
+162	[subject]	scenes 15	Hitler
+163	[related]	scenes 16	Red Army leadership
+164	[related]	scenes 17	Victory Parade 1945
+165	[related]	scenes 18	Post-war Europe
+166	[subject]	scenes 19	Doctors
+167	[related]	scenes 20	Moscow 1953 history
+168	[related]	scenes 21	Khrushchev era beginnings
+169	[subject]	scenes 1	German
+170	[subject]	scenes 1,2,14,16,17	Soviet
+171	[subject]	scenes 3	19th century Gori
+172	[subject]	scenes 4	Georgian
+173	[subject]	scenes 5	Bolshevik bank robbery
+174	[subject]	scenes 6	Russian revolutionaries
+175	[subject]	scenes 7	1917 revolution Russia
+176	[subject]	scenes 8	Soviet bureaucracy
+177	[subject]	scenes 9	Soviet party congress
+178	[subject]	scenes 10	Soviet bureaucracy 1928
+179	[subject]	scenes 11	Collectivization Soviet Union
+180	[subject]	scenes 12	Five Year Plan USSR
+181	[subject]	scenes 13	Party
+182	[subject]	scenes 14	Gulag
+183	[subject]	scenes 15	Eastern front 1941
+184	[subject]	scenes 16	Red Army mobilization
+185	[subject]	scenes 17	Berlin
+186	[subject]	scenes 18	Cold War beginning
+187	[subject]	scenes 19	Stalin residence
+188	[subject]	scenes 19,20	Kuntsevo dacha
+189	[subject]	scenes 21	Red Square funeral
+190	[subject]	scenes 1,2	Joseph Stalin 1941
+191	[subject]	scenes 2	Stalin office Moscow
+192	[subject]	scenes 3,4	Georgia
+193	[subject]	scenes 4	Tiflis 1900s
+194	[subject]	scenes 5	Tiflis robbery 1907
+195	[subject]	scenes 6	St. Petersburg history
+196	[subject]	scenes 7	Fall of Romanov dynasty
+197	[subject]	scenes 2,8	To
+198	[subject]	scenes 9	Trotsky 1920s
+199	[subject]	scenes 10	Communist party Moscow
+200	[subject]	scenes 11	Soviet countryside
+201	[subject]	scenes 12	Soviet factory 1930s
+202	[subject]	scenes 13	Stalin purges court
+203	[subject]	scenes 14	Gulag prisoners
+204	[subject]	scenes 15	Red Army retreat 1941
+205	[subject]	scenes 16	Stalin wartime Moscow
+206	[subject]	scenes 17	Victory Day Moscow 1945
+207	[subject]	scenes 15,18	Eastern Europe
+208	[subject]	scenes 1,2,8,9,10,13,16,18,19,20,21	Moscow
+209	[subject]	scenes 20	Death of Stalin
+210	[subject]	scenes 4,10,13,15,16,21	It
+211	[related]	scenes 1	Moscow historic
+212	[subject]	scenes 2	Kremlin interior
+213	[subject]	scenes 3	Georgian seminary
+214	[subject]	scenes 4	Tiflis
+215	[subject]	scenes 5	European
+216	[subject]	scenes 6	Siberia
+217	[subject]	scenes 7	Petrograd
+218	[subject]	scenes 8	Stalin 1922
+219	[subject]	scenes 9	Zinoviev
+220	[subject]	scenes 1,8,9,10,12,17,18	Soviet Union
+221	[subject]	scenes 11	Stalin Soviet countryside
+222	[subject]	scenes 12	Stalin Soviet Union
+223	[subject]	scenes 13	Show
+224	[subject]	scenes 14	Soviet camps 1938
+225	[subject]	scenes 15	West
+226	[subject]	scenes 13,16	USSR
+227	[subject]	scenes 17	Fall of Berlin 1945
+228	[subject]	scenes 18	Soviet Eastern Europe
+229	[subject]	scenes 19,20	Stalin Kuntsevo Dacha, Moscow
+230	[subject]	scenes 20	Soviet announcement 1953
+231	[subject]	scenes 21	Moscow funeral 1953
+232	[subject]	scenes 1	Battle of Moscow
+233	[subject]	scenes 2	Moscow wartime
+234	[subject]	scenes 3	God
+235	[subject]	scenes 4	Stalin Tiflis, Georgia
+236	[subject]	scenes 5	Tsar
+237	[subject]	scenes 6	St. Petersburg
+238	[subject]	scenes 7	Russia
+239	[subject]	scenes 1,8,9,10,18	Stalin Moscow, Soviet Union
+240	[subject]	scenes 9	Leon Trotsky speaking at a podium 1924
+241	[subject]	scenes 10	Soviet party officials in meeting 1928
+242	[subject]	scenes 11	Soviet collective farm peasants 1929
+243	[subject]	scenes 12	Soviet industrial factory construction 1930
+244	[subject]	scenes 13	Old
+245	[subject]	scenes 14	Gulag Labor Camps
+246	[subject]	scenes 15	Poland
+247	[subject]	scenes 13,16	Stalin Moscow, USSR
+248	[subject]	scenes 17	Victory
+249	[subject]	scenes 18	Iron Curtain
+250	[subject]	scenes 19	Stalin Kuntsevo Dacha exterior 1950
+251	[subject]	scenes 20	On March 1953
+252	[subject]	scenes 21	Red Square
+253	[subject]	scenes 1	Inside
+254	[subject]	scenes 2	The Kremlin
+255	[subject]	scenes 3	Stalin Gori, Georgia
+256	[subject]	scenes 4	Georgian revolutionary underground 1900
+257	[subject]	scenes 5	Caucasus Region
+258	[subject]	scenes 6	Stalin Siberia / St. Petersburg
+259	[subject]	scenes 7	Stalin Petrograd, Russia
+260	[subject]	scenes 8	Stalin sitting at desk with documents 1922
+261	[subject]	scenes 9	Stalin 1924
+262	[subject]	scenes 10	If 1928
+263	[subject]	scenes 11	He 1929
+264	[subject]	scenes 12	Millions 1930
+265	[subject]	scenes 13	Stalin show trials 1936
+266	[subject]	scenes 14	Stalin Gulag Labor Camps
+267	[subject]	scenes 15	Baltic
+268	[subject]	scenes 16	Stalin wartime leadership propaganda 1941
+269	[subject]	scenes 15,17	Germany
+270	[subject]	scenes 18	Cold War
+271	[subject]	scenes 19	He 1950
+272	[subject]	scenes 21	Stalin Red Square, Moscow
+273	[subject]	scenes 1	Red Army 1941
+274	[subject]	scenes 2	Stalin The Kremlin, Moscow
+275	[subject]	scenes 3	Gori Georgia 19th century street 1878
+276	[subject]	scenes 4	He 1900
+277	[subject]	scenes 5	Stalin Caucasus Region
+278	[subject]	scenes 6	Bolshevik party meeting 1910s 1913
+279	[subject]	scenes 7	Russian revolution 1917 crowds 1917
+280	[subject]	scenes 13	Stalin 1936
+281	[subject]	scenes 14	Soviet Gulag forced labor 1937
+282	[subject]	scenes 15	Stalin Eastern Europe
+283	[subject]	scenes 16	Survival 1941
+284	[subject]	scenes 17	Stalin Berlin, Germany
+285	[subject]	scenes 18	Soviet Eastern Bloc map animation 1945
+286	[subject]	scenes 21	Stalin funeral procession Moscow 1953
+287	[subject]	scenes 1	Kremlin
+288	[subject]	scenes 2	He 1941
+289	[subject]	scenes 3	Ioseb Jughashvili 1878
+290	[subject]	scenes 5	Tsarist era police Russian empire 1906
+291	[subject]	scenes 6	While 1913
+292	[subject]	scenes 7	Romanov 1917
+293	[subject]	scenes 14	As 1937
+294	[subject]	scenes 15	Nazi invasion of Soviet Union 1939
+295	[subject]	scenes 17	Red Army victory parade Moscow 1945
+296	[subject]	scenes 18	Europe 1945
+297	[subject]	scenes 21	Thousands 1953
+298	[subject]	scenes 1	Moscow winter 1941
+299	[subject]	scenes 5	Bolsheviks 1906
+300	[subject]	scenes 15	Stalin 1939
+301	[subject]	scenes 17	Red Army 1945
+302	[subject]	scenes 1	Soviet defense 1941
+303	[subject]	scenes 1	1941 German invasion of Soviet Union 1941
+304	[subject]	scenes 1	It's October 1941
+305	[last_resort]	scenes 1,8,9,10,18	Moscow, Soviet Union streets
+306	[last_resort]	scenes 2	The Kremlin, Moscow streets
+307	[last_resort]	scenes 3	Gori, Georgia streets
+308	[last_resort]	scenes 4	Tiflis, Georgia streets
+309	[last_resort]	scenes 5	Caucasus Region streets
+310	[last_resort]	scenes 6	Siberia / St. Petersburg streets
+311	[last_resort]	scenes 7	Petrograd, Russia streets
+312	[last_resort]	scenes 1,8,9,10,18	Moscow, Soviet Union landscape
+313	[last_resort]	scenes 11	Soviet countryside streets
+314	[last_resort]	scenes 12	Soviet Union streets
+315	[last_resort]	scenes 13,16	Moscow, USSR streets
+316	[last_resort]	scenes 14	Gulag Labor Camps streets
+317	[last_resort]	scenes 15	Eastern Europe streets
+318	[last_resort]	scenes 13,16	Moscow, USSR landscape
+319	[last_resort]	scenes 17	Berlin, Germany streets
+320	[last_resort]	scenes 19,20	Kuntsevo Dacha, Moscow streets
+321	[last_resort]	scenes 19,20	Kuntsevo Dacha, Moscow landscape
+322	[last_resort]	scenes 21	Red Square, Moscow streets
+323	[last_resort]	scenes 2	The Kremlin, Moscow landscape
+324	[last_resort]	scenes 3	Gori, Georgia landscape
+325	[last_resort]	scenes 4	Tiflis, Georgia landscape
+326	[last_resort]	scenes 5	Caucasus Region landscape
+327	[last_resort]	scenes 6	Siberia / St. Petersburg landscape
+328	[last_resort]	scenes 7	Petrograd, Russia landscape
+329	[last_resort]	scenes 11	Soviet countryside landscape
+330	[last_resort]	scenes 12	Soviet Union landscape
+331	[last_resort]	scenes 14	Gulag Labor Camps landscape
+332	[last_resort]	scenes 15	Eastern Europe landscape
+333	[last_resort]	scenes 17	Berlin, Germany landscape
+334	[last_resort]	scenes 21	Red Square, Moscow landscape

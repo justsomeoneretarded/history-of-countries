@@ -1,0 +1,16 @@
+{
+  "title": "The History of Menelik II",
+  "brief": "Tell a gripping, original life story of Ethiopia's Menelik II: captivity and escape, competing ambitions during unification, Taytu's role, the treaty dispute with Italy, Adwa, expansion and its human costs, and succession. Build the story around documented choices and consequences, with dry wit where appropriate and a sober ending. Use broad related historical footage and whole photos, discreet dates and no animation.",
+  "minutes": 8.75,
+  "voice": "Orus",
+  "youtube": true,
+  "youtube_urls": [],
+  "phase": "full",
+  "review_cut": false,
+  "editorial_draft": null,
+  "visual_mode": "footage_first",
+  "youtube_review_limit": 16,
+  "retain_reviewed_media": true,
+  "broaden_sources": false,
+  "purpose": "Fresh full-episode validation from a title and short brief. Test generic short queries, genuine dynamically derived aliases, shot-level first-source observations, stronger original writing and automatic finished-film refinement. No inherited footage, manual search terms, source IDs, scene orders or topic-specific production rules."
+}
