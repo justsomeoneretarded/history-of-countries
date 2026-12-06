@@ -36,3 +36,11 @@ def test_query_planner_changes_do_not_discard_completed_source_observations():
     fresh,retry,reviewed=youtube.research_queue(metadata,previous,script())
     assert [row["id"] for row in fresh]==["fresh"]
     assert [row["id"] for row in retry]==["failed"] and reviewed=={"done"}
+
+def test_semantic_triage_adds_valid_passages_without_erasing_query_associations(tmp_path):
+    story=script();story["scenes"].append({**story["scenes"][0],"scene_id":2})
+    class API:
+        def text(self,*args,**kwargs):
+            return {"candidates":[{"source_id":"0","scene_ids":["2"],"reason":"Useful for this additional passage"}]}
+    rows,note=triage.shortlist(API(),sources(),story,tmp_path,4)
+    assert set(next(row for row in rows if row["id"]=="0")["query_scene_ids"])=={"1","2"}

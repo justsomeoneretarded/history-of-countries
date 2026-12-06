@@ -50,7 +50,7 @@ When several clips can illustrate a passage, rank their relationship in this ord
 3. Related context.
 4. General scenery.
 
-Ranking is comparative: a lower-ranked useful clip remains available. Motion alone does not outrank useful content: prefer a related historical picture over an unrelated presenter, fictional scene, conspiracy graphic or source-only title card. Prefer clean related alternatives to conspicuous stock previews when available; broad footage remains usable. Gemini chooses pictures and footage for each passage. The editor follows those picture choices and reserves finite footage for intended later uses. It advances through source frames without looping and uses whole images when footage runs out.
+Ranking is comparative: a lower-ranked useful clip remains available. Motion alone does not outrank useful content: prefer a related historical picture over an unrelated presenter, fictional scene, conspiracy graphic or source-only title card. Prefer clean related alternatives to conspicuous stock previews when available; broad footage remains usable. Gemini chooses pictures and footage for each passage. In the normal footage-first mode, the editor keeps brief image anchors, then uses available reviewed or otherwise related footage ahead of repeated stills. Deliberate director overrides and planned visual mode can preserve exact picture choices. Source frames advance without looping; finite clips give way to other footage and then whole images.
 
 Shorter playable previews remain useful when a search-duration estimate is too long. The actual viewed and acquired frame ranges are recorded. Footage coverage measures time occupied by source video files, including any stills or titles inside them.
 
@@ -70,11 +70,11 @@ Visual changes usually follow spoken phrases every 3–6 seconds. Images stay wh
 
 ## GitHub Actions and API limits
 
-Search defaults allow up to 400 queries with eight results each. Candidate metadata comes from search results and saved records; the pipeline does not make hundreds of player-access checks. Gemini metadata ranking uses bounded batches. Source review budgets allow up to 64 YouTube sources and 24 direct sources when time and quota permit; each source can supply multiple useful intervals.
+Search defaults allow up to 400 distinct queries with 20 results each and 1,200 candidate metadata records. The planner requests short 2–5-word searches (at most seven words), genuine aliases and broader activity or event terms derived from the current script; it does not pad the list to 400 with repeated suffixes. People and activities precede general scenery. Candidate metadata comes from search results and saved records; the pipeline does not make hundreds of player-access checks. Gemini metadata ranking uses bounded batches, includes uploader identity, and fills unused review slots with broadly related candidates. A soft publisher-diversity preference spreads first reviews without banning repeat sources. Source review budgets allow up to 64 YouTube sources and 24 direct sources when time and quota permit; each source can supply multiple useful intervals.
 
 These are adjustable resource budgets, not footage-quality thresholds or promises of that many successful downloads. Search and download attempts, candidate decisions and actual acquired clips are checkpointed. Network failures, unavailable source files and provider quotas are recorded explicitly.
 
-Gemini requests retain the existing minimum 65-second spacing, bounded retries and quota checkpoints. No paid fallback is used. Actual quotas depend on the Google project and selected model; a daily-quota response preserves completed work for a later resume.
+Gemini requests retain the existing minimum 65-second spacing and quota checkpoints. Optional source-review calls get one bounded 120-second attempt before trying another route or source; normal writing and TTS retain their established retries. New unreviewed sources take priority over failed-source retries, and query-planner changes do not invalidate saved source observations. No paid fallback is used. Actual quotas depend on the Google project and selected model; a daily-quota response preserves completed work for a later resume.
 
 Downloads use Node, yt-dlp, the configured proof-of-origin service, optional cookies and Cloudflare WARP through an HTTP CONNECT proxy. This route supports FFmpeg's selected-range downloads. Live transport checks exercise the production excerpt function. If a YouTube download fails, an available public Archive copy may be tried. Original and acquired source URLs remain recorded. Large transfers retain byte/time ceilings to keep hosted runners bounded. Temporary credentials stay outside exported artifacts.
 
@@ -82,7 +82,7 @@ YouTube access still varies between hosted runners. A successful transport test 
 
 Public searches run without private cookies. Each source download starts in a fresh process with its own session copy; rejected configured sessions also get an actual public download attempt. The [live search-to-download test](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47063472575) acquired 65- and 210-second source windows after public search. This verifies transport plumbing; Gemini source review and the finished edit remain separate stages.
 
-Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS_PER_QUERY`, `YOUTUBE_METADATA_LIMIT`, `YOUTUBE_REVIEW_LIMIT`, `YOUTUBE_MAX_CLIPS`, `YOUTUBE_SEARCH_SECONDS`, `YOUTUBE_TOTAL_SECONDS` and `OPEN_FOOTAGE_REVIEW_LIMIT`. Research jobs allow up to 180 minutes and full production jobs up to 360 minutes, including waits and uploads.
+Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS_PER_QUERY`, `YOUTUBE_METADATA_LIMIT`, `YOUTUBE_REVIEW_LIMIT`, `YOUTUBE_MAX_CLIPS`, `YOUTUBE_SEARCH_SECONDS`, `YOUTUBE_TOTAL_SECONDS` and `OPEN_FOOTAGE_REVIEW_LIMIT`. YouTube discovery allows 120 minutes, research jobs up to 180 minutes and full production jobs up to 360 minutes, including waits and uploads. `sourcing.json` reports a 70% editorial footage target as information, never an eligibility or export gate.
 
 ## Verification and completed productions
 
