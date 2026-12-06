@@ -207,6 +207,8 @@ jobs:
         timeout-minutes: 5
         run: bash scripts/warp_proxy.sh
       - name: Write, narrate and edit the video
+        # Leave time for evidence and checkpoint uploads before the job deadline.
+        timeout-minutes: 315
         env:
           GEMINI_API_KEY: ${{ secrets.gemini_api_key }}
         run: python -m history_of_countries.runner --request work/input.json
