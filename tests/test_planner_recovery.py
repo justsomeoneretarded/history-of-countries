@@ -48,7 +48,8 @@ def test_a_local_fallback_cache_does_not_prevent_a_later_gemini_attempt(tmp_path
     api=WorkingAPI()
     rows,board=planning.make(api,script,speech,media,tmp_path)
     assert api.calls==1 and board["mode"].startswith("Gemini")
-    assert {row["asset_id"] for row in rows}=={"photo"}
+    assert {row["asset_id"] for row in rows}=={"photo","army"}
+    assert sum(row["frames"] for row in rows if row["asset_id"]=="army")<=12*30
 
 
 def test_local_order_uses_visible_subjects_instead_of_generic_video_bonus():

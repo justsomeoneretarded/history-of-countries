@@ -232,11 +232,14 @@ def test_native_whole_download_fallback_cuts_approved_interval_and_reuses_source
     assert read_json(a.with_suffix(".acquisition.json"))["method"]=="native_whole_download_then_local_cut"
 
 
-def test_historical_place_aliases_survive_foreign_language_discovery():
-    info={"title":"Axum churches walking tour 2024","description":"Abyssinia monuments"}
-    passage=scene(asset_search_term="Aksum churches monuments",location="Aksum")
+def test_foreign_language_queries_keep_source_associations_without_a_fixed_alias_dictionary():
+    info={"id":"camera","title":"Marovija workers","query_scene_ids":["1"]}
+    passage=scene(asset_search_term="Marova industry",location="Marova")
     assert youtube.related(info,passage)
-    assert search.words("Adoua Adowa Adwa")=={"adwa"}
+    selected=search.fair_shortlist([info],{"title":"Marova","scenes":[passage]},1)
+    assert selected[0]["id"]=="camera"
+    assert search.words("Máróva")=={"marova"}
+    assert search.words("Марова")=={"марова"}
 
 
 def test_camera_asset_ranks_above_keyword_stuffed_explainers_and_music():

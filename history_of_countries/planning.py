@@ -391,6 +391,12 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                 for aid,available in videos:
                     if static_backdrop(records[aid]):continue
                     if respect_choices and aid not in preferred:continue
+                    if not respect_choices and aid not in preferred:
+                        # Unknown library entries stay available as fallbacks; a
+                        # declared broad relationship or visible overlap earns priority.
+                        rank=relation_rank(records[aid],scene,cue)
+                        declared=records[aid].get("inspection",{}).get("relation")
+                        if declared not in {"exact_event","same_subject","related_context","general_context"} and not (rank[1] or rank[2]):continue
                     spare=max(0,available-reserved.get(aid,0)) if respect_choices else available
                     if spare>0:moving.append((aid,spare))
                 prefer_motion=motion_first and moving and not respect_choices and (

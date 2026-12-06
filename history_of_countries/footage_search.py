@@ -1,5 +1,6 @@
 """Scene-led discovery budgets and temporal context, independent of downloading."""
 from dataclasses import dataclass
+from pathlib import Path
 import os
 import re
 import unicodedata
@@ -14,7 +15,7 @@ GENERIC = {
 }
 PLACE_WORDS = {"church","churches","temple","palace","castle","castles","ruins","stelae","obelisk",
                "monument","cathedral","mosque","harbor","harbour","port","market","museum","artifact",
-               "artefact","coin","coins","manuscript","architecture","lalibela","aksum","axum","gondar"}
+               "artefact","coin","coins","manuscript","architecture"}
 EVENT_WORDS = {"war","battle","invasion","famine","terror","massacre","revolution","bombing","occupation"}
 
 @dataclass(frozen=True)
@@ -60,13 +61,10 @@ STOPWORDS = {
 }
 
 def words(text):
-    folded=unicodedata.normalize("NFKD",str(text)).encode("ascii","ignore").decode().casefold()
-    aliases={"axum":"aksum","adowa":"adwa","adoua":"adwa","adua":"adwa","gonder":"gondar",
-             "abyssinia":"ethiopia","abissinia":"ethiopia","ethiopie":"ethiopia","ethiopian":"ethiopia",
-             "taitu":"taytu","betoul":"betul","ucciali":"wuchale","uccialli":"wuchale","castles":"castle","churches":"church",
-             "coins":"coin","monuments":"monument","manuscripts":"manuscript","obelisks":"obelisk",
-             "fasilides":"fasil","fasiladas":"fasil"}
-    return {aliases.get(token,token) for token in re.findall(r"[a-z]{3,}",folded) if token not in STOPWORDS}
+    folded="".join(c for c in unicodedata.normalize("NFKD",str(text)) if not unicodedata.combining(c)).casefold()
+    plurals={"castles":"castle","churches":"church","coins":"coin","monuments":"monument",
+             "manuscripts":"manuscript","obelisks":"obelisk"}
+    return {plurals.get(token,token) for token in re.findall(r"[^\W\d_]{3,}",folded) if token not in STOPWORDS}
 
 def country(title):
     return re.sub(r"^(?:the\s+)?(?:entire\s+)?history\s+of\s+","",title,flags=re.I).split(":")[0].strip()
@@ -111,7 +109,7 @@ def context(info,scene,title=""):
     labels=words(scene.get("asset_search_term",""))
     surviving=bool((labels&PLACE_WORDS) and overlap)
     explicitly_modern=bool(re.search(r"\b(?:4k|8k|walking|walkthrough|tour|travel|drone|visit|today|present.day)\b",text,re.I))
-    location=words(scene.get("location",""))-words(country(title))-{"ethiopia","ethiopian","japan","japanese","country","highlands","highland","terrain"}
+    location=words(scene.get("location",""))-words(country(title))-{"country","highlands","highland","terrain"}
     if location&tokens and explicitly_modern:surviving=True
     depicted=dated_event_evidence(info)
     label=scene.get("date_label","")
