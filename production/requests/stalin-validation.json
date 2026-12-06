@@ -11,6 +11,11 @@
   "visual_mode": "footage_first",
   "youtube_review_limit": 64,
   "retain_reviewed_media": true,
-  "broaden_sources": true,
-  "purpose": "Fresh end-to-end validation of generic short search families, genuine topic aliases, broader related activity, publisher diversity and normal footage-first selection. No inherited script, clip IDs, saved shot orders or topic-specific search rules."
+  "broaden_sources": false,
+  "purpose": "Refine the completed Stalin film with generic clear-camera preferences and automatic finished-frame appearance notes. Reuse the accepted story, whole-episode Orus audio and exact retained source library. No source discovery, source reinspection, new TTS, hardcoded clip IDs or fixed scene orders.",
+  "resume_run": "47696206302",
+  "resume_repository": "justsomeoneretarded/history-of-countries",
+  "resume_artifact": "countries-checkpoint",
+  "reuse_catalogue": true,
+  "refresh_footage": false
 }
