@@ -5,6 +5,42 @@ from history_of_countries.core import read_json,save_json,key
 from history_of_countries.listening import review
 from history_of_countries.media_api import MediaAPI
 
+def compare_edits(script,speech,catalogue,storyboard,timeline):
+    """Hold sources, speech and model orders constant; change only compilation."""
+    from history_of_countries import planning,sourcing
+    orders=planning.validate_order(storyboard,script,catalogue)
+    metrics={}
+    for label,locked in (("preserve_all_picture_choices",True),("normal_footage_first",False)):
+        rows=planning.shots(script,speech,catalogue,orders,
+            prefer_planned=storyboard.get("mode","").startswith("Gemini"),
+            motion_first=True,respect_choices=locked)
+        report=sourcing.assess(script,catalogue,rows,required=False)
+        metrics[label]={k:report[k] for k in ("duration_seconds","moving_footage_seconds",
+            "moving_footage_fraction","youtube_footage_seconds","unique_visual_families",
+            "scenes_without_footage","long_unchanged_images")}
+        metrics[label]["shot_count"]=len(rows)
+    assert abs(metrics["preserve_all_picture_choices"]["duration_seconds"]-
+               metrics["normal_footage_first"]["duration_seconds"])<.001
+    actual=sourcing.assess(script,catalogue,timeline,required=False)
+    fields=("duration_seconds","moving_footage_seconds","moving_footage_fraction",
+            "youtube_footage_seconds","unique_visual_families","scenes_without_footage")
+    records={asset["id"]:asset for asset in catalogue["assets"]}
+    publishers={};sources={}
+    for row in timeline:
+        asset=records[row["asset_id"]]
+        if asset.get("medium") not in planning.VIDEO:continue
+        seconds=max(0,row["global_end"]-row["global_start"]-float(row.get("outro_hold_seconds",0)))
+        publisher=str(asset.get("creator") or "Unknown")
+        source=asset.get("original_source_url") or asset.get("source_url") or asset["id"]
+        publishers[publisher]=publishers.get(publisher,0)+seconds
+        sources[source]=sources.get(source,0)+seconds
+    return {"scope":"Same saved catalogue, narration, scene orders and current compiler. Only respect_choices changes. No source reinspection or regenerated media.",
+            "comparisons":metrics,"actual_finished_timeline":{k:actual[k] for k in fields},
+            "difference_percentage_points":round(100*(metrics["normal_footage_first"]["moving_footage_fraction"]-
+                metrics["preserve_all_picture_choices"]["moving_footage_fraction"]),3),
+            "publishers_by_screen_seconds":dict(sorted(((k,round(v,3)) for k,v in publishers.items()),key=lambda x:-x[1])),
+            "source_videos_used":len(sources)}
+
 def main():
     event=read_json(os.environ["GITHUB_EVENT_PATH"])
     if os.environ["GITHUB_EVENT_NAME"]=="workflow_dispatch":
@@ -27,6 +63,11 @@ def main():
     print("COUNTRIES_SOURCE_METADATA "+json.dumps(metadata,ensure_ascii=False),flush=True)
     source=root/"video";movie=source/"final.mp4"
     if not movie.exists():movie=source/"review.mp4"
+    checkpoint=root/"checkpoint"
+    comparison=compare_edits(read_json(source/"script.json"),read_json(checkpoint/"speech/speech.json"),
+        catalogue,read_json(source/"storyboard.json"),read_json(source/"timeline.json"))
+    save_json(output/"edit-comparison.json",comparison)
+    print("COUNTRIES_EDIT_COMPARISON "+json.dumps(comparison,ensure_ascii=False),flush=True)
     selection=read_json(source/"narrator-selection.json")
     speech={"voice":selection["selected"],"fingerprint":key(ident,selection)}
     script=read_json(source/"script.json")
