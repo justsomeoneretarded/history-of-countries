@@ -287,7 +287,7 @@ def run(request,work,output):
     os.environ["OPEN_FOOTAGE_ALWAYS_RESEARCH"]=str(request.get("broaden_sources",False)).lower()
     work.mkdir(parents=True,exist_ok=True);output.mkdir(parents=True,exist_ok=True)
     os.environ.setdefault("GEMINI_SCHEMA_MODE","prompt")
-    os.environ.setdefault("GEMINI_MODEL",os.getenv("GEMINI_WRITER_MODEL","gemini-3.1-flash-lite"))
+    os.environ.setdefault("GEMINI_MODEL",os.getenv("GEMINI_WRITER_MODEL","gemini-3.6-flash"))
     os.environ.setdefault("GEMINI_TTS_MODEL","gemini-3.8-flash-tts")
     os.environ.setdefault("GEMINI_PACKAGE_MODEL","gemini-3.5-flash-lite")
     os.environ.setdefault("GEMINI_INPUT_TOKEN_BUDGET","40000")

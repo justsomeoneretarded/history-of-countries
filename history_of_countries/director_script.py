@@ -641,6 +641,11 @@ def write(api, title, brief, minutes, evidence, directory):
             "The whole-film question and payoff are continuity context. Write only this_chapter. "
             "Opening instructions apply ONLY to Hook. In later chapters continue naturally, never repeat the opening or recap earlier chapters. "
             "Do not resolve later chapters early. End on this chapter's transition. Keep source_ids metadata and date labels. "
+            "Use documented choices, obstacles and concrete consequences. Do not invent private feelings, thoughts, sounds or dialogue. "
+            "Prefer a specific action, institution, resource or setback over a maxim about power, fear or survival. "
+            "Avoid chessboard, gears and machine metaphors; do not end each passage with an abstract slogan. "
+            "Do not add a false contrast such as 'not ideology, only loyalty' when motives were mixed. "
+            "Keep spoken phrasing relaxed and connected. Avoid stacks of dramatic adjectives and repetitive sentence openings. "
             "No extra review, commentary, stage directions or chapter announcements in narration."
         )
         payload = {"title": title, "brief": brief,

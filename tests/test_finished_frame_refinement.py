@@ -1,0 +1,91 @@
+"""Prefer clear pictures while preserving broad footage availability and accepted speech."""
+import json
+from pathlib import Path
+from history_of_countries import frame_review,planning
+from history_of_countries.core import ffmpeg,read_json,save_json
+from history_of_countries.footage_policy import preferred_motion
+from scripts import refine_episode
+
+def passage():
+    return {"scene_id":1,"chapter":"Roots","date_label":"1900",
+            "narration":"The workers built a new factory."}
+
+def library():
+    return {"assets":[
+        {"id":"photo","medium":"photo","subject":"The factory workers"},
+        {"id":"host","medium":"video","subject":"A host presenting the factory documentary",
+         "footage_presentation":"Host-presented documentary","duration_seconds":30},
+        {"id":"workers","medium":"video","subject":"Workers inside the factory",
+         "duration_seconds":12,"inspection":{"relation":"related_context"}}],
+        "scenes":{"1":["photo","host","workers"]}}
+
+def test_motion_does_not_force_a_source_presenter_over_available_related_camera_footage():
+    media=library()
+    rows=planning.shots({"title":"A factory","scenes":[passage()]},
+        {"scenes":[{"scene_id":1,"duration":12}]},media,{"1":["photo","host","host"]},
+        prefer_planned=True,motion_first=True)
+    assert {row["asset_id"] for row in rows}=={"photo","workers"}
+    assert {asset["id"] for asset in media["assets"]}=={"photo","host","workers"}
+    assert sum(row["frames"] for row in rows)==360
+
+def test_an_actual_subject_interview_remains_preferred_motion_and_weak_footage_is_a_last_fallback():
+    assert preferred_motion({"subject":"The company founder speaking in an interview","medium":"video"})
+    media=library();media["assets"]=[media["assets"][1]];media["scenes"]={"1":["host"]}
+    rows=planning.shots({"scenes":[passage()]},{"scenes":[{"scene_id":1,"duration":8}]},
+        media,{"1":["host"]},prefer_planned=True,motion_first=True)
+    assert {row["asset_id"] for row in rows}=={"host"} and sum(row["frames"] for row in rows)==240
+
+def test_finished_frame_notes_preserve_every_source_and_demote_only_comparatively():
+    media=library()
+    report={"notes":[{"asset_id":"host","visible_subject":"A modern documentary host",
+        "role":"presenter","issue":"The host displaces useful pictures of the workers."}]}
+    updated,changed=frame_review.apply_notes(media,report)
+    assert changed==["host"] and [a["id"] for a in updated["assets"]]==[a["id"] for a in media["assets"]]
+    assert "finished_frame_review" not in media["assets"][1]
+    assert not preferred_motion(updated["assets"][1]) and preferred_motion(updated["assets"][2])
+
+def test_finished_film_review_maps_only_supplied_shots_and_caches_the_same_export(tmp_path):
+    movie=tmp_path/"movie.mp4"
+    ffmpeg("-f","lavfi","-i","testsrc2=size=320x180:rate=5","-t","8","-an","-c:v","libx264",movie)
+    media=library();timeline=[
+        {"asset_id":"photo","scene_id":1,"global_start":0,"global_end":4},
+        {"asset_id":"host","scene_id":1,"global_start":4,"global_end":8}]
+    class API:
+        calls=0
+        def request(self,model,endpoint,body,kind):
+            self.calls+=1
+            assert model=="gemini-3.6-flash"
+            raw={"notes":[{"shot_id":"Q002","visible_subject":"A source presenter",
+                    "role":"presenter","issue":"Prefer the subject's actual activity."},
+                  {"shot_id":"invented","visible_subject":"A claim","role":"unrelated","issue":"Invalid ID"}]}
+            return {"candidates":[{"content":{"parts":[{"text":json.dumps(raw)}]}}]}
+    api=API();story={"title":"A factory","scenes":[passage()]}
+    report=frame_review.review(api,movie,story,timeline,media,tmp_path)
+    assert report["assessed"] and report["sample_count"]==2
+    assert len(report["notes"])==1 and report["notes"][0]["asset_id"]=="host"
+    assert report["notes"][0]["seconds"]==6
+    assert frame_review.review(api,movie,story,timeline,media,tmp_path)==report and api.calls==1
+
+def test_refinement_reuses_saved_speech_and_sources_without_running_the_pipeline_again(tmp_path,monkeypatch):
+    work=tmp_path/"work";output=tmp_path/"output";output.mkdir()
+    (output/"final.mp4").write_bytes(b"saved playable export")
+    story={"title":"A factory","scenes":[passage()]};speech={"voice":"Orus","scenes":[{"scene_id":1,"duration":12}]}
+    save_json(work/"script.json",story);save_json(work/"speech/speech.json",speech)
+    save_json(work/"media/media.json",library())
+    save_json(output/"timeline.json",[{"asset_id":"host","scene_id":1,"global_start":0,"global_end":12}])
+    calls=[]
+    def review(*args,**kwargs):
+        index=kwargs["pass_index"]
+        return {"assessed":True,"sample_count":1,"errors":[],"notes":[] if index else [
+            {"asset_id":"host","visible_subject":"A modern presenter","role":"presenter","issue":"Shows a host rather than workers."}]}
+    def render(script,accepted,catalogue,*args,**kwargs):
+        assert accepted==speech and script==story
+        assert len(catalogue["assets"])==3
+        calls.append("render")
+    def forbidden(*args,**kwargs):raise AssertionError("Writing, source discovery and TTS must not run again")
+    monkeypatch.setattr(frame_review,"review",review)
+    monkeypatch.setattr(refine_episode.runner,"render",render)
+    monkeypatch.setattr(refine_episode.runner,"run",forbidden)
+    result=refine_episode.refine({"phase":"full"},work,output,api=object(),passes=1)
+    assert calls==["render"] and result["remaining_notes"]==0
+    assert read_json(work/"speech/speech.json")==speech

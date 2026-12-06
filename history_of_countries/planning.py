@@ -5,7 +5,7 @@ import json
 import os
 import re
 from .core import PipelineError,key,read_json,save_json
-from .footage_policy import relation_rank,static_backdrop
+from .footage_policy import relation_rank,static_backdrop,preferred_motion
 
 VIDEO={"video","archival_video","modern_documentary_video"}
 
@@ -114,7 +114,7 @@ def _local_order(script,media,speech):
                 labels=_order_words(label)
                 value=3*len(wanted&labels)+len(context&labels)+2*len(topic&labels)
                 if military and labels&physical:value+=5
-                if asset.get("medium") in VIDEO:value+=1
+                if asset.get("medium") in VIDEO:value+=1 if preferred_motion(asset) else -8
                 if static_backdrop(asset):value-=3
                 if asset.get("derived_from_video"):value-=1
                 if asset.get("height"):
@@ -144,7 +144,7 @@ def compact_media(asset):
          "width":asset.get("width"),"height":asset.get("height"),"duration_seconds":asset.get("duration_seconds") or asset.get("duration"),
          "source_scene_id":inspection.get("scene_id"),"relationship":inspection.get("relation"),
          "derived_from_video":asset.get("derived_from_video"),"input_method":asset.get("inspection_mode"),
-         "editorial_observation":asset.get("editorial_observation"),"creator":asset.get("creator"),
+         "editorial_observation":asset.get("editorial_observation"),"finished_frame_review":asset.get("finished_frame_review"),"creator":asset.get("creator"),
          "presentation":inspection.get("presentation") or asset.get("footage_presentation")}
     title=str(asset.get("title",""))
     if title and title!=asset.get("subject"):row["title"]=title[:120]
@@ -190,7 +190,7 @@ def planning_batches(payload,max_characters,max_scenes=4):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v23-broad-motion-before-stills",script,[s["duration"] for s in speech["scenes"]],
+    fingerprint=key("simple-order-v24-clear-camera-preferences",script,[s["duration"] for s in speech["scenes"]],
       [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection","editorial_observation")} for a in media["assets"]],media["scenes"],media.get("visual_mode","footage_first"))
     path=directory/"storyboard.json";previous=None
     if path.exists():
@@ -249,7 +249,7 @@ def make(api,script,speech,media,directory):
                 answer=completed.get(str(index))
                 if answer is None:
                     answer=api.text(instruction,batch,schema,max_output=14000,
-                        model=os.getenv("GEMINI_PLANNER_MODEL","gemini-3.5-flash-lite"))
+                        model=os.getenv("GEMINI_PLANNER_MODEL","gemini-3.6-flash"))
                 if not isinstance(answer,dict) or not isinstance(answer.get("scenes"),list) or not answer["scenes"]:
                     answer=api.text(instruction+" Return scene data, not the schema. Include every supplied passage.",
                         batch,schema,max_output=14000,model=os.getenv("GEMINI_PLANNER_MODEL","gemini-3.5-flash-lite"),schema_mode="native")
@@ -337,6 +337,7 @@ def _fallback_still(options,records,scene,cue,exposure,previous_asset):
         asset=records[aid];label=str(asset.get("subject",""))+" "+" ".join(asset.get("tags",[]))
         if asset.get("provider")=="Wikimedia Commons":label+=" "+str(asset.get("context",""))
         terms=_order_words(label);value=3*len(wanted&terms)+len(context&terms)
+        if asset.get("finished_frame_review",{}).get("roles") and not preferred_motion(asset):value-=8
         family=asset.get("derived_from_video") or aid;used=exposure.get(family,0)
         value-=min(max(0,value)*.35,2*used)
         return (value,int(family!=previous_family),-used)
@@ -389,7 +390,7 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     planned_still=next((aid for aid in options if records[aid].get("medium") not in VIDEO),None)
                 moving=[]
                 for aid,available in videos:
-                    if static_backdrop(records[aid]):continue
+                    if not preferred_motion(records[aid]):continue
                     if respect_choices and aid not in preferred:continue
                     if not respect_choices and aid not in preferred:
                         # Unknown library entries stay available as fallbacks; a
@@ -400,10 +401,13 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     spare=max(0,available-reserved.get(aid,0)) if respect_choices else available
                     if spare>0:moving.append((aid,spare))
                 prefer_motion=motion_first and moving and not respect_choices and (
-                    (planned_video is not None and static_backdrop(records[planned_video[0]])) or
+                    (planned_video is not None and not preferred_motion(records[planned_video[0]])) or
                     (planned_video is None and len(image_cues)>=1))
                 if prefer_motion:
                     videos=moving;planned_video=None;planned_still=None
+                if motion_first and not respect_choices and planned_video is not None and not preferred_motion(records[planned_video[0]]) and not moving:
+                    alternative=_fallback_still(options,records,scene,cue,visual_exposure,previous_asset)
+                    if alternative is not None:planned_video=None;planned_still=alternative
                 if (prefer_planned or motion_first) and planned_still is not None and planned_video is None:
                     aid=planned_still;part_end=finish;source_start=0.
                 elif videos:

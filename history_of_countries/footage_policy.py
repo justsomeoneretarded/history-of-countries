@@ -8,13 +8,34 @@ def terms(value):
     return set(re.findall(r"[a-z0-9]{3,}",str(value).casefold()))
 def subject_text(asset):
     # A whole documentary title does not identify every person or object in its shots.
-    return str(asset.get("subject") or asset.get("title") or "")+" "+" ".join((asset.get("tags") or []))
+    observed=asset.get("finished_frame_review",{}).get("visible_subjects",[])
+    label=" ".join(observed) if observed else str(asset.get("subject") or asset.get("title") or "")
+    return label+" "+" ".join((asset.get("tags") or []))
 def topic_overlap(asset,title):
     primary=terms(title)-TOPIC_STOP
     return len(primary&terms(subject_text(asset)))/max(1,len(primary))
 def static_backdrop(asset):
-    description=str(asset.get("subject",""))+" "+str(asset.get("inspection",{}).get("presentation",""))
+    roles=set(asset.get("finished_frame_review",{}).get("roles",[]))
+    if roles&{"graphic","source_text"}:return True
+    if asset.get("inspection",{}).get("presentation_class") in {"source_graphics","static_montage"}:return True
+    description=str(asset.get("subject",""))+" "+str(asset.get("inspection",{}).get("presentation",""))+" "+str(asset.get("footage_presentation",""))
     return bool(re.search(r"static.{0,55}(?:screen|podcast|graphic|image|chart|display)|audio.{0,35}(?:podcast|backdrop)|waveform|\b(?:intertitle|title[ -]?card|slideshow|still[ -]montage)\b|\b(?:animated|animation|cartoon)\b|^(?:a |an )?(?:historical |archival )?(?:map|sketch|portrait|photo(?:graph)?|painting)\b",description,re.I))
+
+def preferred_motion(asset):
+    """A motion preference, never a source-eligibility or licence rule."""
+    roles=set(asset.get("finished_frame_review",{}).get("roles",[]))
+    if roles&{"presenter","graphic","source_text","decorative","unrelated","mixed"}:return False
+    declared=asset.get("inspection",{}).get("presentation_class")
+    if declared in {"modern_presenter","source_graphics","static_montage","mixed_sequence","ambient_backdrop"}:return False
+    if static_backdrop(asset):return False
+    text=" ".join(str(asset.get(k) or "") for k in ("subject","footage_presentation","editorial_observation"))
+    text+=" "+str(asset.get("inspection",{}).get("presentation",""))
+    return not bool(re.search(
+        r"\b(?:host[- ]presented|travel vlog|host speaking|host presenting|presenter speaking|guide presenting|ambient backdrop|historical illustration)\b|"
+        r"\b(?:overlaid with|with).{0,24}(?:map graphics|graphic quote|subtitles|lower third)|"
+        r"\b(?:large|prominent|obtrusive|conspicuous)\s+(?:central\s+)?(?:stock[- ]preview\s+)?(?:watermark|logo|branding)\b",
+        text,re.I))
+
 def relation_rank(asset,scene,cue=""):
     inspection=asset.get("inspection",{});relation=inspection.get("relation")
     if relation not in RELATION:
@@ -24,7 +45,7 @@ def relation_rank(asset,scene,cue=""):
         relation="same_subject" if primary else "related_context"
     elif relation=="related_context" and primary:relation="same_subject"
     # A podcast's static backdrop stays available as a lower-ranked picture.
-    if static_backdrop(asset):relation="general_context"
+    if not preferred_motion(asset):relation="general_context"
     wanted=terms(cue or scene.get("narration",""));visible=terms(subject_text(asset))
     geography={"landscape","scenery","mountain","mountains","highland","highlands","aerial","drone","valley","valleys","skyline","cityscape","streets"}
     activity={"people","person","man","woman","crowd","soldier","soldiers","troops","army","warriors","worker","workers","farmers","interview","speaker","ruins","explosion","eruption"}
