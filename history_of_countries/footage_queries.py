@@ -2,7 +2,7 @@
 import re
 from .core import key,read_json,save_json,PipelineError
 
-VERSION="findable-query-families-v1"
+VERSION="findable-query-families-v2-scenery-last"
 MEDIA_WORDS={"footage","archive","archival","historical","documentary","video","videos","film","films","raw","original","recording","recordings","camera"}
 IMAGE_WORDS={"portrait","portraits","photograph","photographs","photo","photos","painting","paintings","image","images"}
 OPENERS={"The","But","And","His","Her","They","Their","This","That","These","Those","There","Then","When","After","Before","Now","What","Why","Some","One","Two","With","Yet","Instead","Once","Even","Today","During","Without","Most","Despite","For","From","In","At","By"}
@@ -61,31 +61,37 @@ def scenery_queries(scene,title):
     if not place:return []
     return [q for value in (place+" streets",place+" landscape") if (q:=clean_query(value))]
 
+def general_scenery(query):
+    """Search priority only; no candidate or source is rejected."""
+    return bool(re.search(r"\b(?:landscape|landscapes|scenery|geography|geological|skyline|panorama|panoramic|drone|walking tour|walking through|walkthrough|driving tour|city drive|street walk|city tour|travel vlog)\b",query,re.I))
+
 def build_plan(api,script,directory,limits):
     path=directory/"query-plan.json"
     fingerprint=key(VERSION,script,limits.max_queries,limits.results_per_query)
     if path.exists():
         saved=read_json(path)
         if saved.get("fingerprint")==fingerprint:return saved["queries"],saved
-    generated={};aliases={};related={};error=None;topic_aliases=[];canonical=None
+    generated={};aliases={};related={};model_scenery={};error=None;topic_aliases=[];canonical=None
     if api is not None:
         shape={"type":"object","required":["scenes"],"properties":{
             "canonical_subject":{"type":"string"},"topic_aliases":{"type":"array","items":{"type":"string"}},
             "scenes":{"type":"array","items":{"type":"object","required":["scene_id","queries"],"properties":{
                 "scene_id":{"type":"string"},"queries":{"type":"array","items":{"type":"string"}},
                 "aliases":{"type":"array","items":{"type":"string"}},
-                "related_queries":{"type":"array","items":{"type":"string"}}}}}}}
+                "related_queries":{"type":"array","items":{"type":"string"}},
+                "scenery_queries":{"type":"array","items":{"type":"string"}}}}}}}
         try:
             raw=api.text(
                 "Create natural YouTube searches that a person would actually type to find camera footage. "
-                "For each passage provide 8-12 distinct queries, normally 2-5 words and never over 7 words. "
+                "For each passage provide 12-18 distinct subject queries, normally 2-5 words and never over 7 words. "
                 "Each query should name ONE person, event, subject or activity, optionally with a place or year. "
                 "Do not concatenate the script, several people, multiple actions or all locations. "
                 "Do not pad queries by repeatedly adding footage/archive/raw/documentary suffixes. "
                 "Supply genuine historical spellings, alternative names and original-language names in aliases and topic_aliases; do not invent aliases. "
-                "Provide 4-8 related_queries for broader people, institutions, activities and relevant related events when literal footage is scarce. "
+                "Provide 8-12 related_queries for broader people, institutions, activities and relevant related events when literal footage is scarce. "
                 "Related footage may be filmed in another year; include useful associated events or eras rather than forcing the spoken year. "
-                "Prefer people and activity; general scenery is a last resort. "
+                "Use narrative dates to understand the story, never require those to be filming dates. When a passage predates camera recording, seek later camera records of related people, troops, institutions, work, ceremonies and associated conflicts in that region. Do not invent nonexistent footage by attaching the narrated year to every search. Prefer short common upload-title wording over abstract story themes. "
+                "Prefer people and activity. Put broad landscapes, geography, tourism, city walks, driving tours and drone scenery only in scenery_queries, after subject and related activity searches. Named subject locations and objects remain useful; scenery is the last resort. "
                 "Do not request portraits, photographs, paintings, logos or illustrated explainers in these footage searches; images have a separate path. "
                 "The same general method must work for any country, event, person, company or invention. "
                 "No fixed topic templates, licence filters, access screening or exact sentence-match rules. "
@@ -99,7 +105,7 @@ def build_plan(api,script,directory,limits):
             for row in raw.get("scenes",[]):
                 ident=str(row.get("scene_id",""))
                 if ident not in allowed:continue
-                for field,target in (("queries",generated),("aliases",aliases),("related_queries",related)):
+                for field,target in (("queries",generated),("aliases",aliases),("related_queries",related),("scenery_queries",model_scenery)):
                     values=row.get(field,[])
                     if isinstance(values,list):target[ident]=list(dict.fromkeys(q for value in values if (q:=clean_query(value))))[:16]
         except (PipelineError,ValueError,TypeError,AttributeError) as exc:
@@ -110,8 +116,8 @@ def build_plan(api,script,directory,limits):
         # Semantic model queries precede compact deterministic recovery terms.
         groups=[("subject",generated.get(ident,[])),("alias",aliases.get(ident,[])),
                 ("related",related.get(ident,[])),("alias",([canonical] if canonical else [])+topic_aliases),
-                ("subject",local_queries(scene,script["title"]))]
-        queue=[]
+                ("subject",local_queries(scene,script["title"])),("last_resort",model_scenery.get(ident,[]))]
+        queue=[];scenic[ident]=[]
         # Interleave exact subject, aliases and broader action searches early.
         for index in range(max((len(v) for _,v in groups),default=0)):
             for family,values in groups:
@@ -119,9 +125,11 @@ def build_plan(api,script,directory,limits):
                 query=values[index];sig=signature(query)
                 associations.setdefault(sig,[])
                 if ident not in associations[sig]:associations[sig].append(ident)
-                chosen_text.setdefault(sig,query);query_family.setdefault(sig,family)
-                if sig not in queue:queue.append(sig)
-        queues[ident]=queue;scenic[ident]=[]
+                deferred=family=="last_resort" or general_scenery(query)
+                chosen_text.setdefault(sig,query);query_family.setdefault(sig,"last_resort" if deferred else family)
+                target=scenic[ident] if deferred else queue
+                if sig not in target:target.append(sig)
+        queues[ident]=queue
         for query in scenery_queries(scene,script["title"]):
             sig=signature(query);chosen_text.setdefault(sig,query);query_family.setdefault(sig,"last_resort")
             associations.setdefault(sig,[])

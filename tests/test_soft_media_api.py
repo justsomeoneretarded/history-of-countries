@@ -136,3 +136,55 @@ def test_paid_only_gemini4_models_remain_outside_the_free_router(model,tmp_path,
     with pytest.raises(PipelineError,match='Unverified free-tier'):
         api.request(model,'models/test:generateContent',{},'text')
     assert not session.bodies
+
+
+def test_daily_primary_quota_uses_free_gemini_and_remembers_the_actual_provider_day(tmp_path,monkeypatch):
+    from datetime import datetime,timezone
+    monkeypatch.setenv("GEMINI_MEDIA_LEDGER",str(tmp_path/"ledger.json"))
+    now=[datetime(2026,12,7,3,tzinfo=timezone.utc).timestamp()]
+    class DailySession(Session):
+        def __init__(self):super().__init__();self.urls=[];self.primary_attempts=0
+        def post(self,url,**kwargs):
+            self.urls.append(url)
+            response=super().post(url,**kwargs)
+            if "gemini-3.6-flash:" in url:
+                self.primary_attempts+=1
+                if self.primary_attempts==1:
+                    response.status_code=429
+                    response._content=json.dumps({"error":{"message":"PerDay free-tier requests exhausted"}}).encode()
+            return response
+    session=DailySession()
+    def sleep(seconds):now[0]+=seconds
+    api=MediaAPI(tmp_path/"api",session=session,clock=lambda:now[0],sleeper=sleep)
+    body={"contents":[{"parts":[{"text":"Return JSON."},{"inlineData":{"mimeType":"image/jpeg","data":"AA=="}}]}],"generationConfig":{}}
+    result=api.request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",body,"text")
+    assert result["_effective_model"]=="gemini-3.5-flash-lite"
+    assert session.primary_attempts==1 and len(session.urls)==2
+    assert session.bodies[-1]==body
+    api2=MediaAPI(tmp_path/"api",session=session,clock=lambda:now[0],sleeper=sleep)
+    api2.request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",{**body,"new":"uncached"},"text")
+    assert session.primary_attempts==1 and len(session.urls)==3
+    # Midnight Pacific, not midnight UTC, starts the next provider quota day.
+    now[0]=datetime(2026,12,7,8,1,tzinfo=timezone.utc).timestamp()
+    result=api2.request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",{**body,"new":"next day"},"text")
+    assert result["_effective_model"]=="gemini-3.6-flash" and session.primary_attempts==2
+    assert api2.last_model=="gemini-3.6-flash"
+
+
+def test_provider_fallback_never_bypasses_a_local_run_budget(tmp_path,monkeypatch):
+    api,session=gateway(tmp_path,monkeypatch)
+    monkeypatch.setenv("GEMINI_TEXT_REQUEST_BUDGET","1")
+    body={"contents":[{"parts":[{"text":"First request"}]}],"generationConfig":{}}
+    api.request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",body,"text")
+    with pytest.raises(QuotaDeferred) as blocked:
+        api.request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",{**body,"new":1},"text")
+    assert blocked.value.source=="local_budget" and len(session.bodies)==1
+
+
+def test_an_accepted_primary_cache_remains_usable_after_its_daily_quota_is_exhausted(tmp_path,monkeypatch):
+    api,session=gateway(tmp_path,monkeypatch)
+    body={"contents":[{"parts":[{"text":"Saved writing"}]}],"generationConfig":{}}
+    accepted=api.request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",body,"text")
+    api._remember_daily_quota("gemini-3.6-flash")
+    assert api.request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",body,"text")==accepted
+    assert len(session.bodies)==1

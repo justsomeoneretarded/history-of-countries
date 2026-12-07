@@ -61,7 +61,7 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
                 "presentation":asset.get("footage_presentation"),"existing_note":asset.get("editorial_observation")})
         path=root/("sheet-"+str(start//24)+".jpg");sheet.save(path,quality=83)
         sheets.append(path)
-    notes=[];errors=[];allowed={row["shot_id"]:row for row in samples}
+    notes=[];errors=[];models_used=set();allowed={row["shot_id"]:row for row in samples}
     for start in range(0,len(sheets),2):
         selected=sheets[start:start+2];rows=samples[start*24:(start+len(selected))*24]
         payload={"title":script["title"],"shots":rows,
@@ -78,7 +78,9 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
                 raw=api.request(model,"models/"+model+":generateContent",body,"text",schema_mode="native")
                 text="".join(p.get("text","") for p in raw["candidates"][0]["content"]["parts"] if not p.get("thought"))
                 value=json.loads(json_text(text,model))
+                value["_review_model"]=raw.get("_effective_model",model)
                 save_json(batch_cache,value)
+            models_used.add(value.get("_review_model",model))
             for note in value.get("notes",[]):
                 if not isinstance(note,dict) or note.get("shot_id") not in allowed:continue
                 if note.get("role") not in ROLES:continue
@@ -89,7 +91,7 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
                 if visible and issue:notes.append({**sample,"visible_subject":visible,"role":note["role"],"issue":issue})
         except (PipelineError,ValueError,KeyError,IndexError,TypeError) as exc:
             errors.append({"batch":start//2,"error":type(exc).__name__})
-    result={"fingerprint":fingerprint,"created_at":time.time(),"script_fingerprint":key(script),"pass_index":pass_index,"model":model,"assessed":not errors,
+    result={"fingerprint":fingerprint,"created_at":time.time(),"script_fingerprint":key(script),"pass_index":pass_index,"model":model,"models_used":sorted(models_used),"assessed":not errors,
         "errors":errors,"notes":notes,"sample_count":len(samples),"sheets":[str(path) for path in sheets],
         "scope":"One midpoint from every finished shot. Appearance advice only; no source reinspection, eligibility gate or historical fact review."}
     save_json(saved,result);return result

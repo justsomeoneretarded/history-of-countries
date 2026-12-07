@@ -166,7 +166,7 @@ def validate_segments(raw,info,scenes,windows):
             "segments":accepted,"rejected_segments":rejected,"proposed_segments":raw["segments"]}
 
 def _call(api,parts,payload):
-    model=os.getenv("GEMINI_SOURCE_REVIEW_MODEL","gemini-3.6-flash")
+    model=os.getenv("GEMINI_SOURCE_REVIEW_MODEL","gemini-3.5-flash-lite")
     text=INSTRUCTION+"\nSOURCE DATA:\n"+json.dumps(payload,ensure_ascii=False)
     body={"contents":[{"role":"user","parts":[{"text":text},*parts]}],
           "generationConfig":{"temperature":.15,"maxOutputTokens":9000,"responseMimeType":"application/json",
@@ -226,7 +226,7 @@ def inspect(api,info,scenes,directory,download):
         cached.append({**row,"end":min(row["end"],row["start"]+remaining)})
     windows=[(row["start"],row["end"]) for row in cached] if cached else review_windows(info,scenes)
     identity=key(REVIEW_POLICY,"shot-listed-first-pass-v1",os.getenv("GEMINI_FOOTAGE_INPUT","preview"),info["id"],info.get("title"),info.get("description"),info.get("source_url"),info.get("depicted_years"),info.get("documentary_title"),scenes,windows,
-                 os.getenv("GEMINI_SOURCE_REVIEW_MODEL","gemini-3.6-flash"))
+                 os.getenv("GEMINI_SOURCE_REVIEW_MODEL","gemini-3.5-flash-lite"))
     if info.get("audio_guidance"):
         identity=key(identity,info.get("guidance_version"),info["audio_guidance"])
     if cached:identity=key(identity,[(row["sha256"],row["start"],row["end"]) for row in cached])
@@ -250,13 +250,13 @@ def inspect(api,info,scenes,directory,download):
         raw=_call(api,parts,payload)
         result=validate_segments(raw,info,scenes,windows)
         result.update(mode="Gemini_cached_source_windows",review_policy=REVIEW_POLICY,source_id=info["id"],
-            model=os.getenv("GEMINI_SOURCE_REVIEW_MODEL","gemini-3.6-flash"),inspected_windows=windows,native_url_error=None)
+            model=os.getenv("GEMINI_SOURCE_REVIEW_MODEL","gemini-3.5-flash-lite"),inspected_windows=windows,native_url_error=None)
         save_json(cache,result);return result
     if info.get("local_path"):
         parts=local_video_parts(Path(info["local_path"]),windows,directory,payload)
         raw=_call(api,parts,payload)
         result=validate_segments(raw,info,scenes,windows)
-        result.update(mode="Gemini_direct_source_video",source_id=info["id"],model=os.getenv("GEMINI_SOURCE_REVIEW_MODEL","gemini-3.6-flash"),
+        result.update(mode="Gemini_direct_source_video",source_id=info["id"],model=os.getenv("GEMINI_SOURCE_REVIEW_MODEL","gemini-3.5-flash-lite"),
                       inspected_windows=windows,native_url_error=None)
         save_json(cache,result);return result
     if os.getenv("GEMINI_FOOTAGE_INPUT","preview")!="youtube":
@@ -277,7 +277,7 @@ def inspect(api,info,scenes,directory,download):
             raw=_call(api,local_video_parts(previews,visible,directory,payload),payload)
             result=validate_segments(raw,info,scenes,visible)
             result.update(mode="Gemini_downloaded_source_video",review_policy=REVIEW_POLICY,source_id=info["id"],
-                model=os.getenv("GEMINI_SOURCE_REVIEW_MODEL","gemini-3.6-flash"),inspected_windows=visible,
+                model=os.getenv("GEMINI_SOURCE_REVIEW_MODEL","gemini-3.5-flash-lite"),inspected_windows=visible,
                 unavailable_windows=unavailable,native_url_error=None)
             save_json(cache,result);return result
         finally:
@@ -308,6 +308,6 @@ def inspect(api,info,scenes,directory,download):
                          "videoMetadata":{"fps":1}}],payload)
         windows=[(a,b)];mode="Gemini_downloaded_video"
     result=validate_segments(raw,info,scenes,windows)
-    result.update(mode=mode,source_id=info["id"],model=os.getenv("GEMINI_SOURCE_REVIEW_MODEL","gemini-3.6-flash"),
+    result.update(mode=mode,source_id=info["id"],model=os.getenv("GEMINI_SOURCE_REVIEW_MODEL","gemini-3.5-flash-lite"),
                   inspected_windows=windows,native_url_error=remote_error)
     save_json(cache,result);return result

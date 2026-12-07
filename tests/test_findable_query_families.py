@@ -52,3 +52,22 @@ def test_malformed_alias_fields_cannot_create_single_character_queries(tmp_path)
         def text(self,*args,**kwargs):return {"topic_aliases":"bad","scenes":[]}
     rows,note=q.build_plan(API(),script(),tmp_path,search.Limits())
     assert note["topic_aliases"]==[] and all(len(row["query"])>=2 for row in rows)
+
+
+def test_model_generated_scenery_is_deferred_even_when_misfiled_as_a_subject(tmp_path):
+    class API:
+        def text(self,instruction,payload,schema,**kwargs):
+            assert "predates camera recording" in instruction
+            assert "scenery_queries" in instruction
+            return {"scenes":[
+                {"scene_id":"1","queries":["Marova landscape","Selvik speech"],
+                 "related_queries":["Marova army","Marova city tour"],"scenery_queries":["Marova hills"]},
+                {"scene_id":"2","queries":["Port Ilen workers"]}]}
+    rows,note=q.build_plan(API(),script(),tmp_path,search.Limits())
+    terms=[row["query"] for row in rows]
+    for term in ("Marova landscape","Marova city tour","Marova hills"):
+        row=next(row for row in rows if row["query"]==term)
+        assert row["search_tier"]=="last_resort"
+        assert terms.index(term)>terms.index("Marova army")
+        assert terms.index(term)>terms.index("Port Ilen workers")
+    assert len({q.signature(term) for term in terms})==len(terms)

@@ -39,7 +39,7 @@ jobs:
       GEMINI_SCHEMA_MODE: prompt
       GEMINI_EDITOR_MODEL: gemini-3.5-flash-lite
       GEMINI_FOOTAGE_MODEL: gemini-3.5-flash-lite
-      GEMINI_SOURCE_REVIEW_MODEL: gemini-3.6-flash
+      GEMINI_SOURCE_REVIEW_MODEL: gemini-3.5-flash-lite
       GEMINI_MODEL: gemini-3.1-flash-lite
       GEMINI_INPUT_TOKEN_BUDGET: '40000'
       GEMINI_TEXT_REQUEST_BUDGET: '128'

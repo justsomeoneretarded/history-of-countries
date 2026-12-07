@@ -84,12 +84,12 @@ jobs:
       HF_HOME: ${{ github.workspace }}/work/models/huggingface
       GEMINI_SCHEMA_MODE: prompt
       GEMINI_MODEL: gemini-3.6-flash
-      GEMINI_PLANNER_MODEL: gemini-3.6-flash
+      GEMINI_PLANNER_MODEL: gemini-3.5-flash-lite
       GEMINI_PACKAGE_MODEL: gemini-3.5-flash-lite
       GEMINI_EDITOR_MODEL: gemini-3.6-flash
       GEMINI_AUDIO_REVIEW_MODEL: gemini-3.6-flash
       GEMINI_FOOTAGE_MODEL: gemini-3.5-flash-lite
-      GEMINI_SOURCE_REVIEW_MODEL: gemini-3.6-flash
+      GEMINI_SOURCE_REVIEW_MODEL: gemini-3.5-flash-lite
       FOOTAGE_TARGET_FRACTION: '0.70'
       YOUTUBE_SEARCH_QUERIES: '400'
       YOUTUBE_RESULTS_PER_QUERY: '20'

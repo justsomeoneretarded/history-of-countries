@@ -249,10 +249,10 @@ def make(api,script,speech,media,directory):
                 answer=completed.get(str(index))
                 if answer is None:
                     answer=api.text(instruction,batch,schema,max_output=14000,
-                        model=os.getenv("GEMINI_PLANNER_MODEL","gemini-3.6-flash"))
+                        model=os.getenv("GEMINI_PLANNER_MODEL","gemini-3.5-flash-lite"))
                 if not isinstance(answer,dict) or not isinstance(answer.get("scenes"),list) or not answer["scenes"]:
                     answer=api.text(instruction+" Return scene data, not the schema. Include every supplied passage.",
-                        batch,schema,max_output=14000,model=os.getenv("GEMINI_PLANNER_MODEL","gemini-3.6-flash"),schema_mode="native")
+                        batch,schema,max_output=14000,model=os.getenv("GEMINI_PLANNER_MODEL","gemini-3.5-flash-lite"),schema_mode="native")
                 if not isinstance(answer,dict) or not isinstance(answer.get("scenes"),list) or not answer["scenes"]:raise PipelineError("Planning batch returned no scenes")
                 completed[str(index)]=answer
                 save_json(progress_path,{"fingerprint":fingerprint,"aliases":aliases,"batches":completed})

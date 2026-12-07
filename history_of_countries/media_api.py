@@ -2,6 +2,8 @@
 from __future__ import annotations
 import base64,copy,io,json,os,re,time,uuid,wave
 from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import requests
 from .core import PipelineError,key,read_json,save_json
 from .gemini import QuotaDeferred
@@ -33,7 +35,31 @@ class MediaAPI:
   try:return self.request(model,endpoint,body,kind,schema_mode='native')
   finally:self._optional_source_call=previous
 
+ def _provider_day(self):
+  return datetime.fromtimestamp(self.clock(),ZoneInfo('America/Los_Angeles')).date().isoformat()
+ def _quota_path(self):
+  return self.ledger.with_suffix('.provider-quotas.json')
+ def _daily_blocked(self,model):
+  path=self._quota_path()
+  return path.exists() and read_json(path).get('daily_exhausted',{}).get(model)==self._provider_day()
+ def _remember_daily_quota(self,model):
+  path=self._quota_path();state=read_json(path) if path.exists() else {}
+  state.setdefault('daily_exhausted',{})[model]=self._provider_day()
+  save_json(path,state)
  def request(self,model,endpoint,body,kind,schema_mode=None):
+  effective=model
+  try:
+   result=self._request_model(model,endpoint,body,kind,schema_mode=schema_mode)
+  except QuotaDeferred as exc:
+   if kind!='text' or model!='gemini-3.6-flash' or getattr(exc,'source',None)!='provider':raise
+   effective='gemini-3.5-flash-lite'
+   print('GEMINI_MODEL_FALLBACK '+json.dumps({'requested':model,'selected':effective,'reason':'provider_quota','policy':'Free Gemini text only; local budgets and narration are unchanged'}),flush=True)
+   routed=endpoint.replace('models/'+model+':','models/'+effective+':',1)
+   result=self._request_model(effective,routed,body,kind,schema_mode=schema_mode)
+  self.last_model=effective
+  return {**result,'_effective_model':effective} if kind=='text' else result
+
+ def _request_model(self,model,endpoint,body,kind,schema_mode=None):
   if model not in (TEXT_MODELS if kind=='text' else TTS_MODELS):raise PipelineError('Unverified free-tier model; no paid fallback')
   if kind=='text':
    mode='native' if model=='gemini-4-hydrogen' else 'prompt' if model in GEMMA_MODELS else (schema_mode or os.getenv('GEMINI_SCHEMA_MODE','native'))
@@ -70,6 +96,7 @@ class MediaAPI:
     cache.unlink()
     print('Discarded malformed structured-response cache; requesting the model again.',flush=True)
    else:return saved
+  if kind=='text' and self._daily_blocked(model):raise QuotaDeferred('Provider daily quota remains exhausted for this model; accepted caches remain usable')
   if kind=='text':
    parts=[p for content in body.get('contents',[]) for p in content.get('parts',[])]
    text_chars=sum(len(p.get('text','')) for p in parts)
@@ -128,7 +155,9 @@ class MediaAPI:
    detail=r.text.replace(self.secret,'[REDACTED]') if self.secret else r.text
    print(f'Gemini {model}: HTTP {r.status_code}: {detail[:650]}',flush=True)
    if r.status_code==429:
-    if any(s in detail.lower() for s in ('perday','per_day','per day','daily')) or attempt==attempts-1:raise QuotaDeferred('Gemini quota exhausted; resume saved checkpoint later')
+    daily=any(s in detail.lower() for s in ('perday','per_day','per day','daily'))
+    if daily and kind=='text':self._remember_daily_quota(model)
+    if daily or attempt==attempts-1:raise QuotaDeferred('Gemini quota exhausted; resume saved checkpoint later')
    elif r.status_code not in (500,502,503,504):raise PipelineError(f'Gemini {model} HTTP {r.status_code}; no substitute provider used')
    if attempt==attempts-1:raise TransientAPIUnavailable(f'Gemini {model} unavailable after '+('three attempts' if attempts==3 else 'one optional source attempt'))
    retry=min(180,max(65,float(r.headers.get('Retry-After','65'))))

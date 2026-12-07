@@ -21,7 +21,7 @@ def refine(request,work,output,api=None,passes=2):
         timeline=read_json(output/"timeline.json")
         report=frame_review.review(api,movie,script,timeline,catalogue,work,pass_index=index)
         save_json(work/"finished-frame-review-latest.json",{"script_fingerprint":key(script),"review":report})
-        history.append({"pass":index,"assessed":report["assessed"],"sample_count":report["sample_count"],
+        history.append({"pass":index,"assessed":report["assessed"],"sample_count":report["sample_count"],"models_used":report.get("models_used",[]),
                         "notes":report["notes"],"errors":report["errors"]})
         save_json(output/"finished-frame-review.json",summary)
         updated,changed=frame_review.apply_notes(catalogue,report)
@@ -40,6 +40,7 @@ def refine(request,work,output,api=None,passes=2):
         runner.render(script,speech,catalogue,work,output,"cinematic",api=api,request=request)
     summary["remaining_notes"]=len(history[-1]["notes"]) if history else 0
     summary["assessed"]=bool(history) and history[-1]["assessed"]
+    summary["models_used"]=sorted({model for row in history for model in row.get("models_used",[])})
     save_json(output/"finished-frame-review.json",summary)
     delivery=output/"delivery.json"
     if delivery.exists():
