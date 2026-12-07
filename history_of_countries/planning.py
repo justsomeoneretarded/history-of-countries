@@ -377,6 +377,12 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     frames=math.floor(float(asset.get("duration_seconds",asset.get("duration",0)))*fps+1e-6)
                     available=frames-video_frames.get(aid,0)
                     if available>0:videos.append((aid,available))
+                if motion_first and not respect_choices:
+                    # Prefer a coherent available shot to a blinking remainder of
+                    # an already-used clip. Whole short recordings and remnants
+                    # without a fuller moving alternative remain usable.
+                    coherent=[pair for pair in videos if not video_frames.get(pair[0],0) or pair[1]>=min(finish-begin,fps)]
+                    if coherent:videos=coherent
                 planned_video=next((pair for pair in videos if pair[0]==desired),None)
                 if motion_first and respect_choices:
                     planned_video=(desired,min(planned_video[1],allocation)) if planned_video and allocation>0 else None
