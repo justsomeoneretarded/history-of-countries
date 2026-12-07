@@ -219,3 +219,50 @@ def test_optional_review_uses_free_backup_after_a_temporary_outage_and_stops_rep
     recovered=resumed.request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",{**body,"new":2},"text")
     assert recovered["_effective_model"]=="gemini-3.6-flash"
     assert sum("gemini-3.6-flash:" in url for url in session.urls)==2
+
+
+def test_both_newer_free_models_unavailable_recover_with_older_multimodal_gemini(tmp_path,monkeypatch):
+    monkeypatch.setenv("GEMINI_MEDIA_LEDGER",str(tmp_path/"ledger.json"))
+    monkeypatch.setenv("GITHUB_RUN_ID","current-run")
+    now=[1000.]
+    class Recovery(Session):
+        def __init__(self):super().__init__();self.urls=[]
+        def post(self,url,**kwargs):
+            self.urls.append(url);response=super().post(url,**kwargs)
+            if "gemini-3.6-flash:" in url:
+                response.status_code=429;response._content=b"PerDay free quota exhausted"
+            elif "gemini-3.5-flash-lite:" in url:
+                response.status_code=503;response._content=b"Temporary high demand"
+            return response
+    session=Recovery()
+    def sleep(seconds):now[0]+=seconds
+    api=MediaAPI(tmp_path/"api",session=session,clock=lambda:now[0],sleeper=sleep)
+    body={"contents":[{"parts":[{"text":"Review the actual finished frames."},
+        {"inlineData":{"mimeType":"image/jpeg","data":"AA=="}}]}],"generationConfig":{}}
+    first=api.optional_request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",body,"text")
+    assert first["_effective_model"]=="gemini-3.1-flash-lite"
+    assert len(session.urls)==3 and session.bodies[-1]==body
+    later=MediaAPI(tmp_path/"api",session=session,clock=lambda:now[0],sleeper=sleep)
+    second=later.optional_request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",{**body,"new":1},"text")
+    assert second["_effective_model"]=="gemini-3.1-flash-lite"
+    assert len(session.urls)==4 and api.last_model=="gemini-3.1-flash-lite"
+    assert sum("gemini-3.5-flash-lite:" in url for url in session.urls)==1
+
+def test_bulk_free_model_fallback_still_does_not_bypass_local_budgets(tmp_path,monkeypatch):
+    api,session=gateway(tmp_path,monkeypatch)
+    monkeypatch.setenv("GEMINI_TEXT_REQUEST_BUDGET","1")
+    body={"contents":[{"parts":[{"text":"Accepted bulk plan"}]}],"generationConfig":{}}
+    api.request("gemini-3.5-flash-lite","models/gemini-3.5-flash-lite:generateContent",body,"text")
+    with pytest.raises(QuotaDeferred) as blocked:
+        api.request("gemini-3.5-flash-lite","models/gemini-3.5-flash-lite:generateContent",{**body,"new":1},"text")
+    assert blocked.value.source=="local_budget" and len(session.bodies)==1
+
+def test_cached_bulk_response_remains_usable_after_its_run_outage(tmp_path,monkeypatch):
+    api,session=gateway(tmp_path,monkeypatch)
+    body={"contents":[{"parts":[{"text":"Saved bulk plan"}]}],"generationConfig":{}}
+    accepted=api.request("gemini-3.5-flash-lite","models/gemini-3.5-flash-lite:generateContent",body,"text")
+    api._remember_run_outage("gemini-3.5-flash-lite")
+    assert api.request("gemini-3.5-flash-lite","models/gemini-3.5-flash-lite:generateContent",body,"text")==accepted
+    assert len(session.bodies)==1
+    result=api.optional_request("gemini-3.5-flash-lite","models/gemini-3.5-flash-lite:generateContent",{**body,"new":1},"text")
+    assert result["_effective_model"]=="gemini-3.1-flash-lite" and len(session.bodies)==2

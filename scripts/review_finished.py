@@ -91,7 +91,7 @@ def run():
             "responseJsonSchema":portable_schema(schema),"thinkingConfig":{"thinkingLevel":"LOW"}}}
         record_path=OUT/f"segment-{index}.json"
         try:
-            response=api.request("gemini-3.5-flash-lite","models/gemini-3.5-flash-lite:generateContent",body,"text")
+            response=api.optional_request("gemini-3.5-flash-lite","models/gemini-3.5-flash-lite:generateContent",body,"text")
             text="".join(p.get("text","") for p in response["candidates"][0]["content"]["parts"] if not p.get("thought"))
             report=json.loads(text)
             for finding in report.get("findings",[]):
@@ -99,7 +99,7 @@ def run():
                 if isinstance(a,(int,float)) and isinstance(b,(int,float)) and 0<=a<b<=end-start+.1:
                     finding["global_start"]=start+a;finding["global_end"]=start+b
                 else:finding["timestamp_valid"]=False
-            record={"offset":start,"seconds":end-start,"report":report,"assessed":True}
+            record={"offset":start,"seconds":end-start,"report":report,"assessed":True,"model":response.get("_effective_model","gemini-3.5-flash-lite")}
         except (PipelineError,ValueError,KeyError,IndexError) as exc:
             record={"offset":start,"seconds":end-start,"assessed":False,"error":str(exc)}
         save_json(record_path,record);analysis["segments"].append(record)
