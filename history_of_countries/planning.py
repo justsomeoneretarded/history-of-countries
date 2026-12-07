@@ -5,7 +5,7 @@ import json
 import os
 import re
 from .core import PipelineError,key,read_json,save_json
-from .footage_policy import relation_rank,static_backdrop,preferred_motion
+from .footage_policy import relation_rank,static_backdrop,preferred_motion,subject_text,appearance_caution
 
 VIDEO={"video","archival_video","modern_documentary_video"}
 
@@ -109,7 +109,7 @@ def _local_order(script,media,speech):
             wanted=_order_words(cue["text"])
             military=bool((wanted|context)&{"army","troops","columns","battle","advance","march","invading","attack"})
             def score(aid):
-                asset=records[aid];label=asset.get("subject","")+" "+" ".join(asset.get("tags",[]))
+                asset=records[aid];label=subject_text(asset)
                 if asset.get("provider")=="Wikimedia Commons":label+=" "+str(asset.get("context",""))
                 labels=_order_words(label)
                 value=3*len(wanted&labels)+len(context&labels)+2*len(topic&labels)
@@ -137,12 +137,12 @@ def _local_order(script,media,speech):
 def compact_media(asset):
     """Narration anchors are not observations; avoid duplicating them in planning."""
     inspection=asset.get("inspection",{})
-    label=str(asset.get("subject",""))
+    label=subject_text(asset)
     if asset.get("provider")=="Wikimedia Commons" and asset.get("context"):
         label=label[:130]+" — "+str(asset["context"])[:85]
     row={"id":asset["id"],"subject":label[:220],"medium":asset.get("medium"),
          "width":asset.get("width"),"height":asset.get("height"),"duration_seconds":asset.get("duration_seconds") or asset.get("duration"),
-         "source_scene_id":inspection.get("scene_id"),"relationship":inspection.get("relation"),
+         "source_scene_id":inspection.get("scene_id"),"relationship":inspection.get("relation"),"presentation_class":inspection.get("presentation_class"),
          "derived_from_video":asset.get("derived_from_video"),"input_method":asset.get("inspection_mode"),
          "editorial_observation":asset.get("editorial_observation"),"finished_frame_review":asset.get("finished_frame_review"),"creator":asset.get("creator"),
          "presentation":inspection.get("presentation") or asset.get("footage_presentation")}
@@ -157,7 +157,7 @@ def planning_candidates(scene,media,fallback,limit=128):
     wanted=_order_words(scene.get("narration",""))
     def rank(aid):
         asset=records[aid]
-        label=_order_words(str(asset.get("subject",""))+" "+str(asset.get("context",""))+" "+str(asset.get("title","")))
+        label=_order_words(subject_text(asset))
         value=3*len(wanted&label)
         if asset.get("medium") in VIDEO:value+=3
         if static_backdrop(asset):value-=3
@@ -190,7 +190,7 @@ def planning_batches(payload,max_characters,max_scenes=4):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v24-clear-camera-preferences",script,[s["duration"] for s in speech["scenes"]],
+    fingerprint=key("simple-order-v25-observed-labels-and-clean-anchors",script,[s["duration"] for s in speech["scenes"]],
       [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection","editorial_observation")} for a in media["assets"]],media["scenes"],media.get("visual_mode","footage_first"))
     path=directory/"storyboard.json";previous=None
     if path.exists():
@@ -334,13 +334,14 @@ def _fallback_still(options,records,scene,cue,exposure,previous_asset):
     wanted=_order_words(cue);context=_order_words(scene.get("narration",""))
     previous_family=(records[previous_asset].get("derived_from_video") or previous_asset) if previous_asset in records else None
     def score(aid):
-        asset=records[aid];label=str(asset.get("subject",""))+" "+" ".join(asset.get("tags",[]))
+        asset=records[aid];label=subject_text(asset)
         if asset.get("provider")=="Wikimedia Commons":label+=" "+str(asset.get("context",""))
         terms=_order_words(label);value=3*len(wanted&terms)+len(context&terms)
-        if asset.get("finished_frame_review",{}).get("roles") and not preferred_motion(asset):value-=8
+        if appearance_caution(asset):value-=8
+        value+=2*relation_rank(asset,scene,cue)[1]
         family=asset.get("derived_from_video") or aid;used=exposure.get(family,0)
         value-=min(max(0,value)*.35,2*used)
-        return (value,int(family!=previous_family),-used)
+        return (int(not appearance_caution(asset)),value,int(family!=previous_family),-used)
     return max(images,key=score)
 
 
@@ -388,6 +389,10 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     planned_still=_fallback_still(known_images or options,records,scene,cue,visual_exposure,previous_asset)
                 if motion_first and respect_choices and planned_video is None and planned_still is None:
                     planned_still=next((aid for aid in options if records[aid].get("medium") not in VIDEO),None)
+                if motion_first and not respect_choices and planned_still is not None and appearance_caution(records[planned_still]):
+                    replacement=_fallback_still(options,records,scene,cue,visual_exposure,previous_asset)
+                    if replacement is not None and not appearance_caution(records[replacement]):planned_still=replacement
+                    elif videos:planned_still=None
                 moving=[]
                 for aid,available in videos:
                     if not preferred_motion(records[aid]):continue

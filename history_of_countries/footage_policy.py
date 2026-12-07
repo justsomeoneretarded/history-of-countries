@@ -11,6 +11,20 @@ def subject_text(asset):
     observed=asset.get("finished_frame_review",{}).get("visible_subjects",[])
     label=" ".join(observed) if observed else str(asset.get("subject") or asset.get("title") or "")
     return label+" "+" ".join((asset.get("tags") or []))
+
+def appearance_caution(asset):
+    """Lower presentation priority without removing a source or imposing a gate."""
+    review=asset.get("finished_frame_review",{});roles=set(review.get("roles",[]))
+    observations=review.get("observations",[])
+    repeat_only=bool(observations) and all(
+        re.search(r"\b(?:repeat|repeated|duplicate|identical)\b",text,re.I) and not
+        re.search(r"\b(?:filler|unrelated|host|presenter|overlay|burned|incorrect|mismatch)\b|does not match|instead of|rather than",text,re.I)
+        for text in observations)
+    if repeat_only and not roles&{"presenter","graphic","source_text"}:return False
+    if roles&{"presenter","graphic","source_text","decorative","unrelated","mixed"}:return True
+    return any(re.search(r"does not match|rather than .{0,80}describ|instead of .{0,80}describ|incorrect description",text,re.I)
+               for text in observations)
+
 def topic_overlap(asset,title):
     primary=terms(title)-TOPIC_STOP
     return len(primary&terms(subject_text(asset)))/max(1,len(primary))
@@ -24,14 +38,14 @@ def static_backdrop(asset):
 def preferred_motion(asset):
     """A motion preference, never a source-eligibility or licence rule."""
     roles=set(asset.get("finished_frame_review",{}).get("roles",[]))
-    if roles&{"presenter","graphic","source_text","decorative","unrelated","mixed"}:return False
+    if appearance_caution(asset):return False
     declared=asset.get("inspection",{}).get("presentation_class")
     if declared in {"modern_presenter","source_graphics","static_montage","mixed_sequence","ambient_backdrop"}:return False
     if static_backdrop(asset):return False
     text=" ".join(str(asset.get(k) or "") for k in ("subject","footage_presentation","editorial_observation"))
     text+=" "+str(asset.get("inspection",{}).get("presentation",""))
     return not bool(re.search(
-        r"\b(?:host[- ]presented|travel vlog|host speaking|host presenting|presenter speaking|guide presenting|ambient backdrop|historical illustration)\b|"
+        r"\b(?:host[- ]presented|host speaking|host presenting|presenter speaking|guide presenting|ambient backdrop|historical illustration)\b|"
         r"\b(?:overlaid with|with).{0,24}(?:map graphics|graphic quote|subtitles|lower third)|"
         r"\b(?:large|prominent|obtrusive|conspicuous)\s+(?:central\s+)?(?:stock[- ]preview\s+)?(?:watermark|logo|branding)\b",
         text,re.I))

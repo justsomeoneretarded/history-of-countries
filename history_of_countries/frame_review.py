@@ -16,7 +16,10 @@ INSTRUCTION=(
     "These are finished-film frames, not candidate source clips. Make practical appearance notes for a better edit. "
     "Return notes only for clear, actionable visual problems: a documentary host or travel vlogger displacing the subject; "
     "source animations, decorative ambient backdrops, source-only text, large intrusive overlays, unrelated inserts, "
-    "repeated filler or an image plainly different from its saved description. "
+     "repeated filler or an image plainly different from its saved description. "
+    "Do not call moving footage an exact duplicate merely because the same camera setup, person, event or location recurs; consecutive cuts can be continuations. "
+    "Do not penalize useful historical photos, paintings, maps or documents for being still images. "
+    "A related modern location or memorial is useful context; filming date alone is not a problem. "
     "Describe what is actually visible, even when the supplied source description is wrong. "
     "Preserve generous historical context: different-year footage, broad related activity and footage of the actual subject "
     "speaking or being interviewed remain useful. Ordinary film grain and small archival corner marks are acceptable. "
@@ -33,10 +36,10 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
     movie=Path(movie);work=Path(work)
     with movie.open("rb") as stream:digest=hashlib.file_digest(stream,"sha256").hexdigest()
     model=os.getenv("GEMINI_FRAME_REVIEW_MODEL","gemini-3.6-flash")
-    fingerprint=key("finished-appearance-v1",digest,script,model)
+    fingerprint=key("finished-appearance-v2",digest,script,model)
     root=work/"finished-frame-review"/fingerprint;root.mkdir(parents=True,exist_ok=True)
     saved=root/"review.json"
-    if saved.exists():return read_json(saved)
+    if saved.exists() and read_json(saved).get("assessed"):return read_json(saved)
     records={asset["id"]:asset for asset in catalogue["assets"]}
     passages={str(row["scene_id"]):row["narration"] for row in script["scenes"]}
     sheets=[];samples=[]
@@ -68,9 +71,13 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
             "maxOutputTokens":8000,"responseMimeType":"application/json","responseJsonSchema":portable_schema(SCHEMA),
             "thinkingConfig":{"thinkingLevel":"LOW"}}}
         try:
-            raw=getattr(api,"optional_request",api.request)(model,"models/"+model+":generateContent",body,"text")
-            text="".join(p.get("text","") for p in raw["candidates"][0]["content"]["parts"] if not p.get("thought"))
-            value=json.loads(json_text(text,model))
+            batch_cache=root/("batch-"+str(start//2)+".json")
+            if batch_cache.exists():value=read_json(batch_cache)
+            else:
+                raw=api.request(model,"models/"+model+":generateContent",body,"text",schema_mode="native")
+                text="".join(p.get("text","") for p in raw["candidates"][0]["content"]["parts"] if not p.get("thought"))
+                value=json.loads(json_text(text,model))
+                save_json(batch_cache,value)
             for note in value.get("notes",[]):
                 if not isinstance(note,dict) or note.get("shot_id") not in allowed:continue
                 if note.get("role") not in ROLES:continue
@@ -86,6 +93,21 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
         "scope":"One midpoint from every finished shot. Appearance advice only; no source reinspection, eligibility gate or historical fact review."}
     save_json(saved,result);return result
 
+
+def inherit_family_preferences(catalogue):
+    """A flagged source cannot evade the same preference through its still frame."""
+    by_id={asset["id"]:asset for asset in catalogue["assets"]}
+    result=[]
+    for asset in catalogue["assets"]:
+        parent=by_id.get(asset.get("derived_from_video"),{})
+        note=parent.get("finished_frame_review")
+        if note and (not asset.get("finished_frame_review") or asset["finished_frame_review"].get("inherited_from")==parent["id"]):
+            asset={**asset,"finished_frame_review":{**note,"inherited_from":parent["id"]},
+                "editorial_observation":parent.get("editorial_observation") or asset.get("editorial_observation")}
+        result.append(asset)
+    return {**catalogue,"assets":result}
+
+
 def apply_notes(catalogue,review):
     grouped={}
     for note in review.get("notes",[]):grouped.setdefault(note["asset_id"],[]).append(note)
@@ -96,10 +118,11 @@ def apply_notes(catalogue,review):
         observations=list(dict.fromkeys(note["visible_subject"]+". "+note["issue"] for note in notes))
         message="Finished-film samples: "+" ".join(observations)
         previous=asset.get("finished_frame_review",{})
+        if previous.get("inherited_from"):previous={}
         roles=sorted(set(previous.get("roles",[]))|{note["role"] for note in notes})
         subjects=list(dict.fromkeys(previous.get("visible_subjects",[])+[note["visible_subject"] for note in notes]))
         observed={**asset,"editorial_observation":message[:1200],
             "finished_frame_review":{"roles":roles,"visible_subjects":subjects,"observations":observations}}
         updated.append(observed)
         if not previous or set(roles)!=set(previous.get("roles",[])):changed.append(asset["id"])
-    return {**catalogue,"assets":updated},changed
+    return inherit_family_preferences({**catalogue,"assets":updated}),changed

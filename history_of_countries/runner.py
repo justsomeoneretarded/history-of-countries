@@ -260,9 +260,12 @@ def apply_visual_notes(catalogue,notes):
         and isinstance(row.get("asset_id"),str) and isinstance(row.get("observation"),str)}
     by_creator={row["creator"].casefold():row["observation"][:600] for row in notes if isinstance(row,dict)
         and isinstance(row.get("creator"),str) and isinstance(row.get("observation"),str)}
-    return {**catalogue,"assets":[{**asset,"editorial_observation":by_id.get(asset["id"]) or
+    from .frame_review import inherit_family_preferences
+    updated={**catalogue,"assets":[{**asset,"editorial_observation":by_id.get(asset["id"]) or
         by_id.get(asset.get("derived_from_video")) or by_creator.get(str(asset.get("creator","")).casefold()) or asset.get("editorial_observation")}
         for asset in catalogue["assets"]]}
+    return inherit_family_preferences(updated)
+
 
 def reusable_catalogue(script,work):
     """Keep the exact ordering of verified saved media for a render-only retry."""

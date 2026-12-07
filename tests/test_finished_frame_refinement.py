@@ -52,7 +52,7 @@ def test_finished_film_review_maps_only_supplied_shots_and_caches_the_same_expor
         {"asset_id":"host","scene_id":1,"global_start":4,"global_end":8}]
     class API:
         calls=0
-        def request(self,model,endpoint,body,kind):
+        def request(self,model,endpoint,body,kind,**kwargs):
             self.calls+=1
             assert model=="gemini-3.6-flash"
             raw={"notes":[{"shot_id":"Q002","visible_subject":"A source presenter",
@@ -89,3 +89,42 @@ def test_refinement_reuses_saved_speech_and_sources_without_running_the_pipeline
     result=refine_episode.refine({"phase":"full"},work,output,api=object(),passes=1)
     assert calls==["render"] and result["remaining_notes"]==0
     assert read_json(work/"speech/speech.json")==speech
+
+
+def test_a_flagged_presenter_cannot_return_as_the_first_still_anchor():
+    media=library()
+    media["assets"].append({"id":"host-frame","medium":"photo","subject":"Factory workers",
+                            "derived_from_video":"host"})
+    media["scenes"]["1"].append("host-frame")
+    media,_=frame_review.apply_notes(media,{"notes":[{"asset_id":"host",
+        "visible_subject":"A modern presenter","role":"presenter","issue":"Host displaces the subject."}]})
+    rows=planning.shots({"title":"A factory","scenes":[passage()]},
+        {"scenes":[{"scene_id":1,"duration":12}]},media,{"1":["host-frame","workers","workers"]},
+        prefer_planned=True,motion_first=True)
+    assert rows[0]["asset_id"]=="photo" and "host-frame" not in {row["asset_id"] for row in rows}
+    assert len(media["assets"])==4
+
+def test_picture_planning_uses_the_observed_subject_when_a_saved_description_is_wrong():
+    asset={"id":"a","medium":"photo","subject":"A factory exterior",
+           "finished_frame_review":{"roles":["presenter"],"visible_subjects":["A modern studio presenter"]}}
+    assert planning.compact_media(asset)["subject"]=="A modern studio presenter"
+
+def test_a_partial_finished_review_retries_only_the_failed_batch(tmp_path,monkeypatch):
+    from PIL import Image
+    from history_of_countries.media_api import TransientAPIUnavailable
+    movie=tmp_path/"movie.mp4";movie.write_bytes(b"completed film")
+    def capture(*args,**kwargs):Image.new("RGB",(80,45),"gray").save(args[-1])
+    monkeypatch.setattr(frame_review,"ffmpeg",capture)
+    timeline=[{"asset_id":"photo","scene_id":1,"global_start":i,"global_end":i+1} for i in range(49)]
+    class API:
+        calls=0
+        def request(self,*args,**kwargs):
+            self.calls+=1
+            if self.calls==2:raise TransientAPIUnavailable("Temporary provider outage")
+            return {"candidates":[{"content":{"parts":[{"text":'{"notes":[]}'}]}}]}
+    api=API();story={"title":"A factory","scenes":[passage()]}
+    first=frame_review.review(api,movie,story,timeline,library(),tmp_path)
+    assert not first["assessed"] and api.calls==2
+    second=frame_review.review(api,movie,story,timeline,library(),tmp_path)
+    assert second["assessed"] and api.calls==3
+    assert frame_review.review(api,movie,story,timeline,library(),tmp_path)==second and api.calls==3
