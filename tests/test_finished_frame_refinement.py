@@ -128,3 +128,14 @@ def test_a_partial_finished_review_retries_only_the_failed_batch(tmp_path,monkey
     second=frame_review.review(api,movie,story,timeline,library(),tmp_path)
     assert second["assessed"] and api.calls==3
     assert frame_review.review(api,movie,story,timeline,library(),tmp_path)==second and api.calls==3
+
+
+def test_first_source_presenter_class_also_applies_to_its_derived_photo():
+    media=library();media["assets"][1]["inspection"]={"presentation_class":"modern_presenter"}
+    media["assets"].append({**media["assets"][1],"id":"host-frame","medium":"photo","derived_from_video":"host"})
+    media["scenes"]["1"].append("host-frame")
+    rows=planning.shots({"title":"A factory","scenes":[passage()]},
+        {"scenes":[{"scene_id":1,"duration":12}]},media,{"1":["host-frame","workers","workers"]},
+        prefer_planned=True,motion_first=True)
+    assert rows[0]["asset_id"]=="photo" and "host-frame" not in {row["asset_id"] for row in rows}
+    assert len(media["assets"])==4

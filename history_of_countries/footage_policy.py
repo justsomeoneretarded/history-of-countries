@@ -16,6 +16,7 @@ def subject_text(asset):
 
 def appearance_caution(asset):
     """Lower presentation priority without removing a source or imposing a gate."""
+    if asset.get("inspection",{}).get("presentation_class") in {"modern_presenter","source_graphics","ambient_backdrop"}:return True
     review=asset.get("finished_frame_review",{});roles=set(review.get("roles",[]))
     observations=review.get("observations",[])
     repeat_only=bool(observations) and all(
