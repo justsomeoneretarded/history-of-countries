@@ -453,7 +453,7 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                         family=records[planned_video[0]].get("derived_from_video") or planned_video[0]
                         if visual_exposure.get(family,0):
                             relationship=relation_rank(records[planned_video[0]],scene,cue)[0]
-                            comparable=[pair for pair in videos if preferred_motion(records[pair[0]]) and
+                            comparable=[pair for pair in moving if preferred_motion(records[pair[0]]) and
                                 relation_rank(records[pair[0]],scene,cue)[0]>=relationship]
                             if comparable:planned_video=max(comparable,key=choice)
                     aid,available=planned_video if (prefer_planned or motion_first or respect_choices) and planned_video else max(videos,key=choice)
