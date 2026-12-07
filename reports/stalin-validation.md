@@ -40,3 +40,23 @@ The first appearance implementation passed 340 tests. The additional fixes below
 Finished-film review produced 32, then 18, then 12 appearance notes. The last review had one transient provider failure. The cleanup exposed two editing bugs: a flagged video could return through its derived still, and a weak first image anchor could override clearer alternatives. A partial review also needed retriable per-batch caching.
 
 Those generic issues are fixed in commit `dd154670bc65d9d2aa7e3f236acc64ffa65ef383`. Corrected visible labels now drive planning, source-family preferences cover derived images, clean anchors take priority, failed review batches can retry, and the final pass's observations are retained for a later render. No media are deleted or made ineligible. A further Stalin render is queued using the saved observations, sources and accepted speech; it does not add manual clip orders or repeat source inspection.
+
+
+## Free-tier limit found in live validation
+
+The fresh [Menelik II run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47717826185) produced an 8:16.48 full export: 1,264 words, Orus / Gemini 3.8 Flash TTS, 153.13 words/minute without stretching, 140 cuts, 53 visual families, 82.422% source-video time and 409.2 seconds from YouTube. Technical checks passed at −16.04 LUFS / −2.75 dBTP, with no black gaps. It searched 211 actual terms, returned 4,086 rows and 2,299 distinct candidates, inspected 1,200 metadata records and acquired 77 excerpts.
+
+Those numbers do **not** establish picture quality. Reviewing all 140 finished-shot midpoint frames found excessive travel/driving footage, narrow museum phone footage, a repeated contemporary portrait and source subtitles. The picture and listening reviews were explicitly unassessed after a provider-quota response. This first Menelik cut is not the recommended final edit.
+
+The provider reported Gemini 3.6 Flash's free allowance as 20 requests per day for this project. A 65-second wait cannot reset a daily quota. Bulk source work had consumed that allowance before the film's final review. The Actions environment also overrode the intended writer default, so this accepted Menelik story was generated with 3.1 Flash Lite; later configuration changes do not retroactively change its narration.
+
+The [following Stalin export](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47728056775) also completed technically, with 81.881% source-video time and 274.467 YouTube seconds, but its final review was unassessed for the same daily-limit reason. A recovery allowlist had additionally omitted finished-film review files. The generic recovery fix is covered by modern-pointer and legacy-checkpoint tests.
+
+## Corrections and final validation in progress
+
+[CI 47742899014](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47742899014) passes **355 tests**. The corrections reserve 3.6 for writing and final review, put bulk source work and picture planning on 3.5 Flash Lite, and allow free 3.5 text/review fallback after a 3.6 provider-quota response. Explicit daily exhaustion is remembered until the next Pacific provider day. Local budgets, accepted caches and narration selection are preserved; no paid model is used.
+
+Query generation now asks for broader camera-recorded activity and associated events across years, and separates general scenery from primary and related queries. A generic recovery rule also moves obvious landscape/tour/drone terms to the final search tier. Queries remain topic-derived; there are no fixed country, ruler, war or famine query tables.
+
+- [Stalin saved-source refinement 47743217592](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47743217592) restores the earlier film's final observations and accepted narration.
+- [Menelik broader-source validation 47743443624](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47743443624) retains accepted speech and existing source observations, then adds new research with the corrected generic query policy. It has no manual search strings, source IDs, clip orders or topic-specific rules.
