@@ -18,12 +18,12 @@ def test_optional_source_attempt_is_bounded_but_later_ordinary_calls_keep_retrie
     body={"contents":[{"role":"user","parts":[{"text":"Watch this source."}]}],
           "generationConfig":{"responseJsonSchema":{"type":"object"}}}
     with pytest.raises(TransientAPIUnavailable,match="one optional source attempt"):
-        api.optional_request("gemini-3.5-flash-lite","models/test:generateContent",body,"text")
+        api.optional_request("gemini-3.8-flash","models/test:generateContent",body,"text")
     assert len(session.calls)==1 and session.calls[0]["timeout"]==(15,120)
     assert "responseJsonSchema" in session.calls[0]["json"]["generationConfig"]
     assert api._optional_source_call is False
     with pytest.raises(TransientAPIUnavailable,match="three attempts"):
-        api.request("gemini-3.5-flash-lite","models/test:generateContent",body,"text")
+        api.request("gemini-3.8-flash","models/test:generateContent",body,"text")
     assert len(session.calls)==4
     assert all(call["timeout"]==(15,180) for call in session.calls[1:])
     ledger=read_json(tmp_path/"ledger.json")

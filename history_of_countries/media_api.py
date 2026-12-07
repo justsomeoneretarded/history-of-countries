@@ -67,8 +67,11 @@ class MediaAPI:
    except (QuotaDeferred,TransientAPIUnavailable) as exc:
     if kind!='text':raise
     if isinstance(exc,QuotaDeferred) and getattr(exc,'source',None)!='provider':raise
-    if isinstance(exc,TransientAPIUnavailable):self._remember_run_outage(effective)
+    # Retain explicit daily stops for the bulk/legacy models. The older
+    # route recovers temporary service outages, never local or daily budgets.
+    if isinstance(exc,QuotaDeferred) and effective!='gemini-3.6-flash':raise
     if index+1>=len(route):raise
+    if isinstance(exc,TransientAPIUnavailable):self._remember_run_outage(effective)
     reason='provider_quota' if isinstance(exc,QuotaDeferred) else 'provider_unavailable'
     print('GEMINI_MODEL_FALLBACK '+json.dumps({'requested':model,'unavailable':effective,'selected':route[index+1],
      'reason':reason,'policy':'Free Gemini text only; local budgets and narration are unchanged'}),flush=True)
