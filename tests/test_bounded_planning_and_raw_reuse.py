@@ -115,3 +115,28 @@ def test_shared_video_catalogue_budgets_usage_fields_before_batching(tmp_path,mo
     assert board["model_error"] is None and not board["repairs"]
     assert len(board["scenes"])==4 and len(media["assets"])==320
     assert sum(row["frames"] for row in rows)==4*18*30
+
+
+def test_compact_appearance_history_does_not_displace_available_picture_choices(tmp_path,monkeypatch):
+    monkeypatch.setenv("GEMINI_INPUT_TOKEN_BUDGET","20000")
+    scenes=[{"scene_id":i,"chapter":"Roots","date_label":"1900","narration":"Workers built factories."} for i in range(1,9)]
+    script={"title":"Workers and factories","scenes":scenes}
+    speech={"scenes":[{"scene_id":i,"duration":4.4,"words":[]} for i in range(1,9)]}
+    assets=[{"id":"photo-"+str(i),"medium":"photo","subject":"Workers near a factory",
+        "editorial_observation":"Workers near a factory, with clear presentation.",
+        "finished_frame_review":{"roles":["camera"],"visible_subjects":["Workers near a factory"],
+            "observations":["OBSOLETE_RENDER_HISTORY "*300]}} for i in range(100)]
+    media={"assets":assets,"scenes":{str(i):[a["id"] for a in assets] for i in range(1,9)}}
+    class API:
+        calls=0
+        def text(self,instruction,payload,schema,**kwargs):
+            self.calls+=1
+            encoded=json.dumps(payload)
+            assert "OBSOLETE_RENDER_HISTORY" not in encoded
+            assert len(payload["media"])==100
+            assert all(row["appearance_roles"]==["camera"] for row in payload["media"])
+            assert len(instruction)+len(encoded)<60000
+            return {"scenes":[{"scene_id":row["scene_id"],"asset_ids":[row["allowed_asset_ids"][0]]*len(row["shot_cues"])} for row in payload["scenes"]]}
+    api=API();shots,board=planning.make(api,script,speech,media,tmp_path)
+    assert api.calls==2 and board["model_error"] is None and len(shots)==8
+    assert len(media["assets"])==100

@@ -144,7 +144,8 @@ def compact_media(asset):
          "width":asset.get("width"),"height":asset.get("height"),"duration_seconds":asset.get("duration_seconds") or asset.get("duration"),
          "source_scene_id":inspection.get("scene_id"),"relationship":inspection.get("relation"),"presentation_class":inspection.get("presentation_class"),
          "derived_from_video":asset.get("derived_from_video"),"input_method":asset.get("inspection_mode"),
-         "editorial_observation":asset.get("editorial_observation"),"finished_frame_review":asset.get("finished_frame_review"),"creator":asset.get("creator"),
+         "editorial_observation":str(asset.get("editorial_observation") or "")[:240] or None,
+         "appearance_roles":asset.get("finished_frame_review",{}).get("roles") or None,"creator":asset.get("creator"),
          "presentation":inspection.get("presentation") or asset.get("footage_presentation")}
     title=str(asset.get("title",""))
     if title and title!=asset.get("subject"):row["title"]=title[:120]
@@ -190,7 +191,7 @@ def planning_batches(payload,max_characters,max_scenes=4):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v27-budget-usage-fields",script,[s["duration"] for s in speech["scenes"]],
+    fingerprint=key("simple-order-v28-compact-appearance-history",script,[s["duration"] for s in speech["scenes"]],
       [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection","editorial_observation")} for a in media["assets"]],media["scenes"],media.get("visual_mode","footage_first"))
     path=directory/"storyboard.json";previous=None
     if path.exists():
