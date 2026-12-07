@@ -85,7 +85,7 @@ def build_plan(api,script,directory,limits):
                 "Create natural YouTube searches that a person would actually type to find camera footage. "
                 "For each passage provide 12-18 distinct subject queries, normally 2-5 words and never over 7 words. "
                 "Each query should name ONE person, event, subject or activity, optionally with a place or year. "
-                "Do not concatenate the script, several people, multiple actions or all locations. "
+                "Do not concatenate the script, several people, multiple actions or all locations. Use a country, region or identifying surname when an ambiguous place or nickname would otherwise retrieve a different subject; keep the query short. "
                 "Do not pad queries by repeatedly adding footage/archive/raw/documentary suffixes. "
                 "Supply genuine historical spellings, alternative names and original-language names in aliases and topic_aliases; do not invent aliases. "
                 "Provide 8-12 related_queries for broader people, institutions, activities and relevant related events when literal footage is scarce. "

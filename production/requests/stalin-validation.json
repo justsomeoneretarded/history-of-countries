@@ -12,7 +12,7 @@
   "youtube_review_limit": 64,
   "retain_reviewed_media": true,
   "broaden_sources": false,
-  "purpose": "Apply the remaining saved finished-film observations generically before rerendering. Verify corrected visible labels, clean image anchors, shared preferences for derived stills and retriable finished-review batches. Preserve the accepted script, whole-episode Orus narration and all retained media. No source search, source reinspection, new TTS, manual clip IDs or scene orders. Use the corrected hosted-runner Gemini 3.6 picture-planning configuration and the fully tested 349-test revision.",
+  "purpose": "Validate recovered finished-film notes and the free-tier model allocation. Keep the accepted story, complete Orus narration and retained source library; no new TTS, source discovery, source reinspection, manual asset IDs or scene orders. Use available free Gemini text fallback when the preferred review model has exhausted its provider quota.",
   "resume_run": "47717367178",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
