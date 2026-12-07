@@ -9,8 +9,13 @@
   "review_cut": false,
   "editorial_draft": null,
   "visual_mode": "footage_first",
-  "youtube_review_limit": 16,
+  "youtube_review_limit": 32,
   "retain_reviewed_media": true,
-  "broaden_sources": false,
-  "purpose": "Fresh full-episode validation from a title and short brief. Test generic short queries, genuine dynamically derived aliases, shot-level first-source observations, stronger original writing and automatic finished-film refinement. No inherited footage, manual search terms, source IDs, scene orders or topic-specific production rules."
+  "broaden_sources": true,
+  "purpose": "Keep the accepted short-brief story and complete Orus narration. Broaden source research using generic short queries, wider-era people and activity, ambiguous-name disambiguation and scenery-last priority. Retain existing source observations without reinspection. Validate the free-tier Gemini fallback and finished-film refinements. No manual search terms, source IDs, visual notes or scene orders.",
+  "refresh_footage": true,
+  "reuse_catalogue": false,
+  "resume_run": "47717826185",
+  "resume_repository": "justsomeoneretarded/history-of-countries",
+  "resume_artifact": "countries-checkpoint"
 }
