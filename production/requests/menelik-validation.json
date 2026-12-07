@@ -11,11 +11,11 @@
   "visual_mode": "footage_first",
   "youtube_review_limit": 32,
   "retain_reviewed_media": true,
-  "broaden_sources": true,
-  "purpose": "Keep the accepted short-brief story and complete Orus narration. Broaden source research using generic short queries, wider-era people and activity, ambiguous-name disambiguation and scenery-last priority. Retain existing source observations without reinspection. Validate the free-tier Gemini fallback and finished-film refinements. No manual search terms, source IDs, visual notes or scene orders.",
-  "refresh_footage": true,
-  "reuse_catalogue": false,
-  "resume_run": "47717826185",
+  "broaden_sources": false,
+  "purpose": "Apply saved finished-film observations and the generic visible-media-form review to the existing source library. Preserve the accepted script and complete Orus narration; no new source discovery, source reinspection, TTS, manual search terms, source IDs, clip orders or topic rules. Prefer camera recordings over illustrated source videos, remove accidental tiny end-of-cue inserts, and keep different-year or related-person footage broadly usable.",
+  "refresh_footage": false,
+  "reuse_catalogue": true,
+  "resume_run": "47743443624",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint"
 }
