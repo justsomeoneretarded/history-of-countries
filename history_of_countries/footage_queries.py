@@ -2,7 +2,10 @@
 import re
 from .core import key,read_json,save_json,PipelineError
 
-VERSION="findable-query-families-v2-scenery-last"
+VERSION="findable-query-families-v3-broader-periods"
+CENTURY_PATTERN=r"\b\d{1,2}(?:st|nd|rd|th)\s+centur(?:y|ies)\b"
+YEAR_PATTERN=r"\b[12]\d{3}s?\b"
+PERIOD_PATTERN=CENTURY_PATTERN+"|"+YEAR_PATTERN+r"|\b\d{1,4}\s*(?:BCE|BC|CE|AD)\b"
 MEDIA_WORDS={"footage","archive","archival","historical","documentary","video","videos","film","films","raw","original","recording","recordings","camera"}
 IMAGE_WORDS={"portrait","portraits","photograph","photographs","photo","photos","painting","paintings","image","images"}
 OPENERS={"The","But","And","His","Her","They","Their","This","That","These","Those","There","Then","When","After","Before","Now","What","Why","Some","One","Two","With","Yet","Instead","Once","Even","Today","During","Without","Most","Despite","For","From","In","At","By"}
@@ -16,6 +19,9 @@ def clean_query(value,max_words=7):
     for token in tokens:
         if not collapsed or token.casefold()!=collapsed[-1].casefold():collapsed.append(token)
     text=" ".join(collapsed).strip(" ,;:.")
+    if re.search(CENTURY_PATTERN,text,re.I) and re.search(YEAR_PATTERN,text,re.I):
+        text=re.sub(CENTURY_PATTERN,"",text,flags=re.I)
+        text=" ".join(text.split());collapsed=text.split()
     if len(text)<2 or len(collapsed)>max_words or len(text)>120:return None
     return text
 
@@ -53,8 +59,17 @@ def local_queries(scene,title):
     label=str(scene.get("date_label",""))
     years=re.findall(r"(?<!\d)(?:1\d{3}|20\d{2})(?!\d)",label)
     if years:
-        for subject in subjects[:2]:values.append(subject+" "+years[0])
+        for subject in subjects[:2]:
+            if not re.search(PERIOD_PATTERN,subject,re.I):values.append(subject+" "+years[0])
     return list(dict.fromkeys(q for value in values if (q:=clean_query(value))))
+
+def period_free_query(value):
+    """Broaden a real subject/activity query without inventing a new topic."""
+    relaxed=re.sub(PERIOD_PATTERN," ",str(value),flags=re.I)
+    relaxed=re.sub(r"\b(?:in|during|around|circa)\s*$","",relaxed.strip(),flags=re.I)
+    result=clean_query(relaxed)
+    if not result or len(result.split())<2 or signature(result)==signature(str(value)):return None
+    return result
 
 def scenery_queries(scene,title):
     place=clean_query(str(scene.get("location","")))
@@ -114,9 +129,11 @@ def build_plan(api,script,directory,limits):
     for scene in script["scenes"]:
         ident=str(scene["scene_id"])
         # Semantic model queries precede compact deterministic recovery terms.
+        local=local_queries(scene,script["title"])
+        broader=list(dict.fromkeys(value for term in generated.get(ident,[])+related.get(ident,[])+local if (value:=period_free_query(term))))
         groups=[("subject",generated.get(ident,[])),("alias",aliases.get(ident,[])),
-                ("related",related.get(ident,[])),("alias",([canonical] if canonical else [])+topic_aliases),
-                ("subject",local_queries(scene,script["title"])),("last_resort",model_scenery.get(ident,[]))]
+                ("related",broader+related.get(ident,[])),("alias",([canonical] if canonical else [])+topic_aliases),
+                ("subject",local),("last_resort",model_scenery.get(ident,[]))]
         queue=[];scenic[ident]=[]
         # Interleave exact subject, aliases and broader action searches early.
         for index in range(max((len(v) for _,v in groups),default=0)):

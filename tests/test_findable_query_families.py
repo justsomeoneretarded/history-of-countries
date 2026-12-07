@@ -71,3 +71,21 @@ def test_model_generated_scenery_is_deferred_even_when_misfiled_as_a_subject(tmp
         assert terms.index(term)>terms.index("Marova army")
         assert terms.index(term)>terms.index("Port Ilen workers")
     assert len({q.signature(term) for term in terms})==len(terms)
+
+
+def test_period_relaxation_finds_broader_activity_without_duplicating_century_and_year(tmp_path):
+    assert q.clean_query("Marova soldiers 19th century 1882")=="Marova soldiers 1882"
+    assert q.period_free_query("Marova soldiers 19th century")=="Marova soldiers"
+    assert q.period_free_query("Marova famine 1932")=="Marova famine"
+    class API:
+        def text(self,*args,**kwargs):
+            return {"scenes":[{"scene_id":"1","queries":["Marova soldiers 19th century 1917"],
+                "related_queries":["Marova farms 1930s"]},
+                {"scene_id":"2","queries":["Port Ilen workers 1932"]}]}
+    rows,note=q.build_plan(API(),script(),tmp_path,search.Limits())
+    terms=[row["query"] for row in rows]
+    assert {"Marova soldiers 1917","Marova soldiers","Marova farms","Port Ilen workers"}<=set(terms)
+    assert not any("century 1917" in term for term in terms)
+    first_scenery=next(i for i,row in enumerate(rows) if row["search_tier"]=="last_resort")
+    assert terms.index("Marova soldiers")<first_scenery
+    assert len({q.signature(term) for term in terms})==len(terms)
