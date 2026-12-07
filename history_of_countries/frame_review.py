@@ -21,7 +21,12 @@ INSTRUCTION=(
     "Report conspicuous central publisher or stock-preview text spanning faces, bodies or the main subject, even when the underlying camera footage is historical and useful. "
     "This is a preference for cleaner available pictures; small archival corner marks remain acceptable and no source is rejected. "
     "Do not call moving footage an exact duplicate merely because the same camera setup, person, event or location recurs; consecutive cuts can be continuations. "
-    "Do not penalize useful historical photos, paintings, maps or documents for being still images. "
+    "First judge visible visual form from the pixels; the saved description and narration are not evidence that a frame is real camera footage. "
+    "Do not penalize useful historical photos, paintings, maps or documents supplied as STILL-IMAGE assets for being still images. "
+    "That still-image allowance does not apply to a VIDEO showing painterly, rendered or stylized historical recreations. "
+    "For VIDEO assets, report clearly illustrated faces, clothing, interiors or landscapes as graphic even when they look cinematic, attractive, plausible and closely related to the story. "
+    "Describe the visible illustrated or rendered form; do not claim certainty about AI provenance or historical identities. "
+    "A conspicuous source swirl, cube or other decorative transition covering the picture is graphic; ordinary camera movement is not. "
     "Each shot includes its storage medium. If a VIDEO is visibly a full-frame painting, illustration, CGI scene or still-image montage, use graphic and describe that form; it must not be mistaken for real camera footage merely because its file is video. "
     "A camera recording of an artwork in a real museum is different from a full-frame panned or animated illustration. Historical images remain useful as brief still anchors. "
     "Flag a shaky narrow museum tour or repeated empty walls as weak presentation when clearer related pictures are available. "
@@ -42,7 +47,7 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
     movie=Path(movie);work=Path(work)
     with movie.open("rb") as stream:digest=hashlib.file_digest(stream,"sha256").hexdigest()
     model=os.getenv("GEMINI_FRAME_REVIEW_MODEL","gemini-3.6-flash")
-    fingerprint=key("finished-appearance-v4-visible-media-form",digest,script,model)
+    fingerprint=key("finished-appearance-v5-form-before-description",digest,script,model)
     root=work/"finished-frame-review"/fingerprint;root.mkdir(parents=True,exist_ok=True)
     saved=root/"review.json"
     if saved.exists() and read_json(saved).get("assessed"):return read_json(saved)
@@ -51,15 +56,15 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
     sheets=[];samples=[]
     for start in range(0,len(timeline),24):
         group=timeline[start:start+24]
-        sheet=Image.new("RGB",(1280,204*((len(group)+3)//4)),(9,15,21));draw=ImageDraw.Draw(sheet)
+        sheet=Image.new("RGB",(1920,294*((len(group)+3)//4)),(9,15,21));draw=ImageDraw.Draw(sheet)
         for offset,row in enumerate(group):
             ident="Q"+str(start+offset+1).zfill(3);at=(row["global_start"]+row["global_end"])/2
             path=root/(ident+".jpg")
             if not path.exists():
-                ffmpeg("-ss",str(at),"-i",movie,"-frames:v","1","-vf","scale=320:180:force_original_aspect_ratio=decrease",path,timeout=45)
-            x=(offset%4)*320;y=(offset//4)*204
-            with Image.open(path) as frame:sheet.paste(frame,(x+(320-frame.width)//2,y))
-            draw.text((x+5,y+182),f'{ident} | scene {row["scene_id"]} | {at:.1f}s',font=font(14),fill="white")
+                ffmpeg("-ss",str(at),"-i",movie,"-frames:v","1","-vf","scale=480:270:force_original_aspect_ratio=decrease",path,timeout=45)
+            x=(offset%4)*480;y=(offset//4)*294
+            with Image.open(path) as frame:sheet.paste(frame,(x+(480-frame.width)//2,y))
+            draw.text((x+5,y+272),f'{ident} | scene {row["scene_id"]} | {at:.1f}s',font=font(18),fill="white")
             asset=records[row["asset_id"]]
             samples.append({"shot_id":ident,"asset_id":row["asset_id"],"scene_id":str(row["scene_id"]),
                 "seconds":round(at,3),"description":visible_label(asset)[:220],"medium":asset.get("medium"),
