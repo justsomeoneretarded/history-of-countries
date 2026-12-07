@@ -20,13 +20,16 @@ def test_local_style_results_are_cached_for_the_same_finished_frames(tmp_path,mo
     calls=[]
     def predict(paths,descriptions):
         calls.append(paths)
-        assert descriptions==["Related historical scene","Related activity"]
+        assert descriptions[0] in {"Related historical scene","Another related scene"}
+        assert descriptions[1]=="Related activity"
         assert all(path.parent==tmp_path for path in paths)
         return [[.05,.05,.4,.4,.1],[.4,.4,.1,.05,.05]]
     monkeypatch.setattr(local_style,"predictions",predict)
     first=local_style.review(rows(),tmp_path);second=local_style.review(rows(),tmp_path)
     assert first["assessed"] and first["notes"]==second["notes"] and len(calls)==1
     assert first["samples"]==2
+    changed=rows();changed[0]["description"]="Another related scene"
+    assert local_style.review(changed,tmp_path)["assessed"] and len(calls)==2
 
 def test_provider_outage_can_add_local_finished_frame_advice_without_claiming_full_review(tmp_path,monkeypatch):
     movie=tmp_path/"film.mp4";movie.write_bytes(b"completed movie")

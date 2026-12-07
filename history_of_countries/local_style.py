@@ -62,7 +62,7 @@ def style_notes(samples,scores):
 def review(samples,directory):
     directory=Path(directory)
     rows=[row for row in samples if row.get("medium") in VIDEO]
-    cache=directory/("local-style-"+key(MODEL,LABELS,[row["shot_id"] for row in rows])+".json")
+    cache=directory/("local-style-"+key(MODEL,LABELS,[(row["shot_id"],row.get("description","")) for row in rows])+".json")
     try:
         if cache.exists():record=read_json(cache)
         else:
