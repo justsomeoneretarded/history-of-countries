@@ -137,3 +137,42 @@ def test_isolated_worker_retains_playable_eof_and_removes_request_file(tmp_path,
     assert duration(result)==pytest.approx(2,abs=.1)
     assert all(not path.exists() for path in requests)
     assert download_access.routes()[0]=="fallback" and download_access.prefers_public("fallback")
+
+
+def test_public_preference_still_tries_a_working_configured_session_when_needed(tmp_path,monkeypatch):
+    import shutil
+    monkeypatch.delenv("YTDLP_FALLBACK_PROXY",raising=False)
+    monkeypatch.setenv("YOUTUBE_COOKIE_FILE","/private/fixture-cookies.txt")
+    download_access.record_public_success("direct")
+    source=tmp_path/"original.mp4"
+    ffmpeg("-f","lavfi","-i","testsrc2=size=160x90:rate=15","-t","2","-an","-c:v","libx264",source)
+    calls=[]
+    class Client:
+        def __init__(self,options):self.options=options
+        def __enter__(self):return self
+        def __exit__(self,*args):return False
+        def download(self,urls):
+            calls.append(self.options.get("cookiefile"))
+            if not self.options.get("cookiefile"):
+                self.options["logger"].warning("Sign in to confirm you're not a bot")
+                raise PipelineError("Login required")
+            target=Path(self.options["outtmpl"].replace("%(ext)s","mp4"))
+            shutil.copyfile(source,target)
+    result=youtube.download_excerpt({"id":"abcdefghijk","duration":2},0,2,tmp_path/"clip.mp4",ydl_factory=Client)
+    assert calls==[None,"/private/fixture-cookies.txt"]
+    assert duration(result)==pytest.approx(2,abs=.1)
+    assert read_json(result.with_suffix(".acquisition.json"))["session"]=="configured"
+    assert not download_access.prefers_public("direct")
+
+def test_explicit_session_profiles_remain_distinct_after_a_public_success(monkeypatch):
+    monkeypatch.setenv("YOUTUBE_COOKIE_FILE","/private/fixture-cookies.txt")
+    download_access.record_public_success("direct")
+    assert "cookiefile" not in youtube._options("direct")
+    assert "cookiefile" not in youtube._options("direct",True)
+    assert youtube._options("direct",False)["cookiefile"]=="/private/fixture-cookies.txt"
+
+def test_direct_transfer_can_replace_an_older_fallback_preference(monkeypatch):
+    monkeypatch.setenv("YTDLP_FALLBACK_PROXY","http://127.0.0.1:40001")
+    download_access.record_route_success("fallback")
+    download_access.record_route_success("direct")
+    assert download_access.routes()==["direct","fallback"]

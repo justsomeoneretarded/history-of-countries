@@ -43,6 +43,8 @@ def record_route_success(route: str):
         if not _state["prefer_fallback"]:
             print("Footage downloads now use the fallback network route for this run.", flush=True)
         _state["prefer_fallback"] = True
+    elif route == "direct":
+        _state["prefer_fallback"] = False
 
 
 def prefers_public(route: str) -> bool:
@@ -52,6 +54,11 @@ def prefers_public(route: str) -> bool:
 def record_public_success(route: str):
     _state["public_routes"].add(route)
     print("Footage downloads use a public session on the working route.", flush=True)
+
+
+def record_configured_success(route: str):
+    """A public-session hint must never suppress a later working private session."""
+    _state["public_routes"].discard(route)
 
 
 def reset():

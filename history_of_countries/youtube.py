@@ -51,14 +51,15 @@ class AccessLog:
         self.auth_required="authentication_required" in self.flags
     def error(self,message):self.warning(message)
 
-def _options(route=None,anonymous=False):
+def _options(route=None,anonymous=None):
     result={"quiet":True,"no_warnings":True,"noplaylist":True,"socket_timeout":30,
             "retries":3,"extractor_retries":1,"format_sort":["res","vcodec:h264"],"skip_download":True,"ignoreerrors":False,
             "ignore_no_formats_error":True,"lazy_playlist":True}
     node=shutil.which("node")
     if node:result["js_runtimes"]={"node":{"path":node}}
     result=download_access.options(result,route or download_access.routes()[0])
-    if anonymous:result.pop("cookiefile",None)
+    if anonymous is True:result.pop("cookiefile",None)
+    elif anonymous is False and os.getenv("YOUTUBE_COOKIE_FILE"):result["cookiefile"]=os.environ["YOUTUBE_COOKIE_FILE"]
     return result
 
 def download_failure_reason(exc):
@@ -93,12 +94,13 @@ def download_excerpt(info,start,end,target,height=1080,ydl_factory=None):
     """Retry configured routes and retain safe reasons for each failed attempt."""
     failures=[]
     for route in download_access.routes():
-        profiles=[False] if download_access.prefers_public(route) or not os.getenv("YOUTUBE_COOKIE_FILE") else [False,True]
+        profiles=([True,False] if download_access.prefers_public(route) else [False,True]) if os.getenv("YOUTUBE_COOKIE_FILE") else [True]
         for anonymous in profiles:
             try:
                 path=_download_excerpt_route(info,start,end,target,height,ydl_factory,route,anonymous=anonymous)
                 download_access.record_route_success(route)
                 if anonymous:download_access.record_public_success(route)
+                else:download_access.record_configured_success(route)
                 return path
             except Exception as exc:
                 transfer_diagnostic(info,route,"public_source_download" if anonymous else "source_download",exc)
@@ -208,6 +210,7 @@ def isolated_download_excerpt(info,start,end,target,height=1080):
         acquisition=read_json(target.with_suffix(".acquisition.json"))
         download_access.record_route_success(acquisition["route"])
         if acquisition.get("session")=="public":download_access.record_public_success(acquisition["route"])
+        else:download_access.record_configured_success(acquisition["route"])
         return target
     finally:
         request.unlink(missing_ok=True)
