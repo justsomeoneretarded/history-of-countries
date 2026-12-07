@@ -2,9 +2,10 @@
   "updated": "2026-12-07",
   "repository": "justsomeoneretarded/history-of-countries",
   "ci": {
-    "run": 47842471998,
-    "tests": 372,
-    "conclusion": "success"
+    "run": 47857971290,
+    "tests": 378,
+    "conclusion": "success",
+    "seconds": 47.22
   },
   "scope": "Topic-derived short search families, broad eligibility, ranked alternatives, whole-frame editing, saved-source picture refinement and bounded free-model recovery.",
   "policies": {
@@ -89,6 +90,74 @@
         "assessed_sections": 0,
         "total_sections": 3,
         "reason": "Temporary free-model service unavailability"
+      },
+      "manual_limit": "Original archive marks and occasional repeated setups remain. Sampled AAC review noted a slightly theatrical cadence."
+    },
+    "menelik": {
+      "run": 47850899892,
+      "video_artifact": 16080059181,
+      "checkpoint_artifact": 16081085934,
+      "production_conclusion": "success",
+      "production_code_ci": {
+        "run": 47849265216,
+        "tests": 377
+      },
+      "duration_seconds": 496.466667,
+      "words": 1264,
+      "source_video_percent": 84.155,
+      "source_video_seconds": 417.8,
+      "youtube_seconds": 220.267,
+      "visual_families": 82,
+      "timeline_rows": 133,
+      "physical_shots": 131,
+      "subsecond_physical_inserts": 0,
+      "voice": "Orus",
+      "tts_model": "gemini-3.8-flash-tts",
+      "narration_seconds": 495.28,
+      "words_per_minute": 153.1255,
+      "time_stretch_applied": false,
+      "technical_passed": true,
+      "lufs": -16.04,
+      "true_peak_dbfs": -2.75,
+      "source_crop": false,
+      "image_animation": false,
+      "manual_shot_midpoints_inspected": 133,
+      "thumbnail_inspected": true,
+      "final_listening": {
+        "assessed": true,
+        "naturalness": 8,
+        "clarity": 9,
+        "rhythm": 8,
+        "issues": [],
+        "scope": "Sampled final AAC observations, not perfect pronunciation or retention certification"
+      },
+      "gemini_frame_review": {
+        "assessed": false,
+        "passes": 2,
+        "failed_batches": [
+          3,
+          3
+        ],
+        "reason": "Temporary free-model unavailability; zero notes is not a clean Gemini assessment"
+      },
+      "local_visual_form": {
+        "assessed": true,
+        "video_frame_samples": [
+          111,
+          115
+        ],
+        "notes": [
+          10,
+          0
+        ],
+        "new_asset_preferences": 7,
+        "retained_source_eligibility": true,
+        "manual_limit": "Some photorealistic rendered-looking source sequences remain; this relative classifier is not a perfect style or provenance test."
+      },
+      "picture_plan": {
+        "mode": "Gemini_previous_plan",
+        "repairs": 0,
+        "model_error": "Preferred model unavailable; accepted previous plan reused"
       }
     }
   },
@@ -139,11 +208,27 @@
         "issues": []
       },
       "status": "Illustrated source sequences still seen; later direct older-model visual repair is running."
+    },
+    "menelik_checkpoint": {
+      "run": 47843106509,
+      "video_artifact": 16076948223,
+      "checkpoint_artifact": 16076309886,
+      "duration_seconds": 496.466667,
+      "source_video_percent": 83.55,
+      "visual_families": 85,
+      "timeline_rows": 131,
+      "technical_passed": true,
+      "frame_review_assessed": false,
+      "frame_review_notes": [
+        6,
+        0
+      ],
+      "failed_review_batches": [
+        1,
+        3
+      ],
+      "status": "Completed saved-source checkpoint; final local-form-and-variety repair follows."
     }
-  },
-  "production_in_progress": {
-    "checked_at": "2026-12-07T14:37:00Z",
-    "menelik": 47843106509
   },
   "free_recovery_live_test": {
     "run": 47805947352,
@@ -177,5 +262,38 @@
       "after": 12.6
     },
     "scope": "Comparison of exported variants, including later appearance preferences; not an isolated single-variable retention experiment."
+  },
+  "local_visual_form": {
+    "model": "open-clip/ViT-B-32/laion2b_s34b_b79k",
+    "policy": "matched-content-v2",
+    "scope": "Finished-film video-shot frames only; comparative advice alongside Gemini. Historical still-image assets exempt; no source removal or AI-provenance claim.",
+    "diagnostic_run": 47847231555,
+    "samples": 117,
+    "assessed": true,
+    "notes": 12,
+    "flagged_frames_manually_inspected": 12,
+    "rejected_initial_calibration": {
+      "run": 47846114040,
+      "reason": "Generic labels incorrectly flagged real camera footage of architecture; matched-content prompts corrected those examples."
+    },
+    "saved_source_comparison": {
+      "checkpoint_run": 47843106509,
+      "final_run": 47850899892,
+      "same_story_voice_library": true,
+      "flagged_asset_count": 7,
+      "flagged_asset_seconds_before": 59.767,
+      "flagged_asset_seconds_after": 0,
+      "flagged_asset_cuts_before": 15,
+      "flagged_asset_cuts_after": 0,
+      "scope": "Exposure to these seven known assets only; other rendered-looking source scenes remain."
+    }
+  },
+  "optional_picture_planning": {
+    "timeout_per_model_seconds": 120,
+    "attempts_per_model": 1,
+    "minimum_spacing_seconds": 65,
+    "usage_fields_in_batch_estimate": true,
+    "duplicate_appearance_history_compacted": true,
+    "all_sources_preserved": true
   }
 }
