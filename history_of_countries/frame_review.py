@@ -48,7 +48,7 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
     movie=Path(movie);work=Path(work)
     with movie.open("rb") as stream:digest=hashlib.file_digest(stream,"sha256").hexdigest()
     model=os.getenv("GEMINI_FRAME_REVIEW_MODEL","gemini-3.1-flash-lite")
-    fingerprint=key("finished-appearance-v5-form-before-description",digest,script,model)
+    fingerprint=key("finished-appearance-v6-local-visual-form",digest,script,model)
     root=work/"finished-frame-review"/fingerprint;root.mkdir(parents=True,exist_ok=True)
     saved=root/"review.json"
     if saved.exists() and read_json(saved).get("assessed"):return read_json(saved)
@@ -105,12 +105,12 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
                     target.append({**sample,"visible_subject":visible,"role":note["role"],"issue":issue})
         except (PipelineError,ValueError,KeyError,IndexError,TypeError) as exc:
             errors.append({"batch":start//2,"error":type(exc).__name__})
-    fallback=None
-    if errors:
-        fallback=local_style.review(samples,root)
-        existing={(row["shot_id"],row["role"]) for row in notes}
-        for row in fallback.get("notes",[]):
-            if (row["shot_id"],row["role"]) not in existing:notes.append(row)
+    # Visual form is a separate, local comparison. A successful general
+    # Gemini review can still miss a rendered sequence inside a video file.
+    fallback=local_style.review(samples,root)
+    existing={(row["shot_id"],row["role"]) for row in notes}
+    for row in fallback.get("notes",[]):
+        if (row["shot_id"],row["role"]) not in existing:notes.append(row)
     result={"fingerprint":fingerprint,"created_at":time.time(),"script_fingerprint":key(script),"pass_index":pass_index,"model":model,"models_used":sorted(models_used),"assessed":not errors,
         "errors":errors,"notes":notes,"context_advice":context_advice,"sample_count":len(samples),"sheets":[str(path) for path in sheets],
         "scope":"One midpoint from every finished shot. Appearance advice only; no source reinspection, eligibility gate or historical fact review."}

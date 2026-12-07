@@ -48,3 +48,20 @@ def test_provider_outage_can_add_local_finished_frame_advice_without_claiming_fu
     updated,changed=frame_review.apply_notes(catalogue,report)
     assert changed==["paint-video"] and len(updated["assets"])==len(catalogue["assets"])
     assert "finished_frame_review" not in catalogue["assets"][0]
+
+
+def test_successful_general_review_does_not_hide_separate_visual_form_advice(tmp_path,monkeypatch):
+    movie=tmp_path/"film.mp4";movie.write_bytes(b"completed movie")
+    def capture(*args,**kwargs):Image.new("RGB",(80,45),"gray").save(args[-1])
+    monkeypatch.setattr(frame_review,"ffmpeg",capture)
+    monkeypatch.setattr(local_style,"predictions",lambda paths,descriptions:[[.01,.01,.6,.3,.08] for _ in paths])
+    class API:
+        def request(self,*args,**kwargs):
+            return {"candidates":[{"content":{"parts":[{"text":'{"notes":[]}'}]}}]}
+    timeline=[{"asset_id":"scene","scene_id":1,"global_start":0,"global_end":4}]
+    media={"assets":[{"id":"scene","medium":"video","subject":"Historical scene"}],"scenes":{"1":["scene"]}}
+    script={"title":"A history","scenes":[{"scene_id":1,"narration":"People built a state."}]}
+    report=frame_review.review(API(),movie,script,timeline,media,tmp_path)
+    assert report["assessed"] and report["style_fallback"]["assessed"]
+    assert report["notes"][0]["asset_id"]=="scene" and report["notes"][0]["role"]=="graphic"
+    assert len(media["assets"])==1 and "finished_frame_review" not in media["assets"][0]
