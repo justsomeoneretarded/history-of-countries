@@ -2,8 +2,8 @@
   "updated": "2026-12-07",
   "repository": "justsomeoneretarded/history-of-countries",
   "ci": {
-    "run": 47794712692,
-    "tests": 363,
+    "run": 47842471998,
+    "tests": 372,
     "conclusion": "success"
   },
   "scope": "Topic-derived short search families, broad eligibility, ranked alternatives, whole-frame editing, saved-source picture refinement and bounded free-model recovery.",
@@ -61,7 +61,37 @@
     "YouTube availability varies between hosted runners.",
     "Final Menelik repair includes usage-aware batch sizing; otherwise dynamic per-clip fields could exceed the configured prompt limit in a large shared catalogue."
   ],
-  "final_exports": {},
+  "final_exports": {
+    "stalin": {
+      "run": 47802484779,
+      "video_artifact": 16057532682,
+      "checkpoint_artifact": 16057337891,
+      "duration_seconds": 483.47,
+      "source_video_percent": 90.099,
+      "youtube_seconds": 218.533,
+      "visual_families": 51,
+      "timeline_rows": 123,
+      "physical_shots": 119,
+      "subsecond_physical_inserts": 0,
+      "voice": "Orus",
+      "tts_model": "gemini-3.8-flash-tts",
+      "technical_passed": true,
+      "lufs": -16.05,
+      "true_peak_dbfs": -2.69,
+      "source_crop": false,
+      "image_animation": false,
+      "manual_shot_midpoints_inspected": 123,
+      "thumbnail_inspected": true,
+      "production_conclusion": "failure",
+      "failure_scope": "Old optional refinement step exceeded 60 minutes during its final review, after the rendered MP4 and technical reports completed.",
+      "independent_review": {
+        "run": 47841789322,
+        "assessed_sections": 0,
+        "total_sections": 3,
+        "reason": "Temporary free-model service unavailability"
+      }
+    }
+  },
   "intermediate_exports": {
     "menelik_v4": {
       "run": 47783843493,
@@ -76,11 +106,76 @@
       ],
       "all_review_passes_assessed": true,
       "manual_frame_observation": "All 131 shot midpoints inspected; the automated review missed some illustrated sequences and source transition graphics. Later planning batches also exceeded the local prompt limit, so this is an intermediate cut."
+    },
+    "menelik_recovery": {
+      "run": 47807247224,
+      "video_artifact": 16061933863,
+      "duration_seconds": 496.48,
+      "source_video_percent": 87.075,
+      "visual_families": 88,
+      "cuts": 132,
+      "physical_shots": 130,
+      "subsecond_physical_inserts": 0,
+      "technical_passed": true,
+      "lufs": -16.04,
+      "true_peak_dbfs": -2.75,
+      "frame_review_assessed": false,
+      "frame_review_notes": [
+        8,
+        0
+      ],
+      "frame_review_failed_batches": [
+        2,
+        3
+      ],
+      "models_used_in_partial_review": [
+        "gemini-3.5-flash-lite"
+      ],
+      "final_listening": {
+        "assessed": true,
+        "naturalness": 9,
+        "clarity": 10,
+        "rhythm": 9,
+        "issues": []
+      },
+      "status": "Illustrated source sequences still seen; later direct older-model visual repair is running."
     }
   },
   "production_in_progress": {
-    "checked_at": "2026-12-07T10:21:00Z",
-    "stalin": 47792024573,
-    "menelik": 47795294421
+    "checked_at": "2026-12-07T14:37:00Z",
+    "menelik": 47843106509
+  },
+  "free_recovery_live_test": {
+    "run": 47805947352,
+    "film_run": 47795294421,
+    "total_sections": 3,
+    "sections_assessed": 3,
+    "models_used": [
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite"
+    ],
+    "scope": "Existing finished MP4, audio included, sampled at 2 fps; no source reinspection or regeneration",
+    "later_availability": "Subsequent calls also encountered older-model service outages; success is not universal availability."
+  },
+  "optional_refinement": {
+    "budget_seconds": 3300,
+    "actions_step_seconds": 3600,
+    "transactional_candidate_outputs": true,
+    "deferred_review_is_assessed": false,
+    "regression": "Run 47802484779 timed out during final review after its complete final render; its media checks passed. Deadline handling and interrupted-candidate publication are now tested."
+  },
+  "repetition_comparison": {
+    "baseline_run": 47792024573,
+    "later_run": 47802484779,
+    "same_accepted_story_audio_and_library": true,
+    "most_used_setup_seconds": {
+      "before": 60,
+      "after": 26.767
+    },
+    "yalta_photograph_seconds": {
+      "before": 33.467,
+      "after": 12.6
+    },
+    "scope": "Comparison of exported variants, including later appearance preferences; not an isolated single-variable retention experiment."
   }
 }
