@@ -348,7 +348,7 @@ def _fallback_still(options,records,scene,cue,exposure,previous_asset):
         if appearance_caution(asset):value-=8
         value+=2*relation_rank(asset,scene,cue)[1]
         family=asset.get("derived_from_video") or aid;used=exposure.get(family,0)
-        value-=min(max(0,value)*.35,2*used)
+        value-=4*used
         return (int(not appearance_caution(asset)),value,int(family!=previous_family),-used)
     return max(images,key=score)
 
@@ -416,6 +416,11 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     replacement=_fallback_still(options,records,scene,cue,visual_exposure,previous_asset)
                     if replacement is not None and not appearance_caution(records[replacement]):planned_still=replacement
                     elif videos:planned_still=None
+                if motion_first and not respect_choices and planned_still is not None:
+                    family=records[planned_still].get("derived_from_video") or planned_still
+                    if visual_exposure.get(family,0):
+                        alternative=_fallback_still(options,records,scene,cue,visual_exposure,previous_asset)
+                        if alternative is not None:planned_still=alternative
                 moving=[]
                 for aid,available in videos:
                     if not preferred_motion(records[aid]):continue
@@ -442,8 +447,15 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     def choice(pair):
                         rank=relation_rank(records[pair[0]],scene,cue)
                         family=records[pair[0]].get("derived_from_video") or pair[0]
-                        variety=min(.6,.08*visual_exposure.get(family,0))
+                        variety=.5*visual_exposure.get(family,0)
                         return (rank[0],2*rank[1]+rank[2]+rank[3]/100-variety,int(pair[0]!=previous_asset),*rank[4:])
+                    if planned_video and motion_first and not respect_choices:
+                        family=records[planned_video[0]].get("derived_from_video") or planned_video[0]
+                        if visual_exposure.get(family,0):
+                            relationship=relation_rank(records[planned_video[0]],scene,cue)[0]
+                            comparable=[pair for pair in videos if preferred_motion(records[pair[0]]) and
+                                relation_rank(records[pair[0]],scene,cue)[0]>=relationship]
+                            if comparable:planned_video=max(comparable,key=choice)
                     aid,available=planned_video if (prefer_planned or motion_first or respect_choices) and planned_video else max(videos,key=choice)
                     part_end=min(finish,begin+available)
                     source_start=video_frames.get(aid,0)/fps
