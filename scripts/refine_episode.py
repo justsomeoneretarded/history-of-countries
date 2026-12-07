@@ -82,7 +82,7 @@ def refine(request,work,output,api=None,passes=2):
         report=frame_review.review(api,movie,script,timeline,catalogue,work,pass_index=index)
         save_json(work/"finished-frame-review-latest.json",{"script_fingerprint":key(script),"review":report})
         history.append({"pass":index,"assessed":report["assessed"],"sample_count":report["sample_count"],"models_used":report.get("models_used",[]),
-                        "notes":report["notes"],"errors":report["errors"]})
+                        "notes":report["notes"],"errors":report["errors"],"style_fallback":report.get("style_fallback")})
         save_json(output/"finished-frame-review.json",summary)
         updated,changed=frame_review.apply_notes(catalogue,report)
         if not deliberate:save_json(work/"media/media.json",updated)

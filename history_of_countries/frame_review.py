@@ -6,6 +6,7 @@ from .core import ffmpeg,key,read_json,save_json,PipelineError
 from .media_api import portable_schema,json_text
 from .typography import font
 from .footage_policy import visible_label,context_only_observation
+from . import local_style
 
 ROLES={"camera","portrait","document","presenter","graphic","source_text","decorative","unrelated","mixed"}
 SCHEMA={"type":"object","required":["notes"],"properties":{"notes":{"type":"array","items":{
@@ -104,9 +105,16 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
                     target.append({**sample,"visible_subject":visible,"role":note["role"],"issue":issue})
         except (PipelineError,ValueError,KeyError,IndexError,TypeError) as exc:
             errors.append({"batch":start//2,"error":type(exc).__name__})
+    fallback=None
+    if errors:
+        fallback=local_style.review(samples,root)
+        existing={(row["shot_id"],row["role"]) for row in notes}
+        for row in fallback.get("notes",[]):
+            if (row["shot_id"],row["role"]) not in existing:notes.append(row)
     result={"fingerprint":fingerprint,"created_at":time.time(),"script_fingerprint":key(script),"pass_index":pass_index,"model":model,"models_used":sorted(models_used),"assessed":not errors,
         "errors":errors,"notes":notes,"context_advice":context_advice,"sample_count":len(samples),"sheets":[str(path) for path in sheets],
         "scope":"One midpoint from every finished shot. Appearance advice only; no source reinspection, eligibility gate or historical fact review."}
+    if fallback is not None:result["style_fallback"]={k:v for k,v in fallback.items() if k not in {"scores","labels","notes"}}
     save_json(saved,result);return result
 
 
