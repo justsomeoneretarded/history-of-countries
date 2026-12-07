@@ -1,0 +1,242 @@
+Actual Menelik II YouTube searches used by run 47743443624.
+Policy: findable-query-families-v2-scenery-last. Terms are generated from the current story; this report is not a production query template.
+237 query/result sets were used: 157 cached and 80 new network searches. Each set allowed up to 20 results.
+Source discovery retained 202 YouTube excerpts and 118 direct-archive excerpts; no licence/access preflight or second clip review.
+
+001. Magdala Fortress history | scenes 1 | subject | subject | new search | results 19
+002. Shewa | scenes 2,3,6,8 | alias | subject | cached results | results 18
+003. Menelik II coronation | scenes 3 | subject | subject | cached results | results 19
+004. Ethiopian noblemen history | scenes 4 | subject | subject | new search | results 20
+005. Emperor Yohannes IV | scenes 5 | subject | subject | cached results | results 20
+006. Menelik II royal court | scenes 6 | subject | subject | cached results | results 20
+007. Southern Ethiopia plains | scenes 7 | subject | subject | cached results | results 20
+008. Agar Maqnat campaigns | scenes 8 | subject | subject | new search | results 20
+009. Ethiopian soldiers 19th century | scenes 9 | subject | subject | cached results | results 20
+010. Empress Taytu Betul | scenes 10 | subject | subject | cached results | results 20
+011. Harar historical architecture | scenes 11 | subject | subject | cached results | results 20
+012. Addis Ababa history | scenes 12 | subject | subject | cached results | results 20
+013. Treaty of Wuchale | scenes 13 | subject | subject | cached results | results 20
+014. Menelik II | scenes 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21 | alias | subject | cached results | results 19
+015. Ethiopian army encampment | scenes 15 | subject | subject | cached results | results 20
+016. Battle of Adwa | scenes 16 | subject | subject | cached results | results 20
+017. old map of ethiopian empire | scenes 17 | subject | subject | new search | results 19
+018. Menelik II Palace Addis Ababa | scenes 18 | subject | subject | cached results | results 20
+019. Menelik II elderly | scenes 19 | subject | subject | cached results | results 19
+020. Ethiopian empire map 19th century | scenes 20 | subject | subject | new search | results 19
+021. Menelik II funeral procession | scenes 21 | subject | subject | cached results | results 20
+022. Sahle Maryam | scenes 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21 | alias | subject | cached results | results 8
+023. Ethiopian monarchy history | scenes 2 | related | subject | new search | results 19
+024. Ethiopian Empire expansion | scenes 3 | related | subject | new search | results 20
+025. Shewa Palace | scenes 4 | alias | subject | cached results | results 18
+026. Yohannes IV | scenes 5 | alias | subject | cached results | results 20
+027. Ethiopian political history | scenes 6 | related | subject | new search | results 18
+028. Southern Ethiopia | scenes 7,9,20 | alias | subject | cached results | results 20
+029. Scramble for Africa | scenes 8 | related | subject | cached results | results 20
+030. Ethiopian colonial history | scenes 9 | related | subject | new search | results 20
+031. Taytu Betul | scenes 10 | alias | subject | cached results | results 20
+032. Harar | scenes 11 | alias | subject | cached results | results 20
+033. Addis Ababa | scenes 12,14,17,18,19,21 | alias | subject | cached results | results 20
+034. Treaty of Wichale | scenes 13 | alias | subject | new search | results 20
+035. First Italo-Ethiopian War | scenes 14 | related | subject | cached results | results 20
+036. First Italo-Ethiopian War battles | scenes 15 | related | subject | new search | results 20
+037. First Italo-Ethiopian War outcome | scenes 16 | related | subject | new search | results 20
+038. Ethiopian Empire | scenes 17,20 | alias | subject | new search | results 20
+039. Great Ghebbi | scenes 18 | alias | subject | cached results | results 19
+040. succession crisis Ethiopia | scenes 19 | related | subject | new search | results 20
+041. state formation in Africa | scenes 20 | related | subject | new search | results 20
+042. Empress Zewditu reign | scenes 21 | related | subject | new search | results 19
+043. British Expedition to Abyssinia | scenes 1 | related | subject | new search | results 20
+044. Shewa kingdom history | scenes 2,3 | subject | subject | cached results | results 20
+045. Abyssinian rulers | scenes 3 | related | subject | new search | results 17
+046. Ethiopian feudal system | scenes 4 | related | subject | cached results | results 20
+047. Ethiopian civil wars 19th century | scenes 5 | related | subject | new search | results 20
+048. Shewa vassal state history | scenes 6 | subject | subject | new search | results 20
+049. East African trade history | scenes 7 | related | subject | new search | results 19
+050. Ethiopian military 19th century | scenes 8 | subject | subject | new search | results 20
+051. neftenya gabbar system | scenes 9 | subject | subject | new search | results 19
+052. Empresses of Ethiopia | scenes 10 | related | subject | new search | results 19
+053. Islamic history in Ethiopia | scenes 11 | related | subject | new search | results 19
+054. history of Ethiopian capitals | scenes 12 | related | subject | new search | results 20
+055. Italo-Ethiopian relations | scenes 13 | related | subject | cached results | results 20
+056. Menelik II 1891 | scenes 14 | subject | subject | cached results | results 20
+057. 19th century ethiopian army encampment | scenes 15 | subject | subject | cached results | results 19
+058. Battle of Adwa history | scenes 16 | subject | subject | new search | results 20
+059. history of African borders | scenes 17 | related | subject | new search | results 20
+060. Ethiopian architecture modernization | scenes 18 | related | subject | new search | results 19
+061. Menelik II final years | scenes 19 | subject | subject | new search | results 20
+062. Ethiopian empire map 19th century expansion | scenes 20 | subject | subject | cached results | results 19
+063. death of Menelik II 1913 | scenes 21 | subject | subject | new search | results 20
+064. Ethiopian mountain fortress ruins | scenes 1 | subject | subject | cached results | results 20
+065. East Africa 19th century | scenes 2 | related | subject | new search | results 20
+066. Ethiopian royalty history | scenes 3 | subject | subject | new search | results 20
+067. traditional Ethiopian noblemen | scenes 4 | subject | subject | cached results | results 20
+068. Yohannes IV Ethiopia | scenes 5 | subject | subject | new search | results 20
+069. Abyssinian power struggles | scenes 6 | related | subject | new search | results 19
+070. Ethiopian southern plains | scenes 7 | subject | subject | cached results | results 20
+071. Ethiopian military history | scenes 8 | related | subject | cached results | results 19
+072. East African history 1880s | scenes 9 | related | subject | new search | results 18
+073. Taytu Betul history | scenes 10 | subject | subject | new search | results 20
+074. Harar Ethiopia history | scenes 11 | subject | subject | new search | results 20
+075. Early Addis Ababa settlement | scenes 12 | subject | subject | cached results | results 20
+076. 19th century ethiopian manuscript treaty | scenes 13 | subject | subject | cached results | results 20
+077. European imperialism in Africa | scenes 14 | related | subject | new search | results 20
+078. Menelik II army 1895 | scenes 15 | subject | subject | new search | results 20
+079. military history of Africa | scenes 16 | related | subject | new search | results 18
+080. Ethiopian borders 1896 | scenes 17 | subject | subject | new search | results 20
+081. Great Ghebbi history | scenes 18 | subject | subject | new search | results 20
+082. Ethiopian politics 1910s | scenes 19 | related | subject | new search | results 20
+083. Ethiopian territorial expansion | scenes 7,20 | related | subject | new search | results 20
+084. Haile Selassie rise to power | scenes 21 | related | subject | new search | results 20
+085. Emperor Tewodros II | scenes 1 | subject | subject | cached results | results 20
+086. He | scenes 1,2,3,4,5,6,7,8,11,13,14,17,18,19,21 | subject | subject | cached results | results 19
+087. history of Shewa | scenes 3 | related | subject | new search | results 20
+088. Shewa palace history | scenes 4 | subject | subject | new search | results 20
+089. Abyssinian emperors | scenes 5 | related | subject | new search | results 20
+090. Menelik | scenes 4,5,6,7,8,9,10,11,13,14,15,16,17,18 | subject | subject | cached results | results 18
+091. Ethiopian trade routes | scenes 7 | subject | subject | cached results | results 19
+092. Menelik II expansion | scenes 8 | subject | subject | new search | results 20
+093. It | scenes 3,4,6,7,9,11,12,13,18 | subject | subject | cached results | results 18
+094. Ethiopian royal diplomacy | scenes 10 | related | subject | new search | results 19
+095. East African architecture | scenes 11 | related | subject | new search | results 20
+096. urban history East Africa | scenes 12 | related | subject | new search | results 20
+097. Italo Ethiopian treaty | scenes 13 | subject | subject | new search | results 20
+098. Ethiopian empire 1890s | scenes 14 | subject | subject | new search | results 19
+099. African military resistance | scenes 15 | related | subject | new search | results 19
+100. March | scenes 16 | subject | subject | cached results | results 20
+101. European recognition of Ethiopia | scenes 17 | related | subject | new search | results 19
+102. Addis Ababa heritage | scenes 18 | related | subject | new search | results 20
+103. Ethiopian court 1910s | scenes 19 | subject | subject | new search | results 19
+104. Ethiopian socio-political history | scenes 20 | related | subject | new search | results 20
+105. Ethiopia | scenes 11,13,14,16,17,18,19,21 | subject | subject | cached results | results 20
+106. Battle of Magdala | scenes 1 | related | subject | new search | results 20
+107. Ethiopian plains history | scenes 2 | subject | subject | new search | results 20
+108. Emperor Menelik II | scenes 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21 | alias | subject | cached results | results 19
+109. African monarchies 19th century | scenes 4 | related | subject | new search | results 20
+110. Northern Shewa history | scenes 5 | subject | subject | new search | results 20
+111. Ethiopian imperial court | scenes 6 | subject | subject | cached results | results 20
+112. Southern frontier Ethiopia | scenes 7 | subject | subject | new search | results 20
+113. Agar Maqnat | scenes 8 | subject | subject | cached results | results 20
+114. Southern Ethiopia history | scenes 9 | subject | subject | cached results | results 20
+115. Managing | scenes 10 | subject | subject | cached results | results 20
+116. Here | scenes 11 | subject | subject | cached results | results 19
+117. founding of Addis Ababa | scenes 12 | subject | subject | new search | results 20
+118. colonial diplomacy Africa | scenes 13 | related | subject | new search | results 20
+119. European | scenes 8,12,14,15,16,17 | subject | subject | cached results | results 20
+120. Italians | scenes 13,14,15,16 | subject | subject | cached results | results 20
+121. Adwa Ethiopia 1896 | scenes 16 | subject | subject | new search | results 20
+122. post Adwa Ethiopia | scenes 17 | subject | subject | new search | results 20
+123. Adwa | scenes 16,17,18 | subject | subject | cached results | results 20
+124. Courtiers | scenes 19 | subject | subject | cached results | results 18
+125. Europe | scenes 20 | subject | subject | cached results | results 19
+126. Addis Ababa 1913 history | scenes 21 | subject | subject | new search | results 20
+127. Magdala | scenes 1,3 | subject | subject | cached results | results 18
+128. Abyssinian highlands history | scenes 2 | related | subject | new search | results 20
+129. Power | scenes 3 | subject | subject | cached results | results 20
+130. traditional Ethiopian court | scenes 4 | subject | subject | new search | results 19
+131. To | scenes 5 | subject | subject | cached results | results 20
+132. Yohannes | scenes 6 | subject | subject | cached results | results 18
+133. Menelik II Southern Ethiopia | scenes 7,9,20 | subject | subject | cached results | results 20
+134. Every | scenes 4,8 | subject | subject | cached results | results 19
+135. Ethiopian soldiers 19th century 1882 | scenes 9 | subject | subject | cached results | results 19
+136. Imperial Palace Ethiopia | scenes 10 | subject | subject | cached results | results 20
+137. walled city of Harar | scenes 11 | subject | subject | new search | results 20
+138. As | scenes 12 | subject | subject | cached results | results 20
+139. Ethiopian manuscripts 19th century | scenes 13 | subject | subject | new search | results 20
+140. They're | scenes 14 | subject | subject | cached results | results 20
+141. Battle of Adwa preparation | scenes 15 | subject | subject | cached results | results 20
+142. Italian | scenes 16 | subject | subject | cached results | results 19
+143. Victory | scenes 17 | subject | subject | cached results | results 18
+144. Menelik II Addis Ababa, Ethiopia | scenes 14,17,18,19,21 | subject | subject | cached results | results 20
+145. Menelik II elderly historical 1906 | scenes 19 | subject | subject | cached results | results 20
+146. history of southern Ethiopia | scenes 20 | subject | subject | new search | results 19
+147. Menelik II funeral procession 1913 | scenes 21 | subject | subject | cached results | results 20
+148. Magdala Ethiopia ruins | scenes 1 | subject | subject | new search | results 19
+149. Ethiopian Highlands | scenes 2,15 | subject | subject | cached results | results 20
+150. Menelik II Shewa | scenes 3,6,8 | subject | subject | cached results | results 20
+151. Menelik II Shewa Palace | scenes 4 | subject | subject | cached results | results 20
+152. Northern Shewa Border | scenes 5 | subject | subject | cached results | results 19
+153. Menelik II royal court 1878 | scenes 6 | subject | subject | cached results | results 20
+154. Ethiopian southern plains 1878 | scenes 7 | subject | subject | cached results | results 6
+155. Menelik 1878 | scenes 5,6,7,8 | subject | subject | cached results | results 18
+156. It 1882 | scenes 9 | subject | subject | cached results | results 19
+157. Enter Taytu Betul | scenes 10 | subject | subject | cached results | results 20
+158. Europeans | scenes 11 | subject | subject | cached results | results 20
+159. Menelik II Addis Ababa | scenes 12 | subject | subject | cached results | results 20
+160. Treaty | scenes 13 | subject | subject | cached results | results 18
+161. Menelik 1891 | scenes 14 | subject | subject | cached results | results 19
+162. Empress Taytu | scenes 15 | subject | subject | cached results | results 20
+163. African | scenes 16 | subject | subject | cached results | results 20
+164. old map of ethiopian empire 1896 | scenes 17 | subject | subject | cached results | results 19
+165. Menelik II Palace Addis Ababa historical 1896 | scenes 18 | subject | subject | cached results | results 20
+166. He 1906 | scenes 19 | subject | subject | cached results | results 18
+167. Internal | scenes 20 | subject | subject | cached results | results 20
+168. Ethiopia 1913 | scenes 21 | subject | subject | cached results | results 20
+169. Ethiopian history 19th century | scenes 1 | related | subject | cached results | results 18
+170. Menelik II Ethiopian Highlands | scenes 2,15 | subject | subject | cached results | results 20
+171. Sahle Maryam 1865 | scenes 3 | subject | subject | cached results | results 20
+172. traditional Ethiopian noblemen 1866 | scenes 4 | subject | subject | cached results | results 20
+173. Menelik II Northern Shewa Border | scenes 5 | subject | subject | cached results | results 20
+174. She | scenes 10 | subject | subject | cached results | results 19
+175. Menelik II Harar | scenes 11 | subject | subject | cached results | results 20
+176. Early Addis Ababa settlement 1889 | scenes 12 | subject | subject | cached results | results 20
+177. Wuchale | scenes 13 | subject | subject | cached results | results 18
+178. 19th century ethiopian army encampment 1895 | scenes 15 | subject | subject | cached results | results 20
+179. Menelik II Adwa, Ethiopia | scenes 16 | subject | subject | cached results | results 20
+180. Ethiopia 1896 | scenes 17 | subject | subject | cached results | results 20
+181. Adwa 1896 | scenes 18 | subject | subject | cached results | results 20
+182. Ethiopian empire map 19th century expansion 1896 | scenes 20 | subject | subject | cached results | results 20
+183. 19th century fortress Ethiopia | scenes 1 | subject | subject | new search | results 19
+184. He 1865 | scenes 2 | subject | subject | cached results | results 19
+185. Menelik 1866 | scenes 4 | subject | subject | cached results | results 18
+186. Emperor Yohannes IV 1878 | scenes 5 | subject | subject | cached results | results 20
+187. While | scenes 10 | subject | subject | cached results | results 19
+188. Harar historical architecture 1887 | scenes 11 | subject | subject | cached results | results 20
+189. Addis Ababa 1889 | scenes 12 | subject | subject | cached results | results 20
+190. Amharic | scenes 13 | subject | subject | cached results | results 13
+191. Italians 1895 | scenes 15 | subject | subject | cached results | results 20
+192. Battle of Adwa 1896 | scenes 16 | subject | subject | cached results | results 20
+193. Europe 1896 | scenes 20 | subject | subject | cached results | results 20
+194. Abyssinian empire history | scenes 1 | related | subject | new search | results 20
+195. Imperial Palace | scenes 10 | subject | subject | cached results | results 20
+196. Here 1887 | scenes 11 | subject | subject | cached results | results 19
+197. Menelik II Wuchale, Ethiopia | scenes 13 | subject | subject | cached results | results 20
+198. March 1896 | scenes 16 | subject | subject | cached results | results 20
+199. Emperor Tewodros | scenes 1 | subject | subject | cached results | results 20
+200. Menelik II Imperial Palace | scenes 10 | subject | subject | cached results | results 20
+201. 19th century ethiopian manuscript treaty 1889 | scenes 13 | subject | subject | cached results | results 20
+202. Magdala Fortress | scenes 1 | subject | subject | cached results | results 19
+203. Empress Taytu Betul 1885 | scenes 10 | subject | subject | cached results | results 20
+204. Menelik 1889 | scenes 13 | subject | subject | cached results | results 20
+205. Menelik II Magdala Fortress | scenes 1 | subject | subject | cached results | results 19
+206. Managing 1885 | scenes 10 | subject | subject | cached results | results 19
+207. Ethiopian mountain fortress ruins 1865 | scenes 1 | subject | subject | cached results | results 20
+208. Magdala 1865 | scenes 1 | subject | subject | cached results | results 18
+209. rugged Ethiopian highlands landscape | scenes 1,2 | last_resort | last_resort | cached results | results 20
+210. Ethiopian Highlands landscape | scenes 2,3,15 | last_resort | last_resort | new search | results 20
+211. Ethiopian highlands landscape 1865 | scenes 3 | last_resort | last_resort | cached results | results 20
+212. Shewa Palace streets | scenes 4 | last_resort | last_resort | cached results | results 20
+213. Northern Shewa Border streets | scenes 5 | last_resort | last_resort | cached results | results 20
+214. Shewa streets | scenes 3,6,8 | last_resort | last_resort | cached results | results 17
+215. Southern Ethiopia streets | scenes 7,9,20 | last_resort | last_resort | cached results | results 20
+216. Ethiopian highlands landscape 19th century | scenes 8 | last_resort | last_resort | cached results | results 20
+217. Southern Ethiopia landscape | scenes 7,9,20 | last_resort | last_resort | cached results | results 20
+218. Imperial Palace streets | scenes 10 | last_resort | last_resort | cached results | results 20
+219. Harar streets | scenes 11 | last_resort | last_resort | cached results | results 20
+220. Addis Ababa streets | scenes 12 | last_resort | last_resort | cached results | results 18
+221. Wuchale, Ethiopia streets | scenes 13 | last_resort | last_resort | cached results | results 20
+222. Addis Ababa, Ethiopia streets | scenes 14,17,18,19,21 | last_resort | last_resort | cached results | results 19
+223. Ethiopian Highlands streets | scenes 2,15 | last_resort | last_resort | cached results | results 18
+224. Adwa, Ethiopia streets | scenes 16 | last_resort | last_resort | cached results | results 20
+225. Addis Ababa, Ethiopia landscape | scenes 14,17,18,19,21 | last_resort | last_resort | cached results | results 20
+226. Magdala Fortress streets | scenes 1 | last_resort | last_resort | cached results | results 18
+227. rugged Ethiopian highlands landscape 1865 | scenes 2 | last_resort | last_resort | cached results | results 20
+228. Shewa landscape | scenes 3,6,8 | last_resort | last_resort | cached results | results 20
+229. Shewa Palace landscape | scenes 4 | last_resort | last_resort | cached results | results 20
+230. Northern Shewa Border landscape | scenes 5 | last_resort | last_resort | cached results | results 14
+231. Ethiopian highlands landscape 19th century 1878 | scenes 8 | last_resort | last_resort | cached results | results 20
+232. Imperial Palace landscape | scenes 10 | last_resort | last_resort | cached results | results 20
+233. Harar landscape | scenes 11 | last_resort | last_resort | cached results | results 19
+234. Addis Ababa landscape | scenes 12 | last_resort | last_resort | cached results | results 20
+235. Wuchale, Ethiopia landscape | scenes 13 | last_resort | last_resort | cached results | results 20
+236. Adwa, Ethiopia landscape | scenes 16 | last_resort | last_resort | new search | results 20
+237. Magdala Fortress landscape | scenes 1 | last_resort | last_resort | cached results | results 20
