@@ -5,7 +5,7 @@ import json
 import os
 import re
 from .core import PipelineError,key,read_json,save_json
-from .footage_policy import relation_rank,static_backdrop,preferred_motion,subject_text,appearance_caution
+from .footage_policy import relation_rank,static_backdrop,preferred_motion,subject_text,visible_label,appearance_caution
 
 VIDEO={"video","archival_video","modern_documentary_video"}
 
@@ -137,7 +137,7 @@ def _local_order(script,media,speech):
 def compact_media(asset):
     """Narration anchors are not observations; avoid duplicating them in planning."""
     inspection=asset.get("inspection",{})
-    label=subject_text(asset)
+    label=visible_label(asset)
     if asset.get("provider")=="Wikimedia Commons" and asset.get("context"):
         label=label[:130]+" — "+str(asset["context"])[:85]
     row={"id":asset["id"],"subject":label[:220],"medium":asset.get("medium"),

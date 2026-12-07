@@ -6,11 +6,13 @@ RELATION={"exact_event":4,"same_subject":3,"related_context":2,"general_context"
 TOPIC_STOP={"the","entire","history","story","rise","fall","and","of","battle","war","explained","documentary"}
 def terms(value):
     return set(re.findall(r"[a-z0-9]{3,}",str(value).casefold()))
-def subject_text(asset):
-    # A whole documentary title does not identify every person or object in its shots.
+def visible_label(asset):
+    """Use the corrected visible subject without mixing in source-title keywords."""
     observed=asset.get("finished_frame_review",{}).get("visible_subjects",[])
-    label=" ".join(observed) if observed else str(asset.get("subject") or asset.get("title") or "")
-    return label+" "+" ".join((asset.get("tags") or []))
+    return (" ".join(observed) if observed else str(asset.get("subject") or asset.get("title") or "")).strip()
+
+def subject_text(asset):
+    return (visible_label(asset)+" "+" ".join((asset.get("tags") or []))).strip()
 
 def appearance_caution(asset):
     """Lower presentation priority without removing a source or imposing a gate."""

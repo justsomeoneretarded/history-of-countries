@@ -5,7 +5,7 @@ from PIL import Image,ImageDraw
 from .core import ffmpeg,key,read_json,save_json,PipelineError
 from .media_api import portable_schema,json_text
 from .typography import font
-from .footage_policy import subject_text
+from .footage_policy import visible_label
 
 ROLES={"camera","portrait","document","presenter","graphic","source_text","decorative","unrelated","mixed"}
 SCHEMA={"type":"object","required":["notes"],"properties":{"notes":{"type":"array","items":{
@@ -57,7 +57,7 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
             draw.text((x+5,y+182),f'{ident} | scene {row["scene_id"]} | {at:.1f}s',font=font(14),fill="white")
             asset=records[row["asset_id"]]
             samples.append({"shot_id":ident,"asset_id":row["asset_id"],"scene_id":str(row["scene_id"]),
-                "seconds":round(at,3),"description":subject_text(asset)[:220],
+                "seconds":round(at,3),"description":visible_label(asset)[:220],
                 "presentation":asset.get("footage_presentation"),"existing_note":asset.get("editorial_observation")})
         path=root/("sheet-"+str(start//24)+".jpg");sheet.save(path,quality=83)
         sheets.append(path)
