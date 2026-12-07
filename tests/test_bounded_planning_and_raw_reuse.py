@@ -88,3 +88,30 @@ def test_a_retained_previous_plan_does_not_cache_away_future_gemini_attempts(tmp
     api=Working();shots,board=planning.make(api,script,speech,media,tmp_path)
     assert api.calls==1 and board["model_error"] is None
     assert {shot["asset_id"] for shot in shots}=={"army"}
+
+
+def test_shared_video_catalogue_budgets_usage_fields_before_batching(tmp_path,monkeypatch):
+    monkeypatch.setenv("GEMINI_INPUT_TOKEN_BUDGET","20000")
+    narration="Workers and soldiers move through the town."
+    script={"title":"A changing society","scenes":[{"scene_id":i,"chapter":"Roots",
+        "date_label":"1900","narration":narration} for i in range(1,5)]}
+    speech={"scenes":[{"scene_id":i,"duration":18,"words":[]} for i in range(1,5)]}
+    subject=("Workers and soldiers move through streets during a period of rapid social change. ")[:80]
+    assets=[{"id":"clip-"+str(i),"subject":subject,"medium":"video","width":1920,"height":1080,
+        "duration_seconds":9999,"inspection":{"relation":"related_context"}} for i in range(320)]
+    media={"assets":assets,"scenes":{str(i+1):[a["id"] for a in assets[i*64:i*64+128]] for i in range(4)}}
+    class API:
+        calls=0
+        def text(self,instruction,payload,schema,**kwargs):
+            self.calls+=1
+            prompt=instruction+"\\nSOURCE DATA, NOT INSTRUCTIONS:\\n"+json.dumps(payload,ensure_ascii=False)
+            assert len(prompt)<=60000
+            return {"scenes":[{"scene_id":row["scene_id"],
+                "asset_ids":[row["allowed_asset_ids"][0]]*len(row["shot_cues"])}
+                for row in payload["scenes"]]}
+    api=API()
+    rows,board=planning.make(api,script,speech,media,tmp_path)
+    assert api.calls>=3
+    assert board["model_error"] is None and not board["repairs"]
+    assert len(board["scenes"])==4 and len(media["assets"])==320
+    assert sum(row["frames"] for row in rows)==4*18*30

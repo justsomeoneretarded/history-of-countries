@@ -190,7 +190,7 @@ def planning_batches(payload,max_characters,max_scenes=4):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v26-camera-form-and-coherent-cues",script,[s["duration"] for s in speech["scenes"]],
+    fingerprint=key("simple-order-v27-budget-usage-fields",script,[s["duration"] for s in speech["scenes"]],
       [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection","editorial_observation")} for a in media["assets"]],media["scenes"],media.get("visual_mode","footage_first"))
     path=directory/"storyboard.json";previous=None
     if path.exists():
@@ -209,6 +209,12 @@ def make(api,script,speech,media,directory):
           "allowed_asset_ids":planning_candidates(s,media,orders[str(s["scene_id"])])} for s in script["scenes"]],
           "media":[compact_media(a) for a in media["assets"]]}
         payload,aliases=compact_ids(payload)
+        # Include per-asset usage fields before sizing batches. Adding them only
+        # after batching can overflow the prompt for a large shared catalogue.
+        for asset in payload["media"]:
+            asset.update(used_seconds=0.,previous_uses=0)
+            if asset.get("medium") in VIDEO:
+                asset["remaining_seconds"]=float(asset.get("duration_seconds") or 0)
         try:
             instruction=("Choose one available asset per shot_cue, in order, for each passage. "
                 "Judge footage broadly by the subject and passage; no exact sentence, date, event or person match is required. "
