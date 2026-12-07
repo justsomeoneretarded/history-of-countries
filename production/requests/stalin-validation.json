@@ -12,7 +12,7 @@
   "youtube_review_limit": 64,
   "retain_reviewed_media": true,
   "broaden_sources": false,
-  "purpose": "Apply the final saved finished-film observations with the generic recovery path. Preserve the accepted story, complete Orus narration and retained source library; no new TTS, source discovery, source reinspection, manual asset IDs or scene orders. Complete the remaining picture cleanup with the same free-tier model fallback.",
+  "purpose": "Apply the final saved finished-film observations with the generic recovery path. Preserve the accepted story, complete Orus narration and retained source library; no new TTS, source discovery, source reinspection, manual asset IDs or scene orders. Complete the remaining picture cleanup with the same free-tier model fallback. Include the generic finished-film preference for cleaner pictures when conspicuous central publisher text covers the subject. No publisher names or topic-specific rules.",
   "resume_run": "47743217592",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",

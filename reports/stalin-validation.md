@@ -60,3 +60,12 @@ Query generation now asks for broader camera-recorded activity and associated ev
 
 - [Stalin saved-source refinement 47743217592](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47743217592) restores the earlier film's final observations and accepted narration.
 - [Menelik broader-source validation 47743443624](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47743443624) retains accepted speech and existing source observations, then adds new research with the corrected generic query policy. It has no manual search strings, source IDs, clip orders or topic-specific rules.
+
+
+## Completed free-quota fallback validation
+
+[Stalin 47743217592](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47743217592) completed successfully. Its 8:03.47 full film retains the exact Orus narration and all source observations. Source-video coverage is 82.701%, with 250.067 seconds from YouTube, 57 visual families and 125 cuts. Technical and sampled AAC checks passed, with −16.05 LUFS / −2.69 dBTP and no black gaps or long unchanged images.
+
+All three finished-film review passes completed. Appearance notes decreased from 16 to 9 to 3; the latter two passes used Gemini 3.5 Flash Lite after provider-quota fallback. Seven fallback-routing log entries were recorded. All 125 final-shot midpoint frames and the thumbnail were inspected: the conspicuous modern presenter and recurring aircraft insert are gone. Some original archive watermarks remain.
+
+The three final notes identify source text or graphics. These are saved as comparative preferences and are applied on a subsequent picture-only cleanup using the same accepted story and sources. The generic finished-film prompt also explicitly calls out central publisher text covering the subject, while allowing small archival corner marks. No publisher name, source ID, country or event is coded into that rule.

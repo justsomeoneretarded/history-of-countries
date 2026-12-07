@@ -18,6 +18,8 @@ INSTRUCTION=(
     "Return notes only for clear, actionable visual problems: a documentary host or travel vlogger displacing the subject; "
     "source animations, decorative ambient backdrops, source-only text, large intrusive overlays, unrelated inserts, "
      "repeated filler or an image plainly different from its saved description. "
+    "Report conspicuous central publisher or stock-preview text spanning faces, bodies or the main subject, even when the underlying camera footage is historical and useful. "
+    "This is a preference for cleaner available pictures; small archival corner marks remain acceptable and no source is rejected. "
     "Do not call moving footage an exact duplicate merely because the same camera setup, person, event or location recurs; consecutive cuts can be continuations. "
     "Do not penalize useful historical photos, paintings, maps or documents for being still images. "
     "A related modern location or memorial is useful context; filming date alone is not a problem. "
@@ -37,7 +39,7 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
     movie=Path(movie);work=Path(work)
     with movie.open("rb") as stream:digest=hashlib.file_digest(stream,"sha256").hexdigest()
     model=os.getenv("GEMINI_FRAME_REVIEW_MODEL","gemini-3.6-flash")
-    fingerprint=key("finished-appearance-v2",digest,script,model)
+    fingerprint=key("finished-appearance-v3-central-overlays",digest,script,model)
     root=work/"finished-frame-review"/fingerprint;root.mkdir(parents=True,exist_ok=True)
     saved=root/"review.json"
     if saved.exists() and read_json(saved).get("assessed"):return read_json(saved)
