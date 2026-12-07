@@ -86,7 +86,7 @@ Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS
 
 ## Verification and completed productions
 
-The [pipeline CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47742899014) passed **355 tests**. Coverage includes concise query families and semantic deduplication, broad footage reuse and comparative ranking, finite non-looping source time, corrected visible labels, derived-still appearance preferences, clean picture anchors, retriable finished-film review batches, saved observations through actual checkpoint recovery, public/configured-session download fallbacks, provider-day quota fallback and cache reuse without bypassing local run budgets. Existing checks include complete FFmpeg exports, narration fallback and whole-frame editing.
+The [pipeline CI run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47750259465) passed **358 tests**. Coverage includes concise query families and semantic deduplication, broad footage reuse and comparative ranking, finite non-looping source time, corrected visible labels, derived-still appearance preferences, clean picture anchors, retriable finished-film review batches, saved observations through actual checkpoint recovery, public/configured-session download fallbacks, provider-day quota fallback and cache reuse without bypassing local run budgets. Editing tests also cover using a coherent available moving shot instead of an accidental subsecond remainder, while retaining short recordings, fallbacks and deliberate director choices. Existing checks include complete FFmpeg exports, narration fallback and whole-frame editing.
 
 | Topic | Full video | Source video time | Download |
 | --- | --- | --- | --- |
