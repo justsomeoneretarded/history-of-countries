@@ -12,10 +12,10 @@
   "youtube_review_limit": 32,
   "retain_reviewed_media": true,
   "broaden_sources": false,
-  "purpose": "Final picture repair using the live-tested older Gemini visual-review model, repeat-balanced editing and the tested 55-minute transactional refinement budget. Preserve accepted script, complete Orus narration and every first-source observation. Keep broadly related footage usable; prefer actual camera footage and brief whole historical images over visibly illustrated source-video sequences. No new research, source reinspection, TTS, manual asset orders or topic-specific rules.",
+  "purpose": "Final saved-source repair with calibrated CPU visual-style fallback when Gemini review is unavailable. Apply content-matched style advice only to finished VIDEO frames; historical stills and every source remain usable. Keep accepted writing, complete Orus narration, original source observations and the full library. Bound optional picture planning, balance repeated setups and publish candidates transactionally within the 55-minute budget. No new sourcing, source reinspection, TTS, manual asset orders or topic-specific rules.",
   "refresh_footage": false,
   "reuse_catalogue": true,
-  "resume_run": "47807247224",
+  "resume_run": "47843106509",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint"
 }
