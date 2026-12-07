@@ -5,14 +5,14 @@ from .core import ROOT,key,read_json,save_json
 VIDEO={"video","archival_video","modern_documentary_video"}
 MODEL="open-clip/ViT-B-32/laion2b_s34b_b79k"
 LABELS=(
-    "a frame from real live action archival film",
-    "a camera photograph of real people or a real place",
-    "an oil painting or historical illustration",
-    "a cinematic digital painting or computer rendered historical scene",
-    "a cartoon, animated illustration, map graphic or title card")
+    "a photograph of ",
+    "a documentary camera frame of ",
+    "an oil painting of ",
+    "a digital painting or computer rendering of ",
+    "a cartoon or drawn illustration of ")
 _LOADED=None
 
-def predictions(paths):
+def predictions(paths,descriptions):
     global _LOADED
     import open_clip
     import torch
@@ -22,19 +22,26 @@ def predictions(paths):
         model,_,transform=open_clip.create_model_and_transforms("ViT-B-32",
             pretrained="laion2b_s34b_b79k",device="cpu",cache_dir=str(ROOT/"work/models/visual-style"))
         model.eval();tokenizer=open_clip.get_tokenizer("ViT-B-32")
-        with torch.inference_mode():
-            text=model.encode_text(tokenizer(list(LABELS)))
-            text=text/text.norm(dim=-1,keepdim=True)
-        _LOADED=(model,transform,text)
-    model,transform,text=_LOADED;values=[]
+        _LOADED=(model,transform,tokenizer,{})
+    model,transform,tokenizer,text_cache=_LOADED;values=[]
+    subjects=[" ".join(str(value).split())[:100] or "a scene" for value in descriptions]
+    missing=list(dict.fromkeys(subject for subject in subjects if subject not in text_cache))
     with torch.inference_mode():
+        if missing:
+            prompts=[prefix+subject for subject in missing for prefix in LABELS];encoded=[]
+            for start in range(0,len(prompts),32):
+                features=model.encode_text(tokenizer(prompts[start:start+32]))
+                encoded.append(features/features.norm(dim=-1,keepdim=True))
+            features=torch.cat(encoded)
+            for index,subject in enumerate(missing):text_cache[subject]=features[index*len(LABELS):(index+1)*len(LABELS)]
         for start in range(0,len(paths),8):
             pictures=[]
             for path in paths[start:start+8]:
                 with Image.open(path) as frame:pictures.append(transform(frame.convert("RGB")))
             features=model.encode_image(torch.stack(pictures))
             features=features/features.norm(dim=-1,keepdim=True)
-            scores=(100*features@text.T).softmax(dim=-1)
+            text=torch.stack([text_cache[subject] for subject in subjects[start:start+8]])
+            scores=(100*(features[:,None,:]*text).sum(dim=-1)).softmax(dim=-1)
             values.extend(scores.cpu().tolist())
     return values
 
@@ -43,7 +50,8 @@ def style_notes(samples,scores):
     notes=[]
     for row,values in zip(samples,scores):
         if row.get("medium") not in VIDEO:continue
-        photo=sum(values[:2]);art=sum(values[2:])
+        photo=sum(values[:2])/2;art=sum(values[2:])/3
+        art=art/max(1e-9,art+photo);photo=1-art
         # Comparative appearance advice only: no clip is removed or rejected.
         if art>=.65 and art-photo>=.20:
             notes.append({**row,"visible_subject":str(row.get("description",""))[:220],
@@ -58,8 +66,8 @@ def review(samples,directory):
     try:
         if cache.exists():record=read_json(cache)
         else:
-            scores=predictions([directory/(row["shot_id"]+".jpg") for row in rows]) if rows else []
-            record={"model":MODEL,"samples":len(rows),"labels":list(LABELS),"scores":scores,"assessed":True}
+            scores=predictions([directory/(row["shot_id"]+".jpg") for row in rows],[row.get("description","") for row in rows]) if rows else []
+            record={"model":MODEL,"policy":"matched-content-v2","samples":len(rows),"labels":list(LABELS),"scores":scores,"assessed":True}
             save_json(cache,record)
         notes=style_notes(rows,record["scores"])
         return {**record,"notes":notes,"prediction_file":str(cache),

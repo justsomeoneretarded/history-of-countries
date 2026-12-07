@@ -18,8 +18,9 @@ def test_style_advice_exempts_still_images_and_retains_ambiguous_camera_footage(
 
 def test_local_style_results_are_cached_for_the_same_finished_frames(tmp_path,monkeypatch):
     calls=[]
-    def predict(paths):
+    def predict(paths,descriptions):
         calls.append(paths)
+        assert descriptions==["Related historical scene","Related activity"]
         assert all(path.parent==tmp_path for path in paths)
         return [[.05,.05,.4,.4,.1],[.4,.4,.1,.05,.05]]
     monkeypatch.setattr(local_style,"predictions",predict)
@@ -31,7 +32,7 @@ def test_provider_outage_can_add_local_finished_frame_advice_without_claiming_fu
     movie=tmp_path/"film.mp4";movie.write_bytes(b"completed movie")
     def capture(*args,**kwargs):Image.new("RGB",(80,45),"gray").save(args[-1])
     monkeypatch.setattr(frame_review,"ffmpeg",capture)
-    def predict(paths):return [[.02,.03,.55,.3,.1] for _ in paths]
+    def predict(paths,descriptions):return [[.02,.03,.55,.3,.1] for _ in paths]
     monkeypatch.setattr(local_style,"predictions",predict)
     class API:
         def request(self,*args,**kwargs):raise TransientAPIUnavailable("Temporary outage")
