@@ -1,0 +1,4 @@
+{
+  "run_id": "47807247224",
+  "purpose": "Validate CPU visual-style ranking on actual finished-film frames. No Gemini calls, new sources, source reinspection, rendering or TTS. Historical still images remain exempt; source videos remain available regardless of ranking."
+}
