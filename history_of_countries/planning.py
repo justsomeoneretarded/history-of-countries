@@ -382,7 +382,7 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     # an already-used clip. Whole short recordings and remnants
                     # without a fuller moving alternative remain usable.
                     coherent=[pair for pair in videos if not video_frames.get(pair[0],0) or pair[1]>=min(finish-begin,fps)]
-                    if coherent:videos=coherent
+                    if any(pair[1]>=min(finish-begin,fps) and preferred_motion(records[pair[0]]) for pair in coherent):videos=coherent
                 planned_video=next((pair for pair in videos if pair[0]==desired),None)
                 if motion_first and respect_choices:
                     planned_video=(desired,min(planned_video[1],allocation)) if planned_video and allocation>0 else None
