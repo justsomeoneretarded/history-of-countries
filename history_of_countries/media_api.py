@@ -29,7 +29,7 @@ class MediaAPI:
   # A guessed daily application ceiling must not impersonate the provider's quota.
   self.run_id=os.getenv('GITHUB_RUN_ID') or os.environ.setdefault('GEMINI_BUDGET_SESSION',uuid.uuid4().hex)
  def optional_request(self,model,endpoint,body,kind):
-  """Bound one optional source call; preserve ordinary writing/TTS retries."""
+  """Bound one optional multimodal call; preserve ordinary writing/TTS retries."""
   previous=getattr(self,'_optional_source_call',False)
   self._optional_source_call=True
   try:return self.request(model,endpoint,body,kind,schema_mode='native')
@@ -46,14 +46,24 @@ class MediaAPI:
   path=self._quota_path();state=read_json(path) if path.exists() else {}
   state.setdefault('daily_exhausted',{})[model]=self._provider_day()
   save_json(path,state)
+ def _unavailable_in_run(self,model):
+  path=self._quota_path()
+  return path.exists() and read_json(path).get('unavailable_runs',{}).get(model)==self.run_id
+ def _remember_run_outage(self,model):
+  path=self._quota_path();state=read_json(path) if path.exists() else {}
+  state.setdefault('unavailable_runs',{})[model]=self.run_id
+  save_json(path,state)
  def request(self,model,endpoint,body,kind,schema_mode=None):
   effective=model
   try:
    result=self._request_model(model,endpoint,body,kind,schema_mode=schema_mode)
-  except QuotaDeferred as exc:
-   if kind!='text' or model!='gemini-3.6-flash' or getattr(exc,'source',None)!='provider':raise
+  except (QuotaDeferred,TransientAPIUnavailable) as exc:
+   if kind!='text' or model!='gemini-3.6-flash':raise
+   if isinstance(exc,QuotaDeferred) and getattr(exc,'source',None)!='provider':raise
+   reason='provider_quota' if isinstance(exc,QuotaDeferred) else 'provider_unavailable'
+   if isinstance(exc,TransientAPIUnavailable):self._remember_run_outage(model)
    effective='gemini-3.5-flash-lite'
-   print('GEMINI_MODEL_FALLBACK '+json.dumps({'requested':model,'selected':effective,'reason':'provider_quota','policy':'Free Gemini text only; local budgets and narration are unchanged'}),flush=True)
+   print('GEMINI_MODEL_FALLBACK '+json.dumps({'requested':model,'selected':effective,'reason':reason,'policy':'Free Gemini text only; local budgets and narration are unchanged'}),flush=True)
    routed=endpoint.replace('models/'+model+':','models/'+effective+':',1)
    result=self._request_model(effective,routed,body,kind,schema_mode=schema_mode)
   self.last_model=effective
@@ -97,6 +107,7 @@ class MediaAPI:
     print('Discarded malformed structured-response cache; requesting the model again.',flush=True)
    else:return saved
   if kind=='text' and self._daily_blocked(model):raise QuotaDeferred('Provider daily quota remains exhausted for this model; accepted caches remain usable')
+  if kind=='text' and self._unavailable_in_run(model):raise TransientAPIUnavailable('Preferred model was unavailable in this run; accepted caches remain usable')
   if kind=='text':
    parts=[p for content in body.get('contents',[]) for p in content.get('parts',[])]
    text_chars=sum(len(p.get('text','')) for p in parts)

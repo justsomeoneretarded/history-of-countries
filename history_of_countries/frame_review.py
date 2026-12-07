@@ -80,7 +80,8 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
             batch_cache=root/("batch-"+str(start//2)+".json")
             if batch_cache.exists():value=read_json(batch_cache)
             else:
-                raw=api.request(model,"models/"+model+":generateContent",body,"text",schema_mode="native")
+                optional=getattr(api,"optional_request",None)
+                raw=optional(model,"models/"+model+":generateContent",body,"text") if callable(optional) else api.request(model,"models/"+model+":generateContent",body,"text",schema_mode="native")
                 text="".join(p.get("text","") for p in raw["candidates"][0]["content"]["parts"] if not p.get("thought"))
                 value=json.loads(json_text(text,model))
                 value["_review_model"]=raw.get("_effective_model",model)

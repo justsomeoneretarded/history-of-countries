@@ -188,3 +188,34 @@ def test_an_accepted_primary_cache_remains_usable_after_its_daily_quota_is_exhau
     api._remember_daily_quota("gemini-3.6-flash")
     assert api.request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",body,"text")==accepted
     assert len(session.bodies)==1
+
+
+def test_optional_review_uses_free_backup_after_a_temporary_outage_and_stops_repeating_the_failed_model(tmp_path,monkeypatch):
+    monkeypatch.setenv("GEMINI_MEDIA_LEDGER",str(tmp_path/"ledger.json"))
+    monkeypatch.setenv("GITHUB_RUN_ID","first-run")
+    now=[1000.]
+    class Outage(Session):
+        def __init__(self):super().__init__();self.urls=[];self.fail_primary=True
+        def post(self,url,**kwargs):
+            self.urls.append(url);response=super().post(url,**kwargs)
+            if self.fail_primary and "gemini-3.6-flash:" in url:
+                response.status_code=503
+                response._content=b"Temporarily unavailable"
+            return response
+    session=Outage()
+    def sleep(seconds):now[0]+=seconds
+    body={"contents":[{"parts":[{"text":"Review the finished film."}]}],"generationConfig":{}}
+    api=MediaAPI(tmp_path/"api",session=session,clock=lambda:now[0],sleeper=sleep)
+    first=api.optional_request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",body,"text")
+    assert first["_effective_model"]=="gemini-3.5-flash-lite"
+    assert sum("gemini-3.6-flash:" in url for url in session.urls)==1
+    second=MediaAPI(tmp_path/"api",session=session,clock=lambda:now[0],sleeper=sleep)
+    result=second.request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",{**body,"new":1},"text")
+    assert result["_effective_model"]=="gemini-3.5-flash-lite"
+    assert sum("gemini-3.6-flash:" in url for url in session.urls)==1
+    # Another production can try the recovered preferred model again.
+    monkeypatch.setenv("GITHUB_RUN_ID","next-run");session.fail_primary=False
+    resumed=MediaAPI(tmp_path/"api",session=session,clock=lambda:now[0],sleeper=sleep)
+    recovered=resumed.request("gemini-3.6-flash","models/gemini-3.6-flash:generateContent",{**body,"new":2},"text")
+    assert recovered["_effective_model"]=="gemini-3.6-flash"
+    assert sum("gemini-3.6-flash:" in url for url in session.urls)==2
