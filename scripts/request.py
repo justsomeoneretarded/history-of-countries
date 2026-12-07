@@ -60,7 +60,7 @@ def restore(media_only=False):
     if os.getenv("RESUME_ARTIFACT") in {"countries-checkpoint","footage-research"}:
         names+=["gemini","media"]
     if os.getenv("RESUME_ARTIFACT")=="countries-checkpoint":
-        names+=["simple-render","storyboard.json"]
+        names+=["simple-render","storyboard.json","finished-frame-review","finished-frame-review-latest.json"]
     request=json.loads(Path("work/input.json").read_text())
     if request.get("fresh_pictures") is True:
         names=[name for name in names if name not in {"simple-render","storyboard.json"}]

@@ -1,5 +1,6 @@
 """Prefer clear pictures while preserving broad footage availability and accepted speech."""
 import json
+import pytest
 from pathlib import Path
 from history_of_countries import frame_review,planning
 from history_of_countries.core import ffmpeg,read_json,save_json
@@ -160,3 +161,40 @@ def test_latest_finished_review_from_a_different_story_does_not_change_the_libra
     original=library()
     updated,changed=frame_review.restore_latest_preferences(original,{"title":"A factory","scenes":[passage()]},tmp_path)
     assert updated is original and changed==[]
+
+
+@pytest.mark.parametrize("legacy",[False,True])
+def test_checkpoint_recovery_preserves_finished_picture_advice_and_accepted_speech(tmp_path,monkeypatch,legacy):
+    from scripts import request
+    from history_of_countries.core import key
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("RESUME_ARTIFACT","countries-checkpoint")
+    story={"title":"A factory","scenes":[passage()]}
+    settings={"title":"A factory","brief":"How the factory developed.","minutes":1,"voice":"Orus"}
+    accepted={"voice":"Orus","scenes":[{"scene_id":1,"duration":12}]}
+    save_json("work/input.json",settings)
+    save_json("work/restore/request.json",settings)
+    save_json("work/restore/script.json",story)
+    save_json("work/restore/speech/speech.json",accepted)
+    save_json("work/restore/media/media.json",library())
+    save_json("work/restore/storyboard.json",{"script_fingerprint":key(story)})
+    report={"script_fingerprint":key(story),"pass_index":2,"created_at":200,"notes":[
+        {"asset_id":"host","visible_subject":"A modern presenter","role":"presenter",
+         "issue":"The presenter displaces useful pictures of the workers."}]}
+    save_json("work/restore/finished-frame-review/final/review.json",report)
+    if not legacy:
+        save_json("work/restore/finished-frame-review-latest.json",{"script_fingerprint":key(story),"review":report})
+    def forbidden(*args,**kwargs):raise AssertionError("Recovery must reuse observations without calling a reviewer")
+    monkeypatch.setattr(frame_review,"review",forbidden)
+    request.restore()
+    work=Path("work/countries")
+    recovered=read_json(work/"media/media.json")
+    updated,changed=frame_review.restore_latest_preferences(recovered,story,work)
+    assert changed==["host"] and not preferred_motion(updated["assets"][1])
+    assert read_json(work/"speech/speech.json")==accepted
+    assert (work/"finished-frame-review/final/review.json").exists()
+    assert not Path("work/restore").exists()
+    rows=planning.shots(story,accepted,updated,{"1":["photo","host","host"]},
+        prefer_planned=True,motion_first=True)
+    assert {row["asset_id"] for row in rows}=={"photo","workers"}
+    assert len(updated["assets"])==3
