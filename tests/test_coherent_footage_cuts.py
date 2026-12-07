@@ -37,3 +37,25 @@ def test_deliberate_director_choices_keep_their_short_moment():
     assert sum(row["frames"] for row in rows)==360
     assert sum(row["frames"] for row in rows if row["asset_id"]=="short")==150
     assert any(row["frames"]==18 for row in rows)
+
+
+def test_a_full_moving_alternative_avoids_a_tiny_still_tail_at_the_end_of_a_cue():
+    story,speech,media=setup_cut(with_still=True)
+    media["assets"][0]["duration_seconds"]=4.3
+    rows=planning.shots(story,speech,media,{"1":["short","long","long"]},
+        prefer_planned=True,motion_first=True)
+    assert sum(row["frames"] for row in rows)==360
+    assert rows[0]["asset_id"]=="long"
+    assert all(row["frames"]>=30 for row in rows)
+    assert len(media["assets"])==3
+
+def test_scope_and_stability_advice_rank_pictures_without_losing_broad_camera_context():
+    from history_of_countries.footage_policy import preferred_motion
+    broad={"id":"related","medium":"video","subject":"Another historical leader reviewing documents",
+        "finished_frame_review":{"roles":["unrelated","camera"],"visible_subjects":["A related ruler"],
+            "observations":["This historical ruler postdates the narrated timeline."]}}
+    assert preferred_motion(broad)
+    museum={"id":"tour","medium":"video","subject":"A museum display",
+        "finished_frame_review":{"roles":["camera"],"visible_subjects":["A display case"],
+            "observations":["Modern shaky handheld tour footage of a museum display."]}}
+    assert not preferred_motion(museum)

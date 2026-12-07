@@ -58,12 +58,14 @@ def test_finished_film_review_maps_only_supplied_shots_and_caches_the_same_expor
             assert model=="gemini-3.6-flash"
             raw={"notes":[{"shot_id":"Q002","visible_subject":"A source presenter",
                     "role":"presenter","issue":"Prefer the subject's actual activity."},
+                  {"shot_id":"Q001","visible_subject":"A related historical location","role":"camera","issue":"This location is anachronistic for the narrated timeline."},
                   {"shot_id":"invented","visible_subject":"A claim","role":"unrelated","issue":"Invalid ID"}]}
             return {"candidates":[{"content":{"parts":[{"text":json.dumps(raw)}]}}]}
     api=API();story={"title":"A factory","scenes":[passage()]}
     report=frame_review.review(api,movie,story,timeline,media,tmp_path)
     assert report["assessed"] and report["sample_count"]==2
     assert len(report["notes"])==1 and report["notes"][0]["asset_id"]=="host"
+    assert len(report["context_advice"])==1 and report["context_advice"][0]["asset_id"]=="photo"
     assert report["notes"][0]["seconds"]==6
     assert frame_review.review(api,movie,story,timeline,media,tmp_path)==report and api.calls==1
 

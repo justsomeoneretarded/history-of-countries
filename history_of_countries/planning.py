@@ -190,7 +190,7 @@ def planning_batches(payload,max_characters,max_scenes=4):
 
 def make(api,script,speech,media,directory):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    fingerprint=key("simple-order-v25-observed-labels-and-clean-anchors",script,[s["duration"] for s in speech["scenes"]],
+    fingerprint=key("simple-order-v26-camera-form-and-coherent-cues",script,[s["duration"] for s in speech["scenes"]],
       [{k:a.get(k) for k in ("id","subject","date","context","sha256","width","height","inspection","editorial_observation")} for a in media["assets"]],media["scenes"],media.get("visual_mode","footage_first"))
     path=directory/"storyboard.json";previous=None
     if path.exists():
@@ -223,6 +223,8 @@ def make(api,script,speech,media,directory):
                 "Do not inflate the footage percentage with weaker pictures. General army footage remains useful, but when discussing marching infantry or cavalry prefer those visible activities over tanks and modern motor traffic if alternatives exist. "
                 "When options are similarly relevant, prefer cleaner framing. A moving unrelated presenter, unrelated fictional scene, conspiracy graphic or source intertitle is a weaker choice than an available relevant historical image. "
                 "Do not increase the footage percentage by choosing less useful pictures. Prominent stock-preview overlays are weaker than clean related alternatives when those exist; retain broad footage fallbacks. "
+                "Storage medium is not visual content: a video showing painted, illustrated or CGI scenes is not real camera action. Prefer available related camera recordings; images remain useful brief anchors. "
+                "For a human story, prefer broadly related people and activity before scenery, even when a sentence mentions mountains, a city or a landscape. Use places when the location itself explains the story, rather than filling whole passages with travel footage. "
                 "Mix footage of the subject with pictures of places, companies, people and objects discussed across the passage. "
                  "Avoid long runs of one interview setup. Brief still anchors break up footage, and related available footage takes priority over repeated stills. "
                 "Use used_seconds, previous_uses and recent_film_asset_ids to avoid bringing back the same map, portrait, memorial or interview frame when useful alternatives exist. "
@@ -377,13 +379,22 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     frames=math.floor(float(asset.get("duration_seconds",asset.get("duration",0)))*fps+1e-6)
                     available=frames-video_frames.get(aid,0)
                     if available>0:videos.append((aid,available))
+                fuller_alternatives=[]
                 if motion_first and not respect_choices:
-                    # Prefer a coherent available shot to a blinking remainder of
-                    # an already-used clip. Whole short recordings and remnants
-                    # without a fuller moving alternative remain usable.
-                    coherent=[pair for pair in videos if not video_frames.get(pair[0],0) or pair[1]>=min(finish-begin,fps)]
-                    if any(pair[1]>=min(finish-begin,fps) and preferred_motion(records[pair[0]]) for pair in coherent):videos=coherent
+                    needed=finish-begin
+                    complete=[pair for pair in videos if pair[1]>=needed and preferred_motion(records[pair[0]])]
+                    if complete:
+                        # Keep short recordings; avoid used-up fragments and tiny
+                        # end-of-cue inserts when a full useful moving shot fits.
+                        coherent=[pair for pair in videos if
+                            not (video_frames.get(pair[0],0) and pair[1]<min(needed,fps))
+                            and not 0<needed-pair[1]<fps]
+                        if any(pair[0]==desired for pair in videos) and not any(pair[0]==desired for pair in coherent):
+                            fuller_alternatives=complete
+                        videos=coherent
                 planned_video=next((pair for pair in videos if pair[0]==desired),None)
+                if planned_video is None and fuller_alternatives:
+                    planned_video=max(fuller_alternatives,key=lambda pair:relation_rank(records[pair[0]],scene,cue))
                 if motion_first and respect_choices:
                     planned_video=(desired,min(planned_video[1],allocation)) if planned_video and allocation>0 else None
                 planned_still=desired if records[desired].get("medium") not in VIDEO else next(

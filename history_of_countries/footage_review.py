@@ -35,6 +35,8 @@ INSTRUCTION=(
     "Keep all useful shots as separate intervals; an uninterrupted useful shot may remain long. "
     "Describe what stays visible within each interval rather than the source video's general topic. "
     "Classify presentation separately from relevance, so a host or animation cannot be mistaken for archival action. "
+    "Explicitly identify full-frame painted, illustrated or CGI scenes and slow pans across still images as source_graphics or static_montage, not camera action. A real camera recording an object or artwork in a museum can still be camera. "
+    "Keep such material available as illustration and describe its visual form candidly; do not reject it. "
     "For local video always prefer clip_relative plus input_index; every input restarts at zero. "
     "Do not carry the previous input's playback time into the next input. "
     "Judge relevance generously against the overall subject, chapter and passage. A clip need not match a sentence, exact date, "

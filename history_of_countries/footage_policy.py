@@ -14,11 +14,21 @@ def visible_label(asset):
 def subject_text(asset):
     return (visible_label(asset)+" "+" ".join((asset.get("tags") or []))).strip()
 
+def context_only_observation(text):
+    """Different-year/person context is allowed; it is not an appearance defect."""
+    text=str(text)
+    context=bool(re.search(r"anachron|postdates?|predates?|timeline|out[- ]of[- ]period|appears instead of",text,re.I))
+    visible_problem=bool(re.search(
+        r"\b(?:presenter|vlogger|host|shaky|overlay|subtitles?|watermarks?|intertitles?|graphics?|animation|illustrat(?:ion|ed)|painted|CGI|montage|decorative|filler|staged)\b|incorrect description|wrong description",text,re.I))
+    return context and not visible_problem
+
 def appearance_caution(asset):
     """Lower presentation priority without removing a source or imposing a gate."""
     if asset.get("inspection",{}).get("presentation_class") in {"modern_presenter","source_graphics","ambient_backdrop"}:return True
     review=asset.get("finished_frame_review",{});roles=set(review.get("roles",[]))
     observations=review.get("observations",[])
+    if observations and all(context_only_observation(text) for text in observations) and not roles&{"presenter","graphic","source_text","decorative","mixed"}:return False
+    if any(re.search(r"\bshaky\b.{0,80}\b(?:tour|museum|display|showcase)\b|\b(?:tour|museum|display|showcase)\b.{0,80}\bshaky\b",text,re.I) for text in observations):return True
     repeat_only=bool(observations) and all(
         re.search(r"\b(?:repeat|repeated|duplicate|identical)\b",text,re.I) and not
         re.search(r"\b(?:filler|unrelated|host|presenter|overlay|burned|incorrect|mismatch)\b|does not match|instead of|rather than",text,re.I)

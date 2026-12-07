@@ -5,7 +5,7 @@ from PIL import Image,ImageDraw
 from .core import ffmpeg,key,read_json,save_json,PipelineError
 from .media_api import portable_schema,json_text
 from .typography import font
-from .footage_policy import visible_label
+from .footage_policy import visible_label,context_only_observation
 
 ROLES={"camera","portrait","document","presenter","graphic","source_text","decorative","unrelated","mixed"}
 SCHEMA={"type":"object","required":["notes"],"properties":{"notes":{"type":"array","items":{
@@ -22,11 +22,14 @@ INSTRUCTION=(
     "This is a preference for cleaner available pictures; small archival corner marks remain acceptable and no source is rejected. "
     "Do not call moving footage an exact duplicate merely because the same camera setup, person, event or location recurs; consecutive cuts can be continuations. "
     "Do not penalize useful historical photos, paintings, maps or documents for being still images. "
+    "Each shot includes its storage medium. If a VIDEO is visibly a full-frame painting, illustration, CGI scene or still-image montage, use graphic and describe that form; it must not be mistaken for real camera footage merely because its file is video. "
+    "A camera recording of an artwork in a real museum is different from a full-frame panned or animated illustration. Historical images remain useful as brief still anchors. "
+    "Flag a shaky narrow museum tour or repeated empty walls as weak presentation when clearer related pictures are available. "
     "A related modern location or memorial is useful context; filming date alone is not a problem. "
     "Describe what is actually visible, even when the supplied source description is wrong. "
     "Preserve generous historical context: different-year footage, broad related activity and footage of the actual subject "
     "speaking or being interviewed remain useful. Ordinary film grain and small archival corner marks are acceptable. "
-    "Do not require a sentence, date, named person or exact event match. Do not check licences, access, historical claims, "
+    "Do not require a sentence, date, named person or exact event match. Do not return a problem whose only reason is that a different historical person or filming year illustrates the passage; broad related context is intentional. Do not check licences, access, historical claims, "
     "pronunciation or the script's facts. Do not invent identities or unseen action. "
     "This is comparative picture-edit advice, never rejection of a source. All media stay available. "
     "Use only supplied shot_ids. Include the actual visible subject and a concise reason that helps choose a better picture. "
@@ -39,7 +42,7 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
     movie=Path(movie);work=Path(work)
     with movie.open("rb") as stream:digest=hashlib.file_digest(stream,"sha256").hexdigest()
     model=os.getenv("GEMINI_FRAME_REVIEW_MODEL","gemini-3.6-flash")
-    fingerprint=key("finished-appearance-v3-central-overlays",digest,script,model)
+    fingerprint=key("finished-appearance-v4-visible-media-form",digest,script,model)
     root=work/"finished-frame-review"/fingerprint;root.mkdir(parents=True,exist_ok=True)
     saved=root/"review.json"
     if saved.exists() and read_json(saved).get("assessed"):return read_json(saved)
@@ -59,11 +62,11 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
             draw.text((x+5,y+182),f'{ident} | scene {row["scene_id"]} | {at:.1f}s',font=font(14),fill="white")
             asset=records[row["asset_id"]]
             samples.append({"shot_id":ident,"asset_id":row["asset_id"],"scene_id":str(row["scene_id"]),
-                "seconds":round(at,3),"description":visible_label(asset)[:220],
+                "seconds":round(at,3),"description":visible_label(asset)[:220],"medium":asset.get("medium"),
                 "presentation":asset.get("footage_presentation"),"existing_note":asset.get("editorial_observation")})
         path=root/("sheet-"+str(start//24)+".jpg");sheet.save(path,quality=83)
         sheets.append(path)
-    notes=[];errors=[];models_used=set();allowed={row["shot_id"]:row for row in samples}
+    notes=[];context_advice=[];errors=[];models_used=set();allowed={row["shot_id"]:row for row in samples}
     for start in range(0,len(sheets),2):
         selected=sheets[start:start+2];rows=samples[start*24:(start+len(selected))*24]
         payload={"title":script["title"],"shots":rows,
@@ -90,11 +93,13 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
                 if sample not in rows:continue
                 visible=str(note.get("visible_subject","")).strip()[:300]
                 issue=str(note.get("issue","")).strip()[:500]
-                if visible and issue:notes.append({**sample,"visible_subject":visible,"role":note["role"],"issue":issue})
+                if visible and issue:
+                    target=context_advice if note["role"] in {"camera","portrait","unrelated"} and context_only_observation(issue) else notes
+                    target.append({**sample,"visible_subject":visible,"role":note["role"],"issue":issue})
         except (PipelineError,ValueError,KeyError,IndexError,TypeError) as exc:
             errors.append({"batch":start//2,"error":type(exc).__name__})
     result={"fingerprint":fingerprint,"created_at":time.time(),"script_fingerprint":key(script),"pass_index":pass_index,"model":model,"models_used":sorted(models_used),"assessed":not errors,
-        "errors":errors,"notes":notes,"sample_count":len(samples),"sheets":[str(path) for path in sheets],
+        "errors":errors,"notes":notes,"context_advice":context_advice,"sample_count":len(samples),"sheets":[str(path) for path in sheets],
         "scope":"One midpoint from every finished shot. Appearance advice only; no source reinspection, eligibility gate or historical fact review."}
     save_json(saved,result);return result
 
@@ -115,7 +120,9 @@ def inherit_family_preferences(catalogue):
 
 def apply_notes(catalogue,review):
     grouped={}
-    for note in review.get("notes",[]):grouped.setdefault(note["asset_id"],[]).append(note)
+    for note in review.get("notes",[]):
+        if note.get("role") in {"camera","portrait","unrelated"} and context_only_observation(note.get("issue","")):continue
+        grouped.setdefault(note["asset_id"],[]).append(note)
     updated=[];changed=[]
     for asset in catalogue["assets"]:
         notes=grouped.get(asset["id"],[])
