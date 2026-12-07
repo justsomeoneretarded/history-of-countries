@@ -139,3 +139,24 @@ def test_first_source_presenter_class_also_applies_to_its_derived_photo():
         prefer_planned=True,motion_first=True)
     assert rows[0]["asset_id"]=="photo" and "host-frame" not in {row["asset_id"] for row in rows}
     assert len(media["assets"])==4
+
+
+def test_resume_restores_last_legacy_finished_pass_without_source_reinspection(tmp_path):
+    from history_of_countries.core import key
+    story={"title":"A factory","scenes":[passage()]}
+    save_json(tmp_path/"storyboard.json",{"script_fingerprint":key(story)})
+    save_json(tmp_path/"finished-frame-review/a/review.json",{"pass_index":0,"notes":[]})
+    save_json(tmp_path/"finished-frame-review/b/review.json",{"pass_index":2,"notes":[
+        {"asset_id":"host","visible_subject":"A modern presenter","role":"presenter","issue":"Source presenter displaces the subject."}]})
+    original=library()
+    updated,changed=frame_review.restore_latest_preferences(original,story,tmp_path)
+    assert changed==["host"] and not preferred_motion(updated["assets"][1])
+    assert len(updated["assets"])==len(original["assets"])
+    assert "finished_frame_review" not in original["assets"][1]
+
+def test_latest_finished_review_from_a_different_story_does_not_change_the_library(tmp_path):
+    save_json(tmp_path/"finished-frame-review-latest.json",{"script_fingerprint":"another-story","review":{"notes":[
+        {"asset_id":"host","visible_subject":"A modern presenter","role":"presenter","issue":"Old episode advice"}]}})
+    original=library()
+    updated,changed=frame_review.restore_latest_preferences(original,{"title":"A factory","scenes":[passage()]},tmp_path)
+    assert updated is original and changed==[]

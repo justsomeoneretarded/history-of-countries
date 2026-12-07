@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,json,shutil
 from history_of_countries import frame_review,runner
-from history_of_countries.core import ROOT,PipelineError,read_json,save_json
+from history_of_countries.core import ROOT,PipelineError,read_json,save_json,key
 from history_of_countries.media_api import MediaAPI
 
 def refine(request,work,output,api=None,passes=2):
@@ -20,11 +20,13 @@ def refine(request,work,output,api=None,passes=2):
     for index in range(passes+1):
         timeline=read_json(output/"timeline.json")
         report=frame_review.review(api,movie,script,timeline,catalogue,work,pass_index=index)
+        save_json(work/"finished-frame-review-latest.json",{"script_fingerprint":key(script),"review":report})
         history.append({"pass":index,"assessed":report["assessed"],"sample_count":report["sample_count"],
                         "notes":report["notes"],"errors":report["errors"]})
         save_json(output/"finished-frame-review.json",summary)
-        if index>=passes or deliberate:break
         updated,changed=frame_review.apply_notes(catalogue,report)
+        if not deliberate:save_json(work/"media/media.json",updated)
+        if index>=passes or deliberate:break
         if not changed:break
         archive=work/"visual-refinement"/("pass-"+str(index));archive.mkdir(parents=True,exist_ok=True)
         for name in ("timeline.json","sourcing.json","quality.json","storyboard.json"):

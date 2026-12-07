@@ -307,6 +307,10 @@ def run(request,work,output):
         bootstrap.ensure(script["title"]+" "+script.get("summary",""))
         catalogue=reusable_catalogue(script,work) if request.get("reuse_catalogue",False) else None
         if catalogue is None:catalogue=media.build(media_script,work/"media",use_youtube=request["youtube"],youtube_urls=request["youtube_urls"])
+        elif request.get("reuse_catalogue",False):
+            from .frame_review import restore_latest_preferences
+            catalogue,updated=restore_latest_preferences(catalogue,script,work)
+            if updated:save_json(work/"media/media.json",catalogue)
         catalogue=apply_visual_notes(catalogue,request.get("visual_notes",[]))
         catalogue["visual_mode"]=request.get("visual_mode","footage_first")
         if request["phase"]=="full" and request["youtube"]:

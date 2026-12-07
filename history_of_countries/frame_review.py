@@ -1,5 +1,5 @@
 """Appearance notes from the finished film; never a second source-clip screening."""
-import base64,hashlib,json,os
+import base64,hashlib,json,os,time
 from pathlib import Path
 from PIL import Image,ImageDraw
 from .core import ffmpeg,key,read_json,save_json,PipelineError
@@ -89,7 +89,7 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
                 if visible and issue:notes.append({**sample,"visible_subject":visible,"role":note["role"],"issue":issue})
         except (PipelineError,ValueError,KeyError,IndexError,TypeError) as exc:
             errors.append({"batch":start//2,"error":type(exc).__name__})
-    result={"fingerprint":fingerprint,"pass_index":pass_index,"model":model,"assessed":not errors,
+    result={"fingerprint":fingerprint,"created_at":time.time(),"script_fingerprint":key(script),"pass_index":pass_index,"model":model,"assessed":not errors,
         "errors":errors,"notes":notes,"sample_count":len(samples),"sheets":[str(path) for path in sheets],
         "scope":"One midpoint from every finished shot. Appearance advice only; no source reinspection, eligibility gate or historical fact review."}
     save_json(saved,result);return result
@@ -127,3 +127,23 @@ def apply_notes(catalogue,review):
         updated.append(observed)
         if not previous or set(roles)!=set(previous.get("roles",[])) or set(subjects)!=set(previous.get("visible_subjects",[])):changed.append(asset["id"])
     return inherit_family_preferences({**catalogue,"assets":updated}),changed
+
+
+def restore_latest_preferences(catalogue,script,work):
+    """Restore the last finished-film advice, including notes from the final pass."""
+    work=Path(work);pointer=work/"finished-frame-review-latest.json";report=None
+    if pointer.exists():
+        saved=read_json(pointer)
+        if saved.get("script_fingerprint")==key(script):report=saved.get("review")
+    else:
+        # Migration for checkpoints created before the stable latest-report pointer.
+        board=work/"storyboard.json"
+        if board.exists() and read_json(board).get("script_fingerprint")==key(script):
+            candidates=[]
+            for path in (work/"finished-frame-review").glob("*/review.json"):
+                value=read_json(path)
+                if value.get("script_fingerprint") not in (None,key(script)):continue
+                candidates.append(value)
+            if candidates:report=max(candidates,key=lambda value:(value.get("created_at",0),value.get("pass_index",0)))
+    if not isinstance(report,dict):return catalogue,[]
+    return apply_notes(catalogue,report)
