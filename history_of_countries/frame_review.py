@@ -46,7 +46,7 @@ INSTRUCTION=(
 def review(api,movie,script,timeline,catalogue,work,pass_index=0):
     movie=Path(movie);work=Path(work)
     with movie.open("rb") as stream:digest=hashlib.file_digest(stream,"sha256").hexdigest()
-    model=os.getenv("GEMINI_FRAME_REVIEW_MODEL","gemini-3.6-flash")
+    model=os.getenv("GEMINI_FRAME_REVIEW_MODEL","gemini-3.1-flash-lite")
     fingerprint=key("finished-appearance-v5-form-before-description",digest,script,model)
     root=work/"finished-frame-review"/fingerprint;root.mkdir(parents=True,exist_ok=True)
     saved=root/"review.json"

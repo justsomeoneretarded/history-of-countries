@@ -45,7 +45,8 @@ def test_finished_frame_notes_preserve_every_source_and_demote_only_comparativel
     assert "finished_frame_review" not in media["assets"][1]
     assert not preferred_motion(updated["assets"][1]) and preferred_motion(updated["assets"][2])
 
-def test_finished_film_review_maps_only_supplied_shots_and_caches_the_same_export(tmp_path):
+def test_finished_film_review_maps_only_supplied_shots_and_caches_the_same_export(tmp_path,monkeypatch):
+    monkeypatch.setenv("GEMINI_FRAME_REVIEW_MODEL","gemini-3.6-flash")
     movie=tmp_path/"movie.mp4"
     ffmpeg("-f","lavfi","-i","testsrc2=size=320x180:rate=5","-t","8","-an","-c:v","libx264",movie)
     media=library();timeline=[
