@@ -35,6 +35,15 @@ class MediaAPI:
   try:return self.request(model,endpoint,body,kind,schema_mode='native')
   finally:self._optional_source_call=previous
 
+ def optional_text(self,instruction,payload,schema,**kwargs):
+  """Bound optional picture planning without changing writing or TTS retries."""
+  previous=getattr(self,'_optional_source_call',False)
+  self._optional_source_call=True
+  try:
+   kwargs.setdefault('schema_mode','native')
+   return self.text(instruction,payload,schema,**kwargs)
+  finally:self._optional_source_call=previous
+
  def _provider_day(self):
   return datetime.fromtimestamp(self.clock(),ZoneInfo('America/Los_Angeles')).date().isoformat()
  def _quota_path(self):

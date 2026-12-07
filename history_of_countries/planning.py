@@ -256,10 +256,12 @@ def make(api,script,speech,media,directory):
                 batch["media"]=[{**asset,"used_seconds":round(allocated.get(asset["id"],0.),2),"previous_uses":appearances.get(asset["id"],0),**({"remaining_seconds":max(0.,float(asset.get("duration_seconds") or 0)-allocated.get(asset["id"],0.))} if asset["id"] in video_ids else {})} for asset in batch["media"]]
                 answer=completed.get(str(index))
                 if answer is None:
-                    answer=api.text(instruction,batch,schema,max_output=14000,
+                    text_call=getattr(api,"optional_text",None) or api.text
+                    answer=text_call(instruction,batch,schema,max_output=14000,
                         model=os.getenv("GEMINI_PLANNER_MODEL","gemini-3.5-flash-lite"))
                 if not isinstance(answer,dict) or not isinstance(answer.get("scenes"),list) or not answer["scenes"]:
-                    answer=api.text(instruction+" Return scene data, not the schema. Include every supplied passage.",
+                    text_call=getattr(api,"optional_text",None) or api.text
+                    answer=text_call(instruction+" Return scene data, not the schema. Include every supplied passage.",
                         batch,schema,max_output=14000,model=os.getenv("GEMINI_PLANNER_MODEL","gemini-3.5-flash-lite"),schema_mode="native")
                 if not isinstance(answer,dict) or not isinstance(answer.get("scenes"),list) or not answer["scenes"]:raise PipelineError("Planning batch returned no scenes")
                 completed[str(index)]=answer
