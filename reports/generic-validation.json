@@ -1,0 +1,86 @@
+{
+  "updated": "2026-12-07",
+  "repository": "justsomeoneretarded/history-of-countries",
+  "ci": {
+    "run": 47794712692,
+    "tests": 363,
+    "conclusion": "success"
+  },
+  "scope": "Topic-derived short search families, broad eligibility, ranked alternatives, whole-frame editing, saved-source picture refinement and bounded free-model recovery.",
+  "policies": {
+    "topic_specific_query_tables": false,
+    "licence_screening": false,
+    "access_preflights": false,
+    "exact_date_or_sentence_gates": false,
+    "second_downloaded_clip_editorial_inspection": false,
+    "manual_episode_asset_orders": false
+  },
+  "search_policy_current": "findable-query-families-v3-broader-periods",
+  "source_percent_definition": "Time occupied by source video files, including any stills, titles or graphics within them. It is not a motion-quality or retention score.",
+  "baseline": {
+    "adwa": {
+      "run": 47403822556,
+      "duration_seconds": 494,
+      "source_video_percent": 38.047,
+      "source_video_seconds": 188.067,
+      "youtube_seconds": 74.133
+    }
+  },
+  "research": {
+    "stalin": {
+      "run": 47696206302,
+      "actual_query_count": 334,
+      "result_rows": 6588,
+      "unique_candidates": 3981,
+      "metadata_records": 1200,
+      "youtube_excerpts": 65,
+      "archive_excerpts": 36,
+      "retained_seconds": 3758.2,
+      "query_report": "reports/stalin-actual-youtube-queries.txt"
+    },
+    "menelik": {
+      "run": 47743443624,
+      "actual_query_count": 237,
+      "cached_query_sets": 157,
+      "new_network_searches": 80,
+      "result_rows": 4605,
+      "unique_candidates": 2527,
+      "metadata_records": 1200,
+      "youtube_excerpts": 202,
+      "archive_excerpts": 118,
+      "retained_seconds": 4647.32,
+      "query_report": "reports/menelik-actual-youtube-queries.txt",
+      "search_policy": "findable-query-families-v2-scenery-last"
+    }
+  },
+  "caveats": [
+    "The final films reuse these saved source catalogues and accepted complete Orus narration; final exports are not repeated fresh research or TTS tests.",
+    "The latest v3 period-normalisation and date-free query variants passed meaningful generic tests after Menelik's v2 research; these final saved-source exports do not claim a new live v3 search.",
+    "Completed first-source observations are reused. Finished-film frame review is picture-edit advice, never another source-clip eligibility screen.",
+    "Midpoint contact sheets and sampled AAC reviews cannot establish every transition, historical accuracy, perfect pronunciation or audience retention.",
+    "YouTube availability varies between hosted runners.",
+    "Final Menelik repair includes usage-aware batch sizing; otherwise dynamic per-clip fields could exceed the configured prompt limit in a large shared catalogue."
+  ],
+  "final_exports": {},
+  "intermediate_exports": {
+    "menelik_v4": {
+      "run": 47783843493,
+      "source_video_percent": 82.14,
+      "cuts": 131,
+      "physical_shots": 128,
+      "subsecond_physical_inserts": 0,
+      "frame_review_pass_notes": [
+        47,
+        12,
+        5
+      ],
+      "all_review_passes_assessed": true,
+      "manual_frame_observation": "All 131 shot midpoints inspected; the automated review missed some illustrated sequences and source transition graphics. Later planning batches also exceeded the local prompt limit, so this is an intermediate cut."
+    }
+  },
+  "production_in_progress": {
+    "checked_at": "2026-12-07T10:21:00Z",
+    "stalin": 47792024573,
+    "menelik": 47795294421
+  }
+}

@@ -1,75 +1,64 @@
-# Generic search validation: Stalin and Menelik II
+# Generic footage-search validation: Stalin and Menelik II
 
-The first complete Stalin test succeeded technically, but the first cut needs appearance refinement. Its footage percentage alone does not establish that the pictures are good.
+The original Adwa export used source video for 38.047% of its running time. Search phrasing, duplicated query variants, picture plans that locked in still images, download-session handling and the final edit all contributed. The fixes apply to any title; there are no country, ruler, battle or famine query tables.
 
-## Verified first-cut results
+## What changed
 
-- Production: [47696206302](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47696206302), commit `b7ae00c2f89238b8a196b09dfdc1e0fc7326b269`.
-- 8:03.47, 1,284 words, 21 scenes and 123 cuts. Orus / Gemini 3.8 Flash TTS throughout; no time stretching.
-- 89.672% source video, including 306.4 seconds from YouTube, with footage in every scene. 66 visual families and no unchanged image hold over ten seconds.
-- 1080p/30 fps H.264, AAC stereo; no detected black gaps; −16.05 LUFS and −2.69 dBTP.
-- Actual final AAC samples: Gemini assessed naturalness 8/10, clarity 9/10 and rhythm 8/10. These are sampled automated observations.
-- 334 actual short searches, 6,588 result rows, 3,981 distinct candidates and 1,200 metadata records. 54 first-source reviews started and 23 completed; 30 failures were preview acquisition failures, not licence/date/claim rejection.
-- 65 YouTube excerpts plus 36 direct-source excerpts; 3,758.2 seconds retained. No second editorial inspection of downloaded excerpts.
-- The saved YouTube discovery checkpoint records 116.46 minutes; its whole-process time budget then ended unfinished work. Direct-source discovery recorded 25.52 minutes. The full first job took about three hours.
+Searches come from the current story's people, subjects, events and related activity. They are normally 2–5 words, at most seven. Genuine aliases and useful event/year searches remain available. Reordered queries and repeated media suffixes are deduplicated, shared queries retain their scene associations, and general scenery comes last. The current v3 policy removes redundant century-plus-year wording and adds date-free people/activity alternatives.
 
-[Every actual YouTube query](stalin-actual-youtube-queries.txt) is recorded. Queries come from the episode's subjects, aliases, events and broader related activity; production rules contain no topic-specific query table.
+Picture-plan batching includes per-clip used/remaining-time fields before estimating request size. The prior estimate added these fields after batching, causing a real later Menelik request to exceed the configured input ceiling and fall back to local choices. A shared-catalogue regression reproduces the oversized case; the fix preserves all sources and lets Gemini plan each smaller passage batch.
 
-## Controlled comparison
+Default resource budgets allow 400 distinct searches, 20 results each, 1,200 metadata records and 64 YouTube first-source reviews. These are workload ceilings, not eligibility gates. There is no licence or access preflight, exact sentence/date/name requirement, or second editorial inspection of downloaded clips. Close event relationships rank ahead of related subjects and scenery when alternatives exist; broader material stays available.
 
-[Inspection 47715259124](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47715259124) holds the same saved catalogue, speech and picture orders constant. Preserving every planned picture choice gave 76.403% source video; normal footage-first compilation gave 89.895%, a gain of 13.492 percentage points before the short ending hold. This comparison changes only compilation, not the source library or narration.
+The normal compiler can use related footage beyond a planner's initial still-image choices. Source time advances without loops. Whole frames stay uncropped, still images have no artificial pans or zooms, and added on-screen text is limited to dates. The editor prefers a fuller useful moving shot over accidental subsecond remnants and tiny end-of-cue inserts, while retaining short recordings and deliberate director choices.
 
-## Appearance problems caught in the finished film
+Each source has one first review of an acquired preview and timestamp grid, with individual visible shots and clip-relative timing. Accepted observations are reused. An optional review of midpoint frames from the finished film supplies comparative editing advice, without rescreening source eligibility. Its current v5 payload includes media type and distinguishes camera footage from a video showing paintings, CGI or generated illustrations. The review now judges visible form before accepting source descriptions, explicitly covers stylized cinematic recreations inside video files and uses more detailed frames. Pure differences in historical date or person are contextual advice, not appearance restrictions. Saved notes also apply to derived still images and survive checkpoint recovery.
 
-All 123 finished-shot midpoint frames and the thumbnail were reviewed. Some source descriptions summarize mixed intervals too broadly. The resulting edit includes documentary presenters, source graphics, ambient props and unrelated inserts. These first-cut pictures are not presented as the final recommended edit.
+## Actual research
 
-Commit `02ec6e9336a5380515182876c2eb3712237066d2` adds generic appearance preferences and a bounded review of the finished film. It revises picture choices using retained sources and accepted narration, without new source screening, source discovery, TTS, script fact-review or topic-specific clip orders. Source first-pass timing now requests individual visible shots and uses Gemini 3.6 Flash; queries and metadata triage retain Flash Lite. Future original writing and picture planning use Gemini 3.6 Flash. Existing accepted stories remain cached.
+| Measurement | Stalin | Menelik II broader research |
+| --- | --- | --- |
+| Research run | [47696206302](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47696206302) | [47743443624](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47743443624) |
+| Actual query/result sets | 334 | 237: 157 cached, 80 new network searches |
+| Result rows / distinct candidates | 6,588 / 3,981 | 4,605 / 2,527 |
+| Metadata records | 1,200 | 1,200 |
+| Retained YouTube excerpts | 65 | 202 |
+| Retained direct-archive excerpts | 36 | 118 |
+| Retained source seconds | 3,758.20 | 4,647.32 |
 
-The first appearance implementation passed 340 tests. The additional fixes below pass **346 tests** in [47724191976](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47724191976).
+The exact terms are available in [Stalin's query list](stalin-actual-youtube-queries.txt) and [Menelik's query list](menelik-actual-youtube-queries.txt). They are evidence from these episodes, not templates copied into production. Menelik's complete broader-source run used v2; v3's subsequent period normalization and date-free alternatives passed generic tests. The final picture-only exports reuse these catalogues rather than claiming a new live v3 search or repeating source inspection.
 
-## Live validation
+The Stalin research started 54 first-source reviews and completed 23; 30 failures involved acquiring a preview. Broader Menelik research started 21 YouTube reviews and completed 19, including eight reused observations; one download and one transient provider failure remained. Sixteen direct-source reviews yielded its 118 archive clips. Search/resource budgets can still end before every candidate is attempted.
 
-- Stalin refinement: [47717367178](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47717367178), reusing the accepted story, Orus audio and saved source library.
-- A fresh Menelik II production is queued separately with a short brief, no inherited clips, no explicit query terms and no fixed scene orders. It tests the new first-pass source timing and Gemini 3.6 writing.
-- Final refined measurements, frame observations and download links will be added after completion. Source-video targets remain informational and never reject otherwise useful footage.
+## Controlled edit comparison
 
-## First cleanup and remaining corrections
+[Inspection 47715259124](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47715259124) holds Stalin's saved sources, speech and picture orders constant. Preserving all planned pictures gave 76.403% source video. Normal footage-first compilation gave 89.895%, a 13.492-point gain before the ending hold. It isolates the compilation change, not narration or source discovery.
 
-[Cleanup 47717367178](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47717367178) retained the exact 482.27-second narration and source library. The 8:03.47 export has 81.060% source video, 238.933 seconds from YouTube, footage in every scene, no long unchanged images, image foreground fill 0.878, and unchanged −16.05 LUFS / −2.69 dBTP audio. Technical checks passed.
+Higher source-video coverage alone did not make the first cuts good. Finished frames exposed modern presenters, unrelated aircraft, illustrated source sequences, conspicuous source text, repetitive travel footage and accidental tiny inserts. These led to the generic timing, visible-subject, media-form and saved-observation corrections above. No episode-specific source IDs or manual asset orders were added.
 
-Finished-film review produced 32, then 18, then 12 appearance notes. The last review had one transient provider failure. The cleanup exposed two editing bugs: a flagged video could return through its derived still, and a weak first image anchor could override clearer alternatives. A partial review also needed retriable per-batch caching.
+## Free-model and transport failures fixed
 
-Those generic issues are fixed in commit `dd154670bc65d9d2aa7e3f236acc64ffa65ef383`. Corrected visible labels now drive planning, source-family preferences cover derived images, clean anchors take priority, failed review batches can retry, and the final pass's observations are retained for a later render. No media are deleted or made ineligible. A further Stalin render is queued using the saved observations, sources and accepted speech; it does not add manual clip orders or repeat source inspection.
+The provider reported a free Gemini 3.6 Flash allowance of 20 requests per day for this project. Waiting 65 seconds does not reset a daily allowance. Bulk queries, metadata, source review, picture planning and packaging therefore use Gemini 3.5 Flash Lite. Original writing and final listening/picture review prefer 3.6.
 
+A completed [earlier Stalin export](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47750259479) had technically valid media but an unassessed final picture pass after repeated HTTP 503/504 responses. The gateway now supports free 3.5 fallback on provider quota exhaustion and bounded temporary failures, records the effective model and avoids repeatedly calling the failing preferred model in the same run. A new production retries the preferred model. Optional finished-film review uses one 120-second primary attempt before the supported backup. Local application budgets still defer work; paid models and narration voice changes are not introduced.
 
-## Free-tier limit found in live validation
+The download fix keeps both public and configured-cookie sessions available after either succeeds. The last working mode is tried first; failure still tries the alternative. A later direct success clears an outdated proxy preference. Node, yt-dlp, the proof-of-origin service, optional cookies and the WARP HTTP CONNECT route remain in use. Access varies between hosted runners; saved playable sources prevent unnecessary repeated downloads.
 
-The fresh [Menelik II run](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47717826185) produced an 8:16.48 full export: 1,264 words, Orus / Gemini 3.8 Flash TTS, 153.13 words/minute without stretching, 140 cuts, 53 visual families, 82.422% source-video time and 409.2 seconds from YouTube. Technical checks passed at −16.04 LUFS / −2.75 dBTP, with no black gaps. It searched 211 actual terms, returned 4,086 rows and 2,299 distinct candidates, inspected 1,200 metadata records and acquired 77 excerpts.
+## Narration and verification
 
-Those numbers do **not** establish picture quality. Reviewing all 140 finished-shot midpoint frames found excessive travel/driving footage, narrow museum phone footage, a repeated contemporary portrait and source subtitles. The picture and listening reviews were explicitly unassessed after a provider-quota response. This first Menelik cut is not the recommended final edit.
+Both final comparisons preserve the accepted complete Orus / Gemini 3.8 Flash TTS narration, with no time stretching or new script fact-approval gate. Stalin contains 1,284 words and 482.27 seconds of speech; Menelik contains 1,264 words and 495.28 seconds. Menelik's accepted original script was generated with 3.1 Flash Lite because of an earlier environment override; the corrected future writer allocation does not retroactively rewrite it.
 
-The provider reported Gemini 3.6 Flash's free allowance as 20 requests per day for this project. A 65-second wait cannot reset a daily quota. Bulk source work had consumed that allowance before the film's final review. The Actions environment also overrode the intended writer default, so this accepted Menelik story was generated with 3.1 Flash Lite; later configuration changes do not retroactively change its narration.
+The [current CI](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47794712692) passes **363 tests**. These include query families and period relaxation, semantic deduplication, broad comparative reuse, finite source offsets, coherent cue endings, media-form review, contextual date advice, derived stills, checkpoint recovery, download-session fallbacks, provider-day quota tracking, per-run transient recovery and actual FFmpeg exports. Tests do not guarantee live quotas, every download or viewer retention.
 
-The [following Stalin export](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47728056775) also completed technically, with 81.881% source-video time and 274.467 YouTube seconds, but its final review was unassessed for the same daily-limit reason. A recovery allowlist had additionally omitted finished-film review files. The generic recovery fix is covered by modern-pointer and legacy-checkpoint tests.
+## Completed intermediate cut and final repairs
 
-## Corrections and final validation in progress
+[Menelik 47783843493](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47783843493) completed with all technical checks passing: 8:16.47, 82.140% source-video time, 267.867 YouTube seconds, 81 visual families and 131 timeline rows. Its 128 physical shots contain **no subsecond inserts**, compared with nine in the broader-source cut. Audio remains Orus at −16.04 LUFS / −2.75 dBTP, with no final black gaps or long unchanged-image holds.
 
-[CI 47742899014](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47742899014) passes **355 tests**. The corrections reserve 3.6 for writing and final review, put bulk source work and picture planning on 3.5 Flash Lite, and allow free 3.5 text/review fallback after a 3.6 provider-quota response. Explicit daily exhaustion is remembered until the next Pacific provider day. Local budgets, accepted caches and narration selection are preserved; no paid model is used.
+All three automated finished-film review passes were assessed: 47, then 12, then 5 notes. The last two used free 3.5 after explicit 3.6 quota exhaustion. All 131 final-shot midpoint frames were also inspected directly. That inspection found illustrated sequences and a source swirl transition missed by the automated review. The final planner also recorded a local input-size failure and repaired 19 omitted passages with local choices. This is an intermediate export, not the recommended final Menelik cut.
 
-Query generation now asks for broader camera-recorded activity and associated events across years, and separates general scenery from primary and related queries. A generic recovery rule also moves obvious landscape/tour/drone terms to the final search tier. Queries remain topic-derived; there are no fixed country, ruler, war or famine query tables.
+The generic usage-aware batching fix addresses that actual size failure. The subsequent v5 review wording makes the allowance for historical still images distinct from video showing illustrated recreations, judges pixels before metadata and supplies more detailed finished frames.
 
-- [Stalin saved-source refinement 47743217592](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47743217592) restores the earlier film's final observations and accepted narration.
-- [Menelik broader-source validation 47743443624](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47743443624) retains accepted speech and existing source observations, then adds new research with the corrected generic query policy. It has no manual search strings, source IDs, clip orders or topic-specific rules.
+As of 10:21 UTC on 7 December 2026, [Stalin's final saved-source job](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47792024573) is rendering and [Menelik's final repair](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47795294421) is queued behind it. Final measurements and download links will replace this status after completion. Neither repeats source research, source inspection or TTS.
 
 
-## Completed free-quota fallback validation
-
-[Stalin 47743217592](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47743217592) completed successfully. Its 8:03.47 full film retains the exact Orus narration and all source observations. Source-video coverage is 82.701%, with 250.067 seconds from YouTube, 57 visual families and 125 cuts. Technical and sampled AAC checks passed, with −16.05 LUFS / −2.69 dBTP and no black gaps or long unchanged images.
-
-All three finished-film review passes completed. Appearance notes decreased from 16 to 9 to 3; the latter two passes used Gemini 3.5 Flash Lite after provider-quota fallback. Seven fallback-routing log entries were recorded. All 125 final-shot midpoint frames and the thumbnail were inspected: the conspicuous modern presenter and recurring aircraft insert are gone. Some original archive watermarks remain.
-
-The three final notes identify source text or graphics. These are saved as comparative preferences and are applied on a subsequent picture-only cleanup using the same accepted story and sources. The generic finished-film prompt also explicitly calls out central publisher text covering the subject, while allowing small archival corner marks. No publisher name, source ID, country or event is coded into that rule.
-
-The final saved-source cleanup is [47750259479](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47750259479), queued after Menelik. Its generic central-overlay prompt revision passes the same 355 tests in [47749228500](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47749228500). It adds no source discovery, new narration or topic-specific clip rules.
-
-Finished-film timing analysis also found three 0.3–0.5-second remnants of previously used Stalin clips. The normal compiler now prefers a fuller useful moving alternative in that situation. Whole short recordings, remnants without a fuller moving alternative and deliberate director choices remain usable. [CI 47750259465](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47750259465) passes **358 tests**. The queued final cleanup uses this generic timing preference as well as the saved appearance notes.
+Source-video percentages measure time occupied by source files, including stills, graphics or titles inside them. They are not a measure of camera motion, historical accuracy or retention. Midpoint frames and sampled listening do not establish every transition or pronunciation. Original archive corner marks and occasional broad historical context can remain. The runner does not publish to YouTube.
