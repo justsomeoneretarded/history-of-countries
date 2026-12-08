@@ -12,6 +12,9 @@ on:
       picture_run:
         description: Optional completed-picture run when resuming an interrupted language edit
         type: string
+      editorial_notes:
+        description: Optional identity or time references to clarify; preserve the story and footage
+        type: string
       voice:
         description: Keep the accepted narrator or choose another
         type: choice

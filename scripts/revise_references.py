@@ -22,7 +22,9 @@ def configure():
     if not re.fullmatch(r"\d{1,20}",picture_run):raise PipelineError("Supply a numeric completed-picture run ID")
     voice=raw.get("voice","keep")
     if voice!="keep":voice=canonical_voice(voice)
-    save_json(REQUEST,{"resume_run":run,"picture_run":picture_run,"voice":voice})
+    notes=raw.get("editorial_notes","")
+    if not isinstance(notes,str) or len(notes)>6000:raise PipelineError("Editorial notes must be at most 6000 characters")
+    save_json(REQUEST,{"resume_run":run,"picture_run":picture_run,"voice":voice,"editorial_notes":notes})
     with open(os.environ["GITHUB_ENV"],"a") as env:env.write("RESUME_RUN="+run+"\nPICTURE_RUN="+picture_run+"\nRESUME_ARTIFACT=countries-checkpoint\n")
 
 def prepare():
@@ -58,7 +60,7 @@ def run():
     if not saved_timeline.exists():shutil.copy2(ROOT/"work/original-output/timeline.json",saved_timeline)
     original_timeline=read_json(saved_timeline)
     catalogue=read_json(WORK/"media/media.json");catalogue_identity=key(catalogue)
-    edited,report=reference_edit.revise(api,original,WORK)
+    edited,report=reference_edit.revise(api,original,WORK,request.get("editorial_notes",""))
     print("REFERENCE_LANGUAGE_EDIT "+json.dumps(report,ensure_ascii=False),flush=True)
     save_json(WORK/"script.json",edited);save_json(WORK/"writing-metrics.json",script_metrics(edited))
     (WORK/"script.txt").write_text("\n\n".join(scene["narration"] for scene in edited["scenes"]))
@@ -98,15 +100,11 @@ def run():
     save_json(OUTPUT/"original-picture-timeline.json",original_timeline)
     unchanged=key(read_json(WORK/"media/media.json"))==catalogue_identity
     if not unchanged:raise PipelineError("A text-only revision altered the source catalogue")
-    def source_span(row):
-        frames=int(row["frames"])-round(float(row.get("outro_hold_seconds",0))*30)
-        return frames*float(row.get("source_playback_rate",1.))/30
-    sequence=[row["asset_id"] for row in original_timeline]==[row["asset_id"] for row in pictures]
-    windows=all(abs(source_span(a)-source_span(b))<1e-6 for a,b in zip(original_timeline,pictures))
-    if not sequence or not windows:raise PipelineError("A text-only revision changed its source windows")
-    audit={"source_run":request.get("picture_run",request["resume_run"]),"checkpoint_run":request["resume_run"],"scope":"Narration, canonical captions and date-label formatting",
-        "picture_sequence_preserved":sequence,"source_time_windows_preserved":windows,"picture_count":len(pictures),
-        "source_start_points_preserved":all(a.get("source_start",0)==b.get("source_start",0) for a,b in zip(original_timeline,pictures)),
+    preservation=reference_edit.picture_preservation(original_timeline,pictures,catalogue)
+    if not all(preservation[field] for field in ("picture_sequence_preserved","source_start_points_preserved","source_time_windows_preserved")):
+        raise PipelineError("A text-only revision changed its picture choices or playable source windows")
+    audit={**preservation,"source_run":request.get("picture_run",request["resume_run"]),"checkpoint_run":request["resume_run"],
+        "scope":"Narration, canonical captions and date-label formatting",
         "catalogue_and_first_source_observations_unchanged":unchanged,
         "new_source_searches":0,"new_source_inspections":0,"picture_relevance_pass":False,
         "source_playback_retimed_to_new_speech":True,"narration_time_stretch":False}

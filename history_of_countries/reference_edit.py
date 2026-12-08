@@ -7,11 +7,11 @@ from .editorial_story import apply_edit,validate_edit
 from .presentation import VERSION,REFERENCE_DIRECTION,display_date
 from .planning import VIDEO
 
-EDIT_VERSION="reference-language-v1"
+EDIT_VERSION="reference-language-v2-substantive-references"
 
-def revise(api,script,work):
+def revise(api,script,work,notes=""):
     work=Path(work);path=work/"reference-edit.json";accepted=work/"reference-edited-script.json"
-    identity=key(EDIT_VERSION,script,REFERENCE_DIRECTION)
+    identity=key(EDIT_VERSION,script,REFERENCE_DIRECTION,notes)
     if path.exists() and accepted.exists():
         report=read_json(path);previous=read_json(accepted)
         if report.get("fingerprint")==identity and report.get("after_script")==key(previous):
@@ -30,16 +30,34 @@ def revise(api,script,work):
         "Replace stiff noun phrases with connected spoken sentences. Do not add facts, new incidents, quotations, "
         "jokes, dramatic claims, source commentary, headings or a review stage. Keep the opening and ending direct. "
         "Keep the complete word count within 10 percent and each written chapter below 430 words. "
+         "Keep contractions where they sound natural. Merely expanding contractions, changing punctuation or substituting adjectives is not a reference edit. "
+        "Fix the unclear identities, name changes and time jumps specified in editorial_notes. "
         "Keep all essential information. Footage, imagery and visual relevance are outside this edit. "
         "Return only the full JSON narration edit."
     )
-    raw=api.optional_text(instruction,{"title":script["title"],"summary":script.get("summary",""),
-        "scenes":[{k:scene[k] for k in ("scene_id","chapter","date_label","narration")} for scene in script["scenes"]]},
-        schema,max_output=9000,model=os.getenv("GEMINI_EDITOR_MODEL","gemini-3.6-flash"),preserve_bounds=True)
-    result=apply_edit(script,raw)
+    payload={"title":script["title"],"summary":script.get("summary",""),"editorial_notes":notes,
+        "scenes":[{k:scene[k] for k in ("scene_id","chapter","date_label","narration")} for scene in script["scenes"]]}
     evidence={"sources":[{"id":ident} for ident in sorted({ident for scene in script["scenes"] for ident in scene["source_ids"]})]}
     target=sum(len(scene["narration"].split()) for scene in script["scenes"])
-    validate_edit(result,evidence,target)
+    from .speech_verify import _speech_tokens,spoken_form
+    errors=[]
+    for attempt in range(2):
+        raw=api.optional_text(instruction,payload,schema,max_output=9000,
+            model=os.getenv("GEMINI_EDITOR_MODEL","gemini-3.6-flash"),preserve_bounds=True)
+        try:
+            result=apply_edit(script,raw)
+            validate_edit(result,evidence,target)
+            meaningful=any(_speech_tokens(spoken_form(a["narration"]))!=_speech_tokens(spoken_form(b["narration"]))
+                for a,b in zip(script["scenes"],result["scenes"]))
+            if not meaningful:
+                raise PipelineError("Reference wording is unchanged apart from cosmetic or contraction edits")
+            break
+        except PipelineError as exc:
+            errors.append(str(exc))
+            save_json(work/"reference-edit-rejected.json",{"attempt":attempt+1,"reason":str(exc),"response":raw})
+            if attempt:raise
+            payload={**payload,"previous_response":raw,"repair_required":str(exc)}
+            instruction+=" Your previous response failed: "+str(exc)+". Make a substantive identity/time edit while preserving supported claims and the word budget. Do not merely expand contractions."
     for scene in result["scenes"]:scene["date_label"]=display_date(scene.get("date_label",""))
     changes=[{"scene_id":a["scene_id"],"before":a["narration"],"after":b["narration"],
               "date_before":a.get("date_label",""),"date_after":b.get("date_label","")}
@@ -52,6 +70,7 @@ def revise(api,script,work):
     report={"fingerprint":identity,"policy":EDIT_VERSION,"presentation_policy":VERSION,
         "before_script":key(script),"after_script":key(result),"model":getattr(api,"last_model",None),
         "changes":changes,"original_words":target,"edited_words":result["word_count"],
+        "editorial_notes":notes,"language_repair_reasons":errors,
         "scope":"Narration wording and date-label formatting only. No source research, relevance edit or script fact-approval stage."}
     save_json(accepted,result);save_json(path,report)
     return result,report
@@ -92,3 +111,18 @@ def retime(timeline,script,speech,catalogue,fps=30):
     if [row["asset_id"] for row in result]!=[row["asset_id"] for row in rows]:
         raise PipelineError("A narration revision changed the picture sequence")
     return result
+
+
+def picture_preservation(before,after,catalogue,fps=30):
+    """Stills have a hold duration, not a playable source-time interval."""
+    records={row["id"]:row for row in catalogue["assets"]}
+    sequence=[row["asset_id"] for row in before]==[row["asset_id"] for row in after]
+    starts=sequence and all(a.get("source_start",0)==b.get("source_start",0) for a,b in zip(before,after))
+    def span(row):
+        count=int(row["frames"])-round(float(row.get("outro_hold_seconds",0))*fps)
+        return count*float(row.get("source_playback_rate",1.))/fps
+    windows=sequence and all(
+        records[a["asset_id"]].get("medium") not in VIDEO or abs(span(a)-span(b))<1e-6
+        for a,b in zip(before,after))
+    return {"picture_sequence_preserved":sequence,"source_start_points_preserved":starts,
+            "source_time_windows_preserved":windows,"picture_count":len(after)}

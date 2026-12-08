@@ -111,5 +111,33 @@ def test_interrupted_text_edit_can_reuse_a_checkpoint_and_its_completed_picture_
     monkeypatch.setenv("GITHUB_ENV",str(environment));monkeypatch.setattr(module,"REQUEST",tmp_path/"request.json")
     module.configure()
     data=json.loads((tmp_path/"request.json").read_text())
-    assert data=={"resume_run":"123","picture_run":"456","voice":"keep"}
+    assert data=={"resume_run":"123","picture_run":"456","voice":"keep","editorial_notes":""}
     assert "PICTURE_RUN=456" in environment.read_text()
+
+
+def test_still_hold_time_is_not_a_video_source_window():
+    catalogue={"assets":[{"id":"V","medium":"video"},{"id":"P","medium":"photo"}]}
+    before=[{"asset_id":"V","frames":60,"source_start":3.},{"asset_id":"P","frames":60,"source_start":0.}]
+    after=[{"asset_id":"V","frames":90,"source_start":3.,"source_playback_rate":2/3},
+           {"asset_id":"P","frames":150,"source_start":0.}]
+    audit=reference_edit.picture_preservation(before,after,catalogue)
+    assert audit["picture_sequence_preserved"] and audit["source_time_windows_preserved"]
+    assert audit["source_start_points_preserved"] and audit["picture_count"]==2
+    after[0]["source_playback_rate"]=1.
+    assert reference_edit.picture_preservation(before,after,catalogue)["source_time_windows_preserved"] is False
+
+def test_cosmetic_contraction_changes_require_one_substantive_repair(tmp_path):
+    original=draft()
+    for row in original["scenes"]:
+        row["narration"]=row["narration"].replace("The guards follow his orders","He's following his orders")
+    class API:
+        calls=0
+        def optional_text(self,instruction,payload,schema,**kwargs):
+            self.calls+=1
+            if self.calls==1:
+                return {"scenes":[{"scene_id":row["scene_id"],"narration":row["narration"].replace("He's","He is")} for row in payload["scenes"]]}
+            assert "repair_required" in payload
+            return {"scenes":[{"scene_id":row["scene_id"],"narration":row["narration"].replace("the ruler","the local ruler",1)} for row in payload["scenes"]]}
+    api=API();edited,report=reference_edit.revise(api,original,tmp_path,notes="Identify the actor more clearly.")
+    assert api.calls==2 and report["language_repair_reasons"]
+    assert "local ruler" in edited["scenes"][0]["narration"]
