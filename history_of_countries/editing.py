@@ -4,6 +4,7 @@ from PIL import Image,ImageOps,ImageFilter,ImageDraw,ImageStat
 from .core import PipelineError,ffmpeg,duration,key,probe
 from .planning import VIDEO
 from .typography import font
+from .presentation import display_date
 
 PROFILES={"cinematic":(1920,1080,30),"preview":(960,540,30)}
 
@@ -28,6 +29,7 @@ def complete_image(source,size,side_fill="subtle"):
 
 def date_overlay(size,label):
     layer=Image.new("RGBA",size)
+    label=display_date(label)
     if not label:return layer
     width,height=size;face=font(max(10,round(width*.017)),True)
     label=" ".join(str(label).split())[:50];draw=ImageDraw.Draw(layer)
@@ -51,7 +53,7 @@ def render_image(asset,shot,path,profile):
 
 def render_shot(asset,shot,directory,profile="cinematic"):
     directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    identity=key("simple-shot-v4-display-proportions" if asset.get("medium") in VIDEO else "simple-shot-v3-complete-source",asset["id"],asset.get("sha256",""),shot,profile)
+    identity=key("simple-shot-v5-calendar-labels" if asset.get("medium") in VIDEO else "simple-shot-v4-calendar-labels",asset["id"],asset.get("sha256",""),shot,profile)
     output=directory/(identity+".mp4")
     expected=shot["frames"]/PROFILES[profile][2]
     if output.exists() and abs(duration(output)-expected)<.05:return output

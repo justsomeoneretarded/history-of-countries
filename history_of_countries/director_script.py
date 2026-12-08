@@ -22,6 +22,7 @@ from .editorial_story import available_drafts
 from .voices import ALL_VOICES,canonical_voice,target_word_rate
 from .media_api import MediaAPI, portable_schema
 from .script import BANNED, CHAPTERS, normalize_script, scene_schema, validate
+from .presentation import REFERENCE_DIRECTION
 
 SPEECH_STYLE = (
     "Tell this original history story to one interested listener. Warm, composed and alert, with a clear natural voice. "
@@ -34,7 +35,7 @@ SPEECH_STYLE = (
 )
 
 STYLE_PROFILE = {
-    "version": 3,
+    "version": 4,
     "basis": "Craft analysis of the user's uploaded Jerusalem reference; local Whisper punctuation is approximate.",
     "reference_duration_seconds": 525.58,
     "reference_words_per_minute": 174.3,
@@ -52,6 +53,7 @@ STYLE_PROFILE = {
         "Occasional dry irony about powerful people's choices. No recurring paperwork joke or jokes about suffering.",
         "End with human stakes and the opening question, rather than a checklist of dates.",
     ],
+    "references": REFERENCE_DIRECTION,
     "speech_style": SPEECH_STYLE,
 }
 
@@ -602,7 +604,7 @@ def write(api, title, brief, minutes, evidence, directory):
         "Put source IDs only in source_ids metadata. Never put inline citations such as [S1] in narration. Every claim must remain within the extracts. No invented statistics or dialogue. "
         "This is writing, not an additional fact-review workflow. Do not refer to the reference video or its creator. "
         "Do not copy its wording, metaphors, jokes, songs or opening. No CTA, channel branding, chapter labels or stage directions in narration. "
-        "Write dates in comfortable spoken form. date_label remains a concise readable calendar label for visual use. "
+        + REFERENCE_DIRECTION + " "
         "Return the fields in the chapter schema. Avoid: " + ", ".join(BANNED)
     )
     if is_ethiopia:

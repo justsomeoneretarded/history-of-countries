@@ -26,7 +26,8 @@ def spoken_form(text: str) -> str:
     """The text as the narrator should say it (respellings for known trouble titles and abbreviations)."""
     for pattern, replacement in {**PRONUNCIATIONS, **custom_pronunciations()}.items():
         text = re.sub(pattern, replacement, text)
-    return " ".join(text.split())
+    from .presentation import spoken_text
+    return spoken_text(" ".join(text.split()))
 
 
 _NUMBER_WORDS = dict(zip(

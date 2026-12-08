@@ -60,7 +60,7 @@ def produce(api, script, requested, directory):
             settings.append(voices.spec(name))
         except (PipelineError, OSError, ValueError) as exc:
             settings.append({"name": name, "unavailable": str(exc)})
-    routing = key("episode-narrator-v1", script, requested,
+    routing = key("episode-narrator-v2-spoken-reference-projection", script, requested,
                   [{k: v for k, v in item.items() if k != "reference"} for item in settings])
     index = directory / "speech.json"
     if index.exists():

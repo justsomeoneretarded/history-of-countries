@@ -5,7 +5,7 @@ from pathlib import Path
 from .core import PipelineError,duration,ffmpeg,key,read_json,save_json
 from .script import CHAPTERS
 from .speech import transcript,align_written,caption_groups
-from .speech_verify import speech_check
+from .speech_verify import speech_check,spoken_form
 
 def name_vocabulary(scenes):
  terms=[]
@@ -17,7 +17,7 @@ def name_vocabulary(scenes):
 
 def produce(api,script,voice,directory):
  directory.mkdir(parents=True,exist_ok=True)
- identity=key('chapter-speech-v4-provider-aware',script,voice,getattr(api,'cache_identity',{
+ identity=key('chapter-speech-v5-spoken-reference-projection',script,voice,getattr(api,'cache_identity',{
   'provider':'Gemini','model':os.getenv('GEMINI_TTS_MODEL','gemini-3.8-flash-tts'),
   'style':os.getenv('GEMINI_SPEECH_STYLE','default')}))
  index=directory/'speech.json'
@@ -32,13 +32,15 @@ def produce(api,script,voice,directory):
   if not scenes:continue
   text=' '.join(s['narration'] for s in scenes)
   if len(text.split())>450:raise PipelineError('Chapter exceeds bounded TTS intake (450 words); reduce runtime')
+  synthesis_text=spoken_form(text)
+  if len(synthesis_text.split())>450:raise PipelineError('Prepared spoken chapter exceeds the 450-word TTS intake; shorten this chapter without dropping words')
   vocabulary=name_vocabulary(scenes)
   signature=key(identity,chapter,text);audio=directory/(signature+'.wav');checkpoint=directory/(signature+'.json')
   if checkpoint.exists() and audio.exists():record=read_json(checkpoint)
   else:
    print('Gemini narration: '+chapter,flush=True);started=time.monotonic()
    for attempt in range(2):
-    meta=api.speech(text,voice,audio,attempt=attempt)
+    meta=api.speech(synthesis_text,voice,audio,attempt=attempt)
     cues,heard=transcript(audio,recognizer,vocabulary);check=speech_check(text,cues)
     base_check=dict(check)
     if not check["accepted"]:
@@ -52,7 +54,7 @@ def produce(api,script,voice,directory):
     print(f'Gemini speech completeness retry: {chapter}: {check["reason"]}',flush=True)
    else:raise PipelineError(f'Gemini {chapter} speech failed verification after two takes. Checkpoint retained for inspection.')
    aligned=align_written(text,heard)
-   record={'words':aligned,'duration':duration(audio),'verification':check,'generation_seconds':round(time.monotonic()-started,2),**meta}
+   record={'written_text':text,'spoken_text':synthesis_text,'words':aligned,'duration':duration(audio),'verification':check,'generation_seconds':round(time.monotonic()-started,2),**meta}
    save_json(checkpoint,record)
   from .narration_audio import master
   mastered,mastering=master(audio,directory/"masters")

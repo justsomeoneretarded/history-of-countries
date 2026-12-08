@@ -3,6 +3,7 @@ from pathlib import Path
 import copy,os,re
 from .core import ROOT,PipelineError,key,read_json,save_json
 from .script import CHAPTERS,validate,normalize_script
+from .presentation import REFERENCE_DIRECTION
 
 FILLER=re.compile(r"\b(?:little did they know|a ticking (?:time )?bomb|the answers lie deep|the plan fails|no one coordinates properly|the cycle of power remained unbroken)\b",re.I)
 
@@ -62,7 +63,7 @@ def write(api,title,brief,minutes,evidence,directory,name):
     target=sum(len(s["narration"].split()) for s in draft["scenes"])
     runtime_upper=round(minutes*float(os.getenv("SCRIPT_TARGET_WPM","160"))*1.1)
     if target>runtime_upper:raise PipelineError("The complete director draft exceeds this requested duration; use the title/brief writer for a shorter film")
-    signature=key("spoken-director-edit-v3-concrete-causal-story",draft,brief,minutes,runtime_upper,SPEECH_STYLE,os.getenv("GEMINI_EDITOR_MODEL","gemini-3.5-flash-lite"))
+    signature=key("spoken-director-edit-v4-clear-references",draft,brief,minutes,runtime_upper,SPEECH_STYLE,os.getenv("GEMINI_EDITOR_MODEL","gemini-3.5-flash-lite"))
     path=directory/"script.json"
     if path.exists():
         cached=read_json(path)
@@ -89,6 +90,7 @@ def write(api,title,brief,minutes,evidence,directory,name):
       "Keep the final line decisive and specific; no subscription request, channel names, chapter announcements, source codes or 'in conclusion'. "
       f"Keep total length within 8 percent of {target} words and never exceed {runtime_upper} words; each chapter stays below 450. "
       "Return only the JSON narration edit. This is an editorial pass, not a new historical-review workflow.")
+    instruction+="\n"+REFERENCE_DIRECTION
     instruction+="\nEpisode direction: "+" ".join(draft.get("editorial_direction",[]))
     accepted=draft;mode="original_director_draft";error=None
     try:
