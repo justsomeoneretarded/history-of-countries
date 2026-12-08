@@ -83,3 +83,33 @@ def test_real_retained_footage_encodes_to_the_new_clock(tmp_path,monkeypatch):
         {"frames":90,"source_start":1.,"source_playback_rate":2/3,"year_label":"Year: 1905"},
         tmp_path/"shots","retime-test")
     assert duration(result)==pytest.approx(3.,abs=.04)
+
+
+def test_rewritten_highlight_phrases_follow_the_new_words_without_changing_scene_ids(tmp_path):
+    original=draft()
+    for index,scene in enumerate(original["scenes"],1):
+        scene["scene_id"]=index*10
+        scene["subtitle_highlights"]=["opens the gates","the ruler"]
+    class API:
+        def optional_text(self,instruction,payload,schema,**kwargs):
+            return {"scenes":[{"scene_id":row["scene_id"],"narration":row["narration"].replace("opens the gates","opens each gate")}
+                for row in payload["scenes"]]}
+    edited,_=reference_edit.revise(API(),original,tmp_path)
+    assert [scene["scene_id"] for scene in edited["scenes"]]==[10,20,30,40,50]
+    assert all(scene["subtitle_highlights"]==["the ruler"] for scene in edited["scenes"])
+    assert original["scenes"][0]["subtitle_highlights"]==["opens the gates","the ruler"]
+
+def test_interrupted_text_edit_can_reuse_a_checkpoint_and_its_completed_picture_run(tmp_path,monkeypatch):
+    import importlib.util,json
+    from pathlib import Path
+    root=Path(__file__).resolve().parents[1]
+    spec=importlib.util.spec_from_file_location("reference_revision_cli",root/"scripts/revise_references.py")
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    event=tmp_path/"event.json";event.write_text(json.dumps({"inputs":{"resume_run":"123","picture_run":"456","voice":"keep"}}))
+    environment=tmp_path/"environment";environment.write_text("")
+    monkeypatch.setenv("GITHUB_EVENT_PATH",str(event));monkeypatch.setenv("GITHUB_EVENT_NAME","workflow_dispatch")
+    monkeypatch.setenv("GITHUB_ENV",str(environment));monkeypatch.setattr(module,"REQUEST",tmp_path/"request.json")
+    module.configure()
+    data=json.loads((tmp_path/"request.json").read_text())
+    assert data=={"resume_run":"123","picture_run":"456","voice":"keep"}
+    assert "PICTURE_RUN=456" in environment.read_text()

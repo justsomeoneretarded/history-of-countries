@@ -9,6 +9,9 @@ on:
         description: Completed video run to revise; keep its footage choices
         type: string
         required: true
+      picture_run:
+        description: Optional completed-picture run when resuming an interrupted language edit
+        type: string
       voice:
         description: Keep the accepted narrator or choose another
         type: choice
@@ -75,7 +78,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: countries-video
-          run-id: ${{ env.RESUME_RUN }}
+          run-id: ${{ env.PICTURE_RUN }}
           github-token: ${{ github.token }}
           path: work/original-output
       - name: Restore the saved files and narrator choice

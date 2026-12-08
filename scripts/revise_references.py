@@ -18,10 +18,12 @@ def configure():
          else read_json(ROOT/"production/narration-edits/latest.json"))
     run=str(raw.get("resume_run",""))
     if not re.fullmatch(r"\d{1,20}",run):raise PipelineError("Supply the saved full-video run ID")
+    picture_run=str(raw.get("picture_run") or run)
+    if not re.fullmatch(r"\d{1,20}",picture_run):raise PipelineError("Supply a numeric completed-picture run ID")
     voice=raw.get("voice","keep")
     if voice!="keep":voice=canonical_voice(voice)
-    save_json(REQUEST,{"resume_run":run,"voice":voice})
-    with open(os.environ["GITHUB_ENV"],"a") as env:env.write("RESUME_RUN="+run+"\nRESUME_ARTIFACT=countries-checkpoint\n")
+    save_json(REQUEST,{"resume_run":run,"picture_run":picture_run,"voice":voice})
+    with open(os.environ["GITHUB_ENV"],"a") as env:env.write("RESUME_RUN="+run+"\nPICTURE_RUN="+picture_run+"\nRESUME_ARTIFACT=countries-checkpoint\n")
 
 def prepare():
     request=read_json(REQUEST);source=ROOT/"work/restore"
@@ -102,7 +104,7 @@ def run():
     sequence=[row["asset_id"] for row in original_timeline]==[row["asset_id"] for row in pictures]
     windows=all(abs(source_span(a)-source_span(b))<1e-6 for a,b in zip(original_timeline,pictures))
     if not sequence or not windows:raise PipelineError("A text-only revision changed its source windows")
-    audit={"source_run":request["resume_run"],"scope":"Narration, canonical captions and date-label formatting",
+    audit={"source_run":request.get("picture_run",request["resume_run"]),"checkpoint_run":request["resume_run"],"scope":"Narration, canonical captions and date-label formatting",
         "picture_sequence_preserved":sequence,"source_time_windows_preserved":windows,"picture_count":len(pictures),
         "source_start_points_preserved":all(a.get("source_start",0)==b.get("source_start",0) for a,b in zip(original_timeline,pictures)),
         "catalogue_and_first_source_observations_unchanged":unchanged,

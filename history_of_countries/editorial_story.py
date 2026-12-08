@@ -29,7 +29,11 @@ def apply_edit(draft,raw):
         found[ident]=" ".join(text.split())
     if set(found)!=expected:raise PipelineError("Editor omitted a narrative scene")
     result=copy.deepcopy(draft)
-    for scene in result["scenes"]:scene["narration"]=found[scene["scene_id"]]
+    for scene in result["scenes"]:
+        scene["narration"]=found[scene["scene_id"]]
+        if "subtitle_highlights" in scene:
+            scene["subtitle_highlights"]=[value for value in scene["subtitle_highlights"]
+                if isinstance(value,str) and value.casefold() in scene["narration"].casefold()]
     return result
 
 
