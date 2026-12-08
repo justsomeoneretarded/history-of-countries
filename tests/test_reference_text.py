@@ -10,6 +10,8 @@ from history_of_countries.speech import align_written,caption_groups
 from history_of_countries import gemini_speech,narration_audio
 
 @pytest.mark.parametrize("written,expected",[
+    ("March 1896. The army advances.", "March eighteen ninety six. The army advances."),
+    ("By March 1905 the gates open.", "By March nineteen oh five the gates open."),
     ("In 1905, Menelik II sends a letter.", "In nineteen oh five, Menelik the Second sends a letter."),
     ("By 1935, the government changes.", "By nineteen thirty five, the government changes."),
     ("In 2001 the gates open.", "In two thousand one the gates open."),
