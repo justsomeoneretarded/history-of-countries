@@ -94,3 +94,26 @@ def test_shared_speech_pipeline_sends_spoken_forms_and_exports_written_captions(
     # An accepted cache uses the same prepared speech and incurs no new calls.
     assert gemini_speech.produce(speaker,script,"Orus",tmp_path)==result
     assert len(speaker.calls)==5
+
+
+def test_expanded_references_remain_inside_each_tts_request_without_losing_words(tmp_path):
+    from history_of_countries.core import duration
+    text=" ".join(["In nineteen oh five, the ruler opens the gate."]*60)
+    class Speaker:
+        def __init__(self):self.calls=[]
+        def speech(self,text,voice,output,attempt=0):
+            self.calls.append(text)
+            sf.write(output,np.ones(24000,dtype=np.float32)*.01,24000)
+            return {"provider":"Gemini","model":"synthetic-transport","voice":voice}
+    speaker=Speaker();audio=tmp_path/"chapter.wav"
+    record=gemini_speech.bounded_speech(speaker,text,"Orus",audio)
+    assert len(speaker.calls)==2
+    assert all(len(part.split())<=450 for part in speaker.calls)
+    assert " ".join(speaker.calls)==text
+    assert duration(audio)==pytest.approx(2.,abs=.001)
+    assert len(record["tts_parts"])==2
+
+def test_spoken_name_vocabulary_contains_newly_introduced_people_without_full_sentences():
+    vocabulary=gemini_speech.name_vocabulary([{"narration":"In 1905, Arden meets Elara near the gate."}])
+    assert "Arden" in vocabulary and "Elara" in vocabulary
+    assert "meets" not in vocabulary and "near the gate" not in vocabulary

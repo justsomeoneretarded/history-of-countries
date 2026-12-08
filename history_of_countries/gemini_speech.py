@@ -13,7 +13,34 @@ def name_vocabulary(scenes):
   # Supply proper-name vocabulary, never the expected narration, to the ASR.
   text=scene.get("asset_search_term","")+" "+scene.get("location","")
   terms.extend(re.findall(r"\b[A-Z][A-Za-zÀ-ÿ’'-]+\b",text))
+  names=re.findall(r"\b[A-Z][A-Za-zÀ-ÿ’'-]+\b",scene.get("narration",""))
+  terms.extend(name for name in names if name not in {"The","In","By","When","Then","His","Her","Their","After","Before","But","And","This","That","It","He","She","They"})
  return ", ".join(dict.fromkeys(terms))[:500]
+
+def bounded_speech(api,text,voice,audio,attempt=0):
+ # Expanding a written year/ordinal must not overflow the existing 450-word
+ # request limit. Split at sentence boundaries and keep one narrator.
+ if len(text.split())<=450:return api.speech(text,voice,audio,attempt=attempt)
+ parts=[];pending=[]
+ for sentence in re.split(r"(?<=[.!?])\s+",text):
+  words=sentence.split()
+  if pending and len(pending)+len(words)>450:
+   parts.append(" ".join(pending));pending=[]
+  while len(words)>450:
+   parts.append(" ".join(words[:450]));words=words[450:]
+  pending.extend(words)
+ if pending:parts.append(" ".join(pending))
+ if " ".join(parts)!=" ".join(text.split()):raise PipelineError("Bounded speech preparation lost text")
+ paths=[];metadata=[]
+ for index,part in enumerate(parts):
+  path=audio.with_name(audio.stem+f"-part-{index}-take-{attempt}.wav")
+  metadata.append(api.speech(part,voice,path,attempt=attempt));paths.append(path)
+ if len({(row.get("provider"),row.get("model"),row.get("voice",voice)) for row in metadata})!=1:
+  raise PipelineError("A bounded chapter changed its narrator or provider")
+ inputs=[value for path in paths for value in ("-i",str(path))]
+ graph="".join(f"[{index}:a]" for index in range(len(paths)))+f"concat=n={len(paths)}:v=0:a=1[speech]"
+ ffmpeg(*inputs,"-filter_complex",graph,"-map","[speech]","-ar","24000","-ac","1","-c:a","pcm_s16le",audio)
+ return {**metadata[0],"tts_parts":[{"input_words":len(part.split()),"model":row["model"]} for part,row in zip(parts,metadata)]}
 
 def produce(api,script,voice,directory):
  directory.mkdir(parents=True,exist_ok=True)
@@ -33,14 +60,13 @@ def produce(api,script,voice,directory):
   text=' '.join(s['narration'] for s in scenes)
   if len(text.split())>450:raise PipelineError('Chapter exceeds bounded TTS intake (450 words); reduce runtime')
   synthesis_text=spoken_form(text)
-  if len(synthesis_text.split())>450:raise PipelineError('Prepared spoken chapter exceeds the 450-word TTS intake; shorten this chapter without dropping words')
   vocabulary=name_vocabulary(scenes)
   signature=key(identity,chapter,text);audio=directory/(signature+'.wav');checkpoint=directory/(signature+'.json')
   if checkpoint.exists() and audio.exists():record=read_json(checkpoint)
   else:
    print('Gemini narration: '+chapter,flush=True);started=time.monotonic()
    for attempt in range(2):
-    meta=api.speech(synthesis_text,voice,audio,attempt=attempt)
+    meta=bounded_speech(api,synthesis_text,voice,audio,attempt=attempt)
     cues,heard=transcript(audio,recognizer,vocabulary);check=speech_check(text,cues)
     base_check=dict(check)
     if not check["accepted"]:
