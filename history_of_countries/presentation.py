@@ -68,13 +68,15 @@ def _replacements(text, date_label=""):
         changes.append((match.start("roman"), match.end("roman"), "the " + _ORDINALS[_ROMAN_VALUE[roman]-1].title()))
     for match in re.finditer(r"(?<![\w.,])(?P<year>[12]\d{3})(?P<decade>s)?(?!\w|,\d)", text):
         year = match["year"]; tail = text[match.end():]; before = text[max(0, match.start()-65):match.start()]
-        if _QUANTITIES.match(tail): continue
+        range_tail = re.match(r"\s*(?:to|and|[–—-])\s*[12]\d{3}(.*)", tail, re.I)
+        if _QUANTITIES.match(tail) or (range_tail and _QUANTITIES.match(range_tail[1])): continue
         era = re.match(r"\s*(?:B\.?C\.?E?\.?|A\.?D\.?|C\.?E\.?)\b", tail, re.I)
         first = not text[:match.start()].strip() or bool(re.search(r"[.!?]\s*$", before))
         full_date = re.search(r"\b(?:" + "|".join(_MONTHS) + r")\s+\d{1,2},?\s*$", before, re.I)
         reverse_date = re.search(r"\b\d{1,2}\s+(?:" + "|".join(_MONTHS) + r")\s*$", before, re.I)
+        connected_range = re.search(r"\b[12]\d{3}\s+(?:to|and)\s*$", before, re.I)
         nearby_range = re.match(r"\s*[–—-]\s*[12]\d{3}\b", tail) or re.search(r"[12]\d{3}\s*[–—-]\s*$", before)
-        if not (match["decade"] or year in year_hints or era or first or full_date or reverse_date or nearby_range or _TEMPORAL.search(before)): continue
+        if not (match["decade"] or year in year_hints or era or first or full_date or reverse_date or nearby_range or connected_range or _TEMPORAL.search(before)): continue
         value = int(year)
         if match["decade"]:
             if value % 10: continue
