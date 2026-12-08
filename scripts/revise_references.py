@@ -50,6 +50,8 @@ def run():
     base=WORK/"reference-base-script.json"
     if not base.exists():shutil.copy2(WORK/"script.json",base)
     original=read_json(base)
+    from history_of_countries import bootstrap
+    bootstrap.ensure(original["title"]+" "+original.get("summary",""))
     saved_timeline=WORK/"reference-picture-timeline.json"
     if not saved_timeline.exists():shutil.copy2(ROOT/"work/original-output/timeline.json",saved_timeline)
     original_timeline=read_json(saved_timeline)
