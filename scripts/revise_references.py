@@ -94,8 +94,14 @@ def run():
     save_json(OUTPUT/"original-picture-timeline.json",original_timeline)
     unchanged=key(read_json(WORK/"media/media.json"))==catalogue_identity
     if not unchanged:raise PipelineError("A text-only revision altered the source catalogue")
+    def source_span(row):
+        frames=int(row["frames"])-round(float(row.get("outro_hold_seconds",0))*30)
+        return frames*float(row.get("source_playback_rate",1.))/30
+    sequence=[row["asset_id"] for row in original_timeline]==[row["asset_id"] for row in pictures]
+    windows=all(abs(source_span(a)-source_span(b))<1e-6 for a,b in zip(original_timeline,pictures))
+    if not sequence or not windows:raise PipelineError("A text-only revision changed its source windows")
     audit={"source_run":request["resume_run"],"scope":"Narration, canonical captions and date-label formatting",
-        "picture_sequence_preserved":True,"picture_count":len(pictures),
+        "picture_sequence_preserved":sequence,"source_time_windows_preserved":windows,"picture_count":len(pictures),
         "source_start_points_preserved":all(a.get("source_start",0)==b.get("source_start",0) for a,b in zip(original_timeline,pictures)),
         "catalogue_and_first_source_observations_unchanged":unchanged,
         "new_source_searches":0,"new_source_inspections":0,"picture_relevance_pass":False,
