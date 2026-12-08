@@ -129,20 +129,27 @@ def apply_scene_orders(script,speech,catalog,storyboard,overrides,fps=30):
     return planning.shots(script,speech,{**catalog,"scenes":allowed},orders,fps=fps,
         prefer_planned=True,motion_first=True,respect_choices=True),revised
 
-def render(script,speech,catalog,work,output,profile,api=None,full_script=None,request=None):
+def render(script,speech,catalog,work,output,profile,api=None,full_script=None,request=None,picture_timeline=None):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     work=Path(work);directory=work/"simple-render";directory.mkdir(parents=True,exist_ok=True)
-    shots,storyboard=picture_plan(api,script,speech,catalog,work,request or {},profile)
-    directed,revised=apply_director_replacements(script,speech,catalog,storyboard,
-        director_intent(request or {},work,script,catalog),fps=editing.PROFILES[profile][2])
-    if directed is not None:
-        shots,storyboard=directed,revised
-        print("DIRECTOR_REPLACEMENTS "+json.dumps(storyboard["director_replacements"]),flush=True)
-    ordered,revised=apply_scene_orders(script,speech,catalog,storyboard,
-        (request or {}).get("scene_asset_orders"),fps=editing.PROFILES[profile][2])
-    if ordered is not None:
-        shots,storyboard=ordered,revised
-        print("DIRECTED_SCENES "+json.dumps(storyboard["directed_scenes"]),flush=True)
+    if picture_timeline is None:
+        shots,storyboard=picture_plan(api,script,speech,catalog,work,request or {},profile)
+        directed,revised=apply_director_replacements(script,speech,catalog,storyboard,
+            director_intent(request or {},work,script,catalog),fps=editing.PROFILES[profile][2])
+        if directed is not None:
+            shots,storyboard=directed,revised
+            print("DIRECTOR_REPLACEMENTS "+json.dumps(storyboard["director_replacements"]),flush=True)
+        ordered,revised=apply_scene_orders(script,speech,catalog,storyboard,
+            (request or {}).get("scene_asset_orders"),fps=editing.PROFILES[profile][2])
+        if ordered is not None:
+            shots,storyboard=ordered,revised
+            print("DIRECTED_SCENES "+json.dumps(storyboard["directed_scenes"]),flush=True)
+    else:
+        import copy
+        shots=copy.deepcopy(picture_timeline)
+        storyboard={"mode":"preserved_picture_sequence_for_narration","script_fingerprint":key(script),
+            "scope":"Existing asset order and source-time windows retained; timing follows revised speech.",
+            "scenes":[{"scene_id":str(scene["scene_id"]),"asset_ids":[row["asset_id"] for row in shots if str(row["scene_id"])==str(scene["scene_id"])]} for scene in script["scenes"]]}
     outro=1.2 if profile=="cinematic" else 0.
     if outro:
         shots[-1]["outro_hold_seconds"]=outro

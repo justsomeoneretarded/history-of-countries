@@ -8,11 +8,11 @@ from history_of_countries import editing,director_sound
 from history_of_countries.core import save_json,read_json,probe,duration
 from history_of_countries.runner import render
 
-@pytest.mark.parametrize("profile,seconds,phase,total,require_footage,review_cut,fallback_used",[
-    ("test",2,"preview",10.0,False,False,False),("cinematic",6,"full",31.2,False,False,False),
-    ("cinematic",6,"full",31.2,True,False,False),("cinematic",6,"full",31.2,True,True,False),
-    ("cinematic",7,"full",36.2,False,False,True)])
-def test_complete_editor_exports_muxed_video_metadata_and_preview_status(tmp_path,monkeypatch,profile,seconds,phase,total,require_footage,review_cut,fallback_used):
+@pytest.mark.parametrize("profile,seconds,phase,total,require_footage,review_cut,fallback_used,fixed_pictures",[
+    ("test",2,"preview",10.0,False,False,False,False),("cinematic",6,"full",31.2,False,False,False,False),
+    ("cinematic",6,"full",31.2,True,False,False,False),("cinematic",6,"full",31.2,True,True,False,False),
+    ("cinematic",7,"full",36.2,False,False,True,False),("cinematic",6,"full",31.2,False,False,False,True)])
+def test_complete_editor_exports_muxed_video_metadata_and_preview_status(tmp_path,monkeypatch,profile,seconds,phase,total,require_footage,review_cut,fallback_used,fixed_pictures):
     monkeypatch.setitem(editing.PROFILES,profile,(320,180,30))
     work=tmp_path/"work";(work/"speech").mkdir(parents=True);output=tmp_path/"output"
     rate=48000;t=np.arange(rate*seconds)/rate
@@ -39,7 +39,13 @@ def test_complete_editor_exports_muxed_video_metadata_and_preview_status(tmp_pat
       "source_url":"https://example.org/test-fixture","creator":"Test suite"}],
       "scenes":{str(i):["A"] for i in range(1,6)},"provider_status":[]}
     from history_of_countries.core import PipelineError
-    video=render(script,speech,assets,work,output,profile,request={"phase":phase,"minutes":.5,"youtube":require_footage,"review_cut":review_cut})
+    timeline=None
+    if fixed_pictures:
+        def no_new_picture_plan(*args,**kwargs):raise AssertionError("A language-only edit must preserve its pictures")
+        monkeypatch.setattr("history_of_countries.runner.picture_plan",no_new_picture_plan)
+        timeline=[{"scene_id":i,"asset_id":"A","source_start":0.,"frames":seconds*30,
+            "global_start":(i-1)*seconds,"global_end":i*seconds,"year_label":str(1900+i)} for i in range(1,6)]
+    video=render(script,speech,assets,work,output,profile,request={"phase":phase,"minutes":.5,"youtube":require_footage,"review_cut":review_cut},picture_timeline=timeline)
     assert video.name==("review.mp4" if review_cut else "final.mp4")
     assert duration(video)==pytest.approx(total,abs=.03)
     streams=probe(video)["streams"]

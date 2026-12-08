@@ -60,7 +60,11 @@ def render_shot(asset,shot,directory,profile="cinematic"):
     if asset.get("medium") in VIDEO:
         width,height,fps=PROFILES[profile]
         hold=float(shot.get("outro_hold_seconds",0))+.04
-        filters=f"scale=trunc(iw*sar/2)*2:ih,setsar=1,scale={width}:{height}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=0x111a20,setsar=1,fps={fps},tpad=stop_mode=clone:stop_duration={hold},format=yuv420p"
+        rate=float(shot.get("source_playback_rate",1.))
+        import math
+        if not math.isfinite(rate) or rate<=0:raise PipelineError("Invalid retained source playback rate")
+        clock=f"setpts=(PTS-STARTPTS)/{rate}," if abs(rate-1.)>1e-9 else ""
+        filters=f"{clock}scale=trunc(iw*sar/2)*2:ih,setsar=1,scale={width}:{height}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=0x111a20,setsar=1,fps={fps},tpad=stop_mode=clone:stop_duration={hold},format=yuv420p"
         inputs=["-ss",str(shot.get("source_start",0)),"-i",asset["path"]]
         year=str(shot.get("year_label","")).strip()
         if year:

@@ -14,6 +14,7 @@ from history_of_countries import gemini_speech,narration_audio
     ("By 1935, the government changes.", "By nineteen thirty five, the government changes."),
     ("In 2001 the gates open.", "In two thousand one the gates open."),
     ("By 2022 the talks end.", "By twenty twenty two the talks end."),
+    ("Louis XV meets King George V. George V returns.", "Louis the Fifteenth meets King George the Fifth. George the Fifth returns."),
     ("Louis XIV meets King George V.", "Louis the Fourteenth meets King George the Fifth."),
     ("Queen Elizabeth I meets Pope John Paul II.", "Queen Elizabeth the First meets Pope John Paul the Second."),
     ("World War II changes Chapter IV.", "World War II changes Chapter Four."),

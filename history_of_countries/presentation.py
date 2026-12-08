@@ -59,12 +59,15 @@ def decade_words(number):
 def _replacements(text, date_label=""):
     changes = []
     year_hints = set(re.findall(r"(?<!\d)[12]\d{3}(?!\d)", str(date_label)))
-    for match in re.finditer(r"\b(?P<name>[A-Z][A-Za-zÀ-ÿ’'-]+)\s+(?P<roman>XVIII|XVII|XIII|VIII|XIX|XVI|XIV|XII|VII|III|XX|XI|IX|VI|IV|II|X|V|I)\b", text):
+    monarchs=list(re.finditer(r"\b(?P<name>[A-Z][A-Za-zÀ-ÿ’'-]+)\s+(?P<roman>XVIII|XVII|XIII|VIII|XIX|XVI|XIV|XII|VII|III|XX|XV|XI|IX|VI|IV|II|X|V|I)\b", text))
+    known={(match["name"],match["roman"]) for match in monarchs
+           if _TITLES.search(text[max(0,match.start()-65):match.start()])}
+    for match in monarchs:
         name, roman = match["name"], match["roman"]
         if name.casefold() in _NON_PERSON: continue
         # Single letters can be a surname/initial: never turn Malcolm X or a
         # sentence beginning "When I" into a monarch.
-        if roman in {"I", "V", "X"} and not _TITLES.search(text[max(0, match.start()-45):match.start()]): continue
+        if roman in {"I", "V", "X"} and (name,roman) not in known: continue
         changes.append((match.start("roman"), match.end("roman"), "the " + _ORDINALS[_ROMAN_VALUE[roman]-1].title()))
     for match in re.finditer(r"(?<![\w.,])(?P<year>[12]\d{3})(?P<decade>s)?(?!\w|,\d)", text):
         year = match["year"]; tail = text[match.end():]; before = text[max(0, match.start()-65):match.start()]
