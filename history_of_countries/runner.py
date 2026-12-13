@@ -30,7 +30,7 @@ def validate_request(raw):
     if not isinstance(request["youtube_urls"],list) or len(request["youtube_urls"])>8:raise PipelineError("Supply at most eight YouTube URLs")
     if request["editorial_draft"] is not None and request["editorial_draft"] not in available_drafts():raise PipelineError("Unknown editorial draft")
     if type(request.get("preview_scene_count",3)) is not int or not 1<=request.get("preview_scene_count",3)<=150:raise PipelineError("Preview scene count must be 1 to 150")
-    for field in ("preview_full_research","retain_reviewed_media","broaden_sources","reuse_catalogue"):
+    for field in ("preview_full_research","retain_reviewed_media","broaden_sources","reuse_catalogue","reuse_accepted_narration"):
         if field in request and type(request[field]) is not bool:raise PipelineError(field+" must be true or false")
     for url in request["youtube_urls"]:media.youtube.video_id(url)
     return request
@@ -274,11 +274,11 @@ def apply_visual_notes(catalogue,notes):
     return inherit_family_preferences(updated)
 
 
-def reusable_catalogue(script,work):
+def reusable_catalogue(script,work,retained_episode=False):
     """Keep the exact ordering of verified saved media for a render-only retry."""
     work=Path(work);path=work/"media/media.json";research=work/"media/footage-research.json"
-    if not path.exists() or not research.exists():return None
-    if read_json(research).get("script_fingerprint")!=key(script):return None
+    if not path.exists():return None
+    if not retained_episode and (not research.exists() or read_json(research).get("script_fingerprint")!=key(script)):return None
     catalogue=read_json(path);roots=((work/"media").resolve(),(ROOT/"assets").resolve())
     if any(str(scene["scene_id"]) not in catalogue.get("scenes",{}) for scene in script["scenes"]):return None
     try:
@@ -303,16 +303,24 @@ def run(request,work,output):
     os.environ.setdefault("GEMINI_INPUT_TOKEN_BUDGET","40000")
     os.environ.setdefault("SCRIPT_TARGET_WPM",str(request.get("script_target_wpm") or target_word_rate(request["voice"])))
     draft_args=["--draft",request["editorial_draft"]] if request["editorial_draft"] else []
-    code=director_script.main(["--stage","plan","--title",request["title"],"--brief",request["brief"],
-      "--voice",request["voice"],"--minutes",str(request["minutes"]),"--work",str(work),*draft_args])
-    if code:
-        if code==75:raise QuotaDeferred("Gemini free quota deferred; resume the saved countries-checkpoint after the quota reset")
-        raise PipelineError("Writing or narration failed; see checkpoint failure.json")
-    script=read_json(work/"script.json")
+    accepted=None
+    if request.get("reuse_accepted_narration",False):
+        from .accepted_episode import load as load_accepted
+        script,speech,accepted=load_accepted(request,work)
+        print("PICTURE_ONLY_INPUTS "+json.dumps(accepted),flush=True)
+    else:
+        code=director_script.main(["--stage","plan","--title",request["title"],"--brief",request["brief"],
+          "--voice",request["voice"],"--minutes",str(request["minutes"]),"--work",str(work),*draft_args])
+        if code:
+            if code==75:raise QuotaDeferred("Gemini free quota deferred; resume the saved countries-checkpoint after the quota reset")
+            raise PipelineError("Writing or narration failed; see checkpoint failure.json")
+        script=read_json(work/"script.json")
     if request["phase"]!="voice":
         media_script={**script,"scenes":script["scenes"][:request.get("preview_scene_count",3)]} if request["phase"]=="preview" and not request.get("preview_full_research",False) else script
-        bootstrap.ensure(script["title"]+" "+script.get("summary",""))
-        catalogue=reusable_catalogue(script,work) if request.get("reuse_catalogue",False) else None
+        if accepted is None:bootstrap.ensure(script["title"]+" "+script.get("summary",""))
+        catalogue=reusable_catalogue(script,work,retained_episode=accepted is not None) if request.get("reuse_catalogue",False) or accepted is not None else None
+        if catalogue is None and accepted is not None:
+            raise PipelineError("Picture-only editing needs the complete saved catalogue; source discovery was not started")
         if catalogue is None:catalogue=media.build(media_script,work/"media",use_youtube=request["youtube"],youtube_urls=request["youtube_urls"])
         elif request.get("reuse_catalogue",False):
             from .frame_review import restore_latest_preferences
@@ -330,12 +338,13 @@ def run(request,work,output):
                     str(feasibility["available_footage_seconds"])+"s available, at least "+
                     str(feasibility["minimum_required_footage_seconds"])+"s needed. Writing and media are saved; TTS quota was not spent.")
     # Resolve sourcing before spending free TTS quota. The writing pass is cached.
-    code=director_script.main(["--stage","all","--title",request["title"],"--brief",request["brief"],
-      "--voice",request["voice"],"--minutes",str(request["minutes"]),"--work",str(work),*draft_args])
-    if code:
-        if code==75:raise QuotaDeferred("Gemini free quota deferred; resume the saved countries-checkpoint after the quota reset")
-        raise PipelineError("Narration failed; accepted writing and media remain checkpointed")
-    speech=read_json(work/"speech/speech.json")
+    if accepted is None:
+        code=director_script.main(["--stage","all","--title",request["title"],"--brief",request["brief"],
+          "--voice",request["voice"],"--minutes",str(request["minutes"]),"--work",str(work),*draft_args])
+        if code:
+            if code==75:raise QuotaDeferred("Gemini free quota deferred; resume the saved countries-checkpoint after the quota reset")
+            raise PipelineError("Narration failed; accepted writing and media remain checkpointed")
+        speech=read_json(work/"speech/speech.json")
     if {str(s["scene_id"]) for s in speech["scenes"]}!={str(s["scene_id"]) for s in script["scenes"]}:raise PipelineError("Speech/script scene IDs do not match")
     if any(s.get("verification",{}).get("accepted") is not True for s in speech["scenes"]):raise PipelineError("Unverified narration cannot be exported")
     save_json(output/"narrator-selection.json",{
@@ -360,12 +369,18 @@ def run(request,work,output):
             shutil.copy2(work/name,output/name)
         print("NARRATION_MASTER "+json.dumps(report),flush=True)
         return audio
+    if accepted is not None:
+        from .accepted_episode import verify as verify_accepted
+        save_json(output/"accepted-inputs.json",verify_accepted(request,work,accepted))
     if request["phase"]=="preview":
         selected={s["scene_id"] for s in script["scenes"][:request.get("preview_scene_count",3)]}
         script={**script,"scenes":[s for s in script["scenes"] if s["scene_id"] in selected]}
         speech={**speech,"scenes":[s for s in speech["scenes"] if s["scene_id"] in selected]}
-    return render(script,speech,catalogue,work,output,"cinematic" if request["phase"]=="full" else "preview",
+    result=render(script,speech,catalogue,work,output,"cinematic" if request["phase"]=="full" else "preview",
       api=MediaAPI(work/"gemini"),request=request)
+    if accepted is not None:
+        save_json(output/"accepted-inputs.json",verify_accepted(request,work,accepted))
+    return result
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)

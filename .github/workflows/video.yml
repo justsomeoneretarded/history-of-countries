@@ -34,6 +34,10 @@ on:
         description: Look for new footage when resuming; keep saved script and narration
         type: boolean
         default: false
+      reuse_accepted_narration:
+        description: Picture-only edit from resume_run; preserve saved script and voice, use saved library
+        type: boolean
+        default: false
       phase:
         description: Full video, first three scenes, or complete narration master
         type: choice
@@ -84,7 +88,7 @@ jobs:
       HF_HOME: ${{ github.workspace }}/work/models/huggingface
       GEMINI_SCHEMA_MODE: prompt
       GEMINI_MODEL: gemini-3.6-flash
-      GEMINI_PLANNER_MODEL: gemini-3.5-flash-lite
+      GEMINI_PLANNER_MODEL: gemini-3.6-flash
       GEMINI_PACKAGE_MODEL: gemini-3.5-flash-lite
       GEMINI_EDITOR_MODEL: gemini-3.6-flash
       GEMINI_AUDIO_REVIEW_MODEL: gemini-3.6-flash
@@ -147,6 +151,15 @@ jobs:
           repository: ${{ env.RESUME_REPOSITORY }}
           github-token: ${{ github.token }}
           path: work/restore
+      - name: Recover the previous cut for a short comparison
+        if: env.VIDEO_PHASE == 'preview' && env.REUSE_ACCEPTED_NARRATION == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: countries-video
+          run-id: ${{ env.RESUME_RUN }}
+          repository: ${{ env.RESUME_REPOSITORY }}
+          github-token: ${{ github.token }}
+          path: work/preview-baseline
       - name: Keep only useful checkpoint files
         if: env.RESUME_RUN != ''
         run: python scripts/request.py restore
@@ -190,20 +203,20 @@ jobs:
         if: env.SOURCE_WINDOWS_RUN != ''
         run: python scripts/request.py restore-source-windows
       - uses: actions/setup-node@v4
-        if: env.VIDEO_PHASE != 'voice'
+        if: env.VIDEO_PHASE != 'voice' && env.REUSE_ACCEPTED_NARRATION != 'true'
         with:
           node-version: '22'
       - name: Configure optional YouTube session
-        if: env.VIDEO_PHASE != 'voice'
+        if: env.VIDEO_PHASE != 'voice' && env.REUSE_ACCEPTED_NARRATION != 'true'
         env:
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
         run: python scripts/prepare_cookies.py
       - name: Start YouTube proof-of-origin service
-        if: env.VIDEO_PHASE != 'voice'
+        if: env.VIDEO_PHASE != 'voice' && env.REUSE_ACCEPTED_NARRATION != 'true'
         continue-on-error: true
         run: docker run --name bgutil-provider -d --init -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider
       - name: Prepare Cloudflare WARP download route
-        if: env.VIDEO_PHASE != 'voice'
+        if: env.VIDEO_PHASE != 'voice' && env.REUSE_ACCEPTED_NARRATION != 'true'
         continue-on-error: true
         timeout-minutes: 5
         run: bash scripts/warp_proxy.sh
@@ -213,6 +226,13 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.gemini_api_key }}
         run: python -m history_of_countries.runner --request work/input.json
+      - name: Review the short picture preview
+        if: env.VIDEO_PHASE == 'preview' && env.REUSE_ACCEPTED_NARRATION == 'true'
+        timeout-minutes: 15
+        env:
+          GEMINI_API_KEY: ${{ secrets.gemini_api_key }}
+          GEMINI_FRAME_REVIEW_MODEL: gemini-3.6-flash
+        run: python scripts/review_preview.py
       - name: Prepare CPU visual-style fallback
         if: env.VIDEO_PHASE == 'full'
         continue-on-error: true

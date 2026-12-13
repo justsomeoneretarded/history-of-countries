@@ -1,0 +1,23 @@
+{
+  "title": "The History of Menelik II",
+  "brief": "Tell a gripping, original life story of Ethiopia's Menelik II: captivity and escape, competing ambitions during unification, Taytu's role, the treaty dispute with Italy, Adwa, expansion and its human costs, and succession. Build the story around documented choices and consequences, with dry wit where appropriate and a sober ending. Use broad related historical footage and whole photos, discreet dates and no animation.",
+  "minutes": 8.75,
+  "voice": "Orus",
+  "youtube": true,
+  "youtube_urls": [],
+  "phase": "preview",
+  "review_cut": true,
+  "editorial_draft": null,
+  "visual_mode": "planned",
+  "preview_scene_count": 3,
+  "retain_reviewed_media": true,
+  "broaden_sources": false,
+  "refresh_footage": false,
+  "reuse_catalogue": true,
+  "reuse_accepted_narration": true,
+  "fresh_pictures": true,
+  "resume_run": "49087360427",
+  "resume_repository": "justsomeoneretarded/history-of-countries",
+  "resume_artifact": "countries-checkpoint",
+  "purpose": "Create and compare the first three accepted scenes using generic source-diversity planning. Keep the accepted story, original narration files and all saved sources. No writing, TTS, discovery or source reinspection. Prefer useful moving footage with relevant still anchors; never inflate footage share with weaker pictures."
+}

@@ -14,6 +14,7 @@ def configure():
           "voice":raw.get("voice","auto"),"minutes":float(raw.get("minutes",8.75)),
           "youtube":str(raw.get("youtube","true")).lower()=="true",
           "refresh_footage":str(raw.get("refresh_footage","false")).lower()=="true",
+          "reuse_accepted_narration":str(raw.get("reuse_accepted_narration","false")).lower()=="true",
           "youtube_urls":[x for x in re.split(r"[\s,]+",raw.get("youtube_urls","")) if x],
           "phase":raw.get("phase","full"),"review_cut":str(raw.get("review_cut","false")).lower()=="true","resume_run":raw.get("resume_run",""),
           "resume_repository":raw.get("resume_repository") or os.environ["GITHUB_REPOSITORY"],
@@ -43,7 +44,8 @@ def configure():
     if not 1<=review_limit<=64:raise SystemExit("Source review budget must be 1 to 64")
     save_json("work/input.json",request)
     with open(os.environ["GITHUB_ENV"],"a") as env:
-        env.write("NARRATION_NEEDS_CUSTOM="+str(needs_custom(request["voice"])).lower()+"\n")
+        env.write("NARRATION_NEEDS_CUSTOM="+str(needs_custom(request["voice"]) and not request.get("reuse_accepted_narration",False)).lower()+"\n")
+        env.write("REUSE_ACCEPTED_NARRATION="+str(request.get("reuse_accepted_narration",False)).lower()+"\n")
         env.write("SOURCE_WINDOWS_RUN="+source_run+"\nSOURCE_WINDOWS_ARTIFACT="+source_artifact+"\nYOUTUBE_REVIEW_LIMIT="+str(review_limit)+"\n")
         env.write("YOUTUBE_FORCE_RESEARCH="+str(request.get("refresh_footage") is True).lower()+"\n")
         env.write("RETAIN_REVIEWED_MEDIA="+str(request.get("retain_reviewed_media",False)).lower()+"\n")

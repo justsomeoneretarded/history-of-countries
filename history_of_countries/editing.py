@@ -6,7 +6,7 @@ from .planning import VIDEO
 from .typography import font
 from .presentation import display_date
 
-PROFILES={"cinematic":(1920,1080,30),"preview":(960,540,30)}
+PROFILES={"cinematic":(1920,1080,30),"preview":(1920,1080,30)}
 
 def fit_rect(source_size,frame_size):
     sw,sh=source_size;fw,fh=frame_size
