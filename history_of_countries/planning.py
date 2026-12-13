@@ -255,7 +255,7 @@ def make(api,script,speech,media,directory):
                 "Use used_seconds, previous_uses, source_group, source_used_seconds, source_previous_uses and recent_film_asset_ids to avoid bringing back the same map, portrait, memorial or interview frame when useful alternatives exist. "
                 "Different excerpt IDs from one source can show the same setting repeatedly; judge the visible subject and vary the actual composition and activity. "
                 "A location word in the narration does not make every castle or street the best choice. For identity and decisions, use relevant portraits, people or objects as anchors and related human activity. "
-                "Prefer a useful clean still to a moving illustration, unrelated wildlife or weak scenic filler. Do not use a later treaty or ceremony merely because its subject's name matches an earlier escape. "
+                "Prefer a useful clean still to a moving illustration, unrelated wildlife or weak scenic filler. A matching name alone does not make a clip the best illustration of the current action. "
                 "This is a broad comparative choice, not an exact identity, date or claim gate; contextual recordings from another year remain useful. "
                 "These are ranking hints, never usage bans. Reserve repeated anchors for a new explanatory purpose. "
                 "Spread useful moving footage across the beginning, middle and ending, instead of exhausting it at the start. "

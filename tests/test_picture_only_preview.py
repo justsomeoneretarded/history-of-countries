@@ -15,7 +15,7 @@ def saved(tmp_path):
         "words":[{"word":word,"start":i*.7,"end":i*.7+.5} for i,word in enumerate(scene["narration"].split())]}]}
     picture=tmp_path/"media/photo.jpg";picture.parent.mkdir();picture.write_bytes(b"saved photo")
     catalogue={"assets":[{"id":"photo","medium":"photo","path":str(picture),
-        "sha256":hashlib.sha256(picture.read_bytes()).hexdigest()}],"scenes":{"1":["photo"]}}
+        "sha256":hashlib.sha256(picture.read_bytes()).hexdigest(),"editorial_observation":None}],"scenes":{"1":["photo"]}}
     for path,value in (("request.json",request),("script.json",script),("speech/speech.json",speech),
         ("media/media.json",catalogue),("media/footage-research.json",{"script_fingerprint":"before-the-language-edit"})):
         save_json(tmp_path/path,value)

@@ -19,5 +19,5 @@
   "resume_run": "49087360427",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
-  "purpose": "Create and compare the first three accepted scenes using generic source-diversity planning. Keep the accepted story, original narration files and all saved sources. No writing, TTS, discovery or source reinspection. Prefer useful moving footage with relevant still anchors; never inflate footage share with weaker pictures."
+  "purpose": "Create and compare the first three accepted scenes using generic source-diversity planning. Keep the accepted story, original narration files and all saved sources. No writing, TTS, discovery or source reinspection. Prefer useful moving footage with relevant still anchors; never inflate footage share with weaker pictures. Restart after correcting the optional-metadata test fixture; all production inputs are unchanged."
 }
