@@ -118,6 +118,7 @@ def revise(api,script,catalogue,timeline,report,work,fps=30):
             if start is None:continue
             original=row["asset_id"];row.update(asset_id=aid,source_start=start)
             row.pop("source_playback_rate",None)
+            row["relevance_rank"]=list(relation_rank(asset,scenes[str(row["scene_id"])])) if asset.get("medium") in planning.VIDEO else None
             changes.append({"shot_id":ident,"scene_id":row["scene_id"],"from":original,"to":aid,
                 "source_start":start,"reason":reason if aid==requested else "Alternative saved subject: "+visible_label(asset)[:220]})
             break

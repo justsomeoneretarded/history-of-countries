@@ -87,7 +87,11 @@ def refine(request,work,output,api=None,passes=2):
         updated,changed=frame_review.apply_notes(catalogue,report)
         if not deliberate:save_json(work/"media/media.json",updated)
         if index>=passes or deliberate:break
-        if not changed:break
+        if not report.get("notes"):break
+        from history_of_countries import targeted_pictures
+        pictures,picture_repairs=targeted_pictures.revise(api,script,updated,timeline,report,work)
+        history[-1]["picture_repairs"]=picture_repairs
+        if not picture_repairs["changes"]:break
         archive=work/"visual-refinement"/("pass-"+str(index));archive.mkdir(parents=True,exist_ok=True)
         for name in ("timeline.json","sourcing.json","quality.json","storyboard.json"):
             path=output/name
@@ -96,11 +100,12 @@ def refine(request,work,output,api=None,passes=2):
         catalogue=updated
         save_json(work/"media/media.json",catalogue)
         print("FINISHED_FRAME_REFINEMENT "+json.dumps({"pass":index+1,"appearance_notes":len(report["notes"]),
-            "assets_with_new_preferences":len(changed),"scope":"Rerender with accepted speech and the same retained source library"}),flush=True)
-        render_candidate(script,speech,catalogue,work,output,api,request)
+            "assets_with_new_preferences":len(changed),"scope":"Replace flagged cuts only; retain other cuts, exact timing and encoded soundtrack"}),flush=True)
+        render_candidate(script,speech,catalogue,work,output,api,
+            {**request,"targeted_picture_repair":True,"preserve_encoded_audio":str(movie)},picture_timeline=pictures)
     summary["remaining_notes"]=len(history[-1]["notes"]) if history else 0
     summary["assessed"]=bool(history) and history[-1]["assessed"]
-    summary["models_used"]=sorted({model for row in history for model in row.get("models_used",[])})
+    summary["models_used"]=sorted({model for row in history for model in row.get("models_used",[])+row.get("picture_repairs",{}).get("models_used",[])})
     save_json(output/"finished-frame-review.json",summary)
     delivery=output/"delivery.json"
     if delivery.exists():

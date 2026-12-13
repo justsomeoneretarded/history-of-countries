@@ -1,0 +1,94 @@
+{
+  "completed": true,
+  "scope": "Saved-narration visual preview and generic targeted finishing",
+  "run_id": 49104955406,
+  "video_artifact": 16672319743,
+  "checkpoint_artifact": 16672896581,
+  "seconds": 76.333333,
+  "shot_count": 17,
+  "retained_original_shot_positions": 13,
+  "changed_original_shot_positions": 4,
+  "frame_review": {
+    "assessed": true,
+    "samples": 17,
+    "remaining_notes": 0
+  },
+  "audio_packet_hash": "SHA256=03dbe3cf606dcf1e2f594c73f78daf2f1a9c3398dca00f7246e1054ebd157b30",
+  "encoded_audio_unchanged": true,
+  "narration_unchanged": true,
+  "script_unchanged": true,
+  "new_tts_calls": 0,
+  "new_writing_calls": 0,
+  "new_source_searches": 0,
+  "new_source_inspections": 0,
+  "comparisons": [
+    {
+      "label": "Original accepted opening",
+      "run": 49087360427,
+      "metrics": {
+        "duration_seconds": 76.333,
+        "moving_footage_fraction": 0.87205,
+        "unique_visual_families": 18,
+        "shots": 18,
+        "unique_sources": 12,
+        "adjacent_same_source_pairs": 1,
+        "largest_source_screen_seconds": 13.7
+      }
+    },
+    {
+      "label": "First visual preview",
+      "run": 49092838038,
+      "metrics": {
+        "duration_seconds": 76.333,
+        "moving_footage_fraction": 0.66288,
+        "unique_visual_families": 16,
+        "shots": 20,
+        "unique_sources": 13,
+        "adjacent_same_source_pairs": 1,
+        "largest_source_screen_seconds": 12.867
+      }
+    },
+    {
+      "label": "Second visual preview",
+      "run": 49095229323,
+      "metrics": {
+        "duration_seconds": 76.333,
+        "moving_footage_fraction": 0.57031,
+        "unique_visual_families": 18,
+        "shots": 18,
+        "unique_sources": 17,
+        "adjacent_same_source_pairs": 0,
+        "largest_source_screen_seconds": 9.3
+      }
+    },
+    {
+      "label": "Third visual preview",
+      "run": 49097037739,
+      "metrics": {
+        "duration_seconds": 76.333,
+        "moving_footage_fraction": 0.6262,
+        "unique_visual_families": 15,
+        "shots": 17,
+        "unique_sources": 14,
+        "adjacent_same_source_pairs": 1,
+        "largest_source_screen_seconds": 9.633
+      }
+    },
+    {
+      "label": "Targeted final preview",
+      "run": 49104955406,
+      "metrics": {
+        "duration_seconds": 76.333,
+        "moving_footage_fraction": 0.57555,
+        "unique_visual_families": 14,
+        "shots": 17,
+        "unique_sources": 13,
+        "adjacent_same_source_pairs": 1,
+        "largest_source_screen_seconds": 9.633
+      }
+    }
+  ],
+  "limits": "Finished-frame samples do not certify identity, motion quality or retention; broad context and original archive marks remain.",
+  "full_video_finishing": "Integrated with targeted picture repair; verified by this commit's CI",
+  "tests_before_live_preview": 459
+}

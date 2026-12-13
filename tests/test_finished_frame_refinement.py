@@ -76,15 +76,18 @@ def test_refinement_reuses_saved_speech_and_sources_without_running_the_pipeline
     story={"title":"A factory","scenes":[passage()]};speech={"voice":"Orus","scenes":[{"scene_id":1,"duration":12}]}
     save_json(work/"script.json",story);save_json(work/"speech/speech.json",speech)
     save_json(work/"media/media.json",library())
-    save_json(output/"timeline.json",[{"asset_id":"host","scene_id":1,"global_start":0,"global_end":12}])
+    save_json(output/"timeline.json",[{"asset_id":"host","scene_id":1,"global_start":0,"global_end":12,"frames":360}])
     calls=[]
     def review(*args,**kwargs):
         index=kwargs["pass_index"]
         return {"assessed":True,"sample_count":1,"errors":[],"notes":[] if index else [
-            {"asset_id":"host","visible_subject":"A modern presenter","role":"presenter","issue":"Shows a host rather than workers."}]}
+            {"shot_id":"Q001","asset_id":"host","visible_subject":"A modern presenter","role":"presenter","issue":"Shows a host rather than workers."}]}
     def render(script,accepted,catalogue,*args,**kwargs):
         assert accepted==speech and script==story
         assert len(catalogue["assets"])==3
+        assert kwargs["picture_timeline"][0]["asset_id"]!="host"
+        assert kwargs["picture_timeline"][0]["frames"]==360
+        assert kwargs["request"]["preserve_encoded_audio"]==str(output/"final.mp4")
         calls.append("render")
     def forbidden(*args,**kwargs):raise AssertionError("Writing, source discovery and TTS must not run again")
     monkeypatch.setattr(frame_review,"review",review)
