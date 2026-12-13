@@ -14,8 +14,9 @@ REQUEST=ROOT/"work/text-revision-request.json"
 
 def configure():
     event=read_json(Path(os.environ["GITHUB_EVENT_PATH"]))
-    raw=(event.get("inputs",{}) if os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch"
-         else read_json(ROOT/"production/narration-edits/latest.json"))
+    if os.environ.get("GITHUB_EVENT_NAME")!="workflow_dispatch":
+        raise PipelineError("Use the workflow inputs to select a saved run and optional editorial notes")
+    raw=event.get("inputs",{})
     run=str(raw.get("resume_run",""))
     if not re.fullmatch(r"\d{1,20}",run):raise PipelineError("Supply the saved full-video run ID")
     picture_run=str(raw.get("picture_run") or run)

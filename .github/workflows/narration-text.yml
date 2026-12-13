@@ -1,8 +1,5 @@
 name: Revise narration and date text
 on:
-  push:
-    branches: [main]
-    paths: ['production/narration-edits/latest.json']
   workflow_dispatch:
     inputs:
       resume_run:
