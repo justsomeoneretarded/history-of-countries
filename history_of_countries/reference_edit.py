@@ -6,8 +6,9 @@ from .core import PipelineError,key,read_json,save_json
 from .editorial_story import apply_edit,validate_edit
 from .presentation import VERSION,REFERENCE_DIRECTION,display_date
 from .planning import VIDEO
+from .reference_language import consistent_references
 
-EDIT_VERSION="reference-language-v2-substantive-references"
+EDIT_VERSION="reference-language-v3-short-natural-references"
 
 def revise(api,script,work,notes=""):
     work=Path(work);path=work/"reference-edit.json";accepted=work/"reference-edited-script.json"
@@ -51,6 +52,11 @@ def revise(api,script,work,notes=""):
                 for a,b in zip(script["scenes"],result["scenes"]))
             if not meaningful:
                 raise PipelineError("Reference wording is unchanged apart from cosmetic or contraction edits")
+            result,consistency=consistent_references(script,result)
+            # Names removed by the consistency edit must not survive as stale
+            # emphasis metadata. Source bindings and scene IDs stay untouched.
+            result=apply_edit(result,{"scenes":[{"scene_id":row["scene_id"],"narration":row["narration"]} for row in result["scenes"]]})
+            validate_edit(result,evidence,target)
             break
         except PipelineError as exc:
             errors.append(str(exc))
@@ -70,7 +76,7 @@ def revise(api,script,work,notes=""):
     report={"fingerprint":identity,"policy":EDIT_VERSION,"presentation_policy":VERSION,
         "before_script":key(script),"after_script":key(result),"model":getattr(api,"last_model",None),
         "changes":changes,"original_words":target,"edited_words":result["word_count"],
-        "editorial_notes":notes,"language_repair_reasons":errors,
+        "editorial_notes":notes,"language_repair_reasons":errors,"reference_consistency":consistency,
         "scope":"Narration wording and date-label formatting only. No source research, relevance edit or script fact-approval stage."}
     save_json(accepted,result);save_json(path,report)
     return result,report

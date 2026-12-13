@@ -7,7 +7,10 @@ from .core import ROOT, PipelineError
 GEMINI_VOICES = ("Puck", "Charon", "Kore", "Fenrir", "Orus", "Aoede", "Algieba", "Iapetus")
 CUSTOM_VOICES = {"Warguy": "warguy.ogg", "Kit Laser": "kit-laser.ogg", "Female": "female.ogg"}
 ALL_VOICES = ("auto", *CUSTOM_VOICES, *GEMINI_VOICES, "Gemini custom")
-STYLE = "Conversational storytelling, clear and lightly wry. Natural variation and pauses, without announcer delivery."
+STYLE = ("Tell this history to one interested listener in a calm, clear, conversational voice. "
+         "Connect thoughts across punctuation; pause briefly at a genuine change of idea. "
+         "Understate irony and vary sentence rhythm naturally. Avoid clipped phrases, exaggerated pauses, "
+         "trailer gravitas and a roll-call delivery of names or dates. Read only the supplied narration.")
 POLICY_PATH = ROOT / "assets" / "voices" / "selection.json"
 DESIGNED_PATH = ROOT / "assets" / "voices" / "gemini-designed.json"
 
