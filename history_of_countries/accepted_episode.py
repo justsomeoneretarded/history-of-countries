@@ -41,3 +41,17 @@ def verify(request,work,before):
     _,_,after=load(request,work)
     if after!=before:raise PipelineError("A picture-only edit changed its accepted writing or narration")
     return {**after,"script_unchanged":True,"narration_files_unchanged":True}
+
+def restore_picture_notes(script,catalogue,work):
+    """Use observed notes from the previous assembled preview of this story."""
+    from . import frame_review
+    root=Path(work).parent/"preview-baseline"
+    report=root/"preview-picture-review.json";audit=root/"accepted-inputs.json";timeline=root/"timeline.json"
+    if not all(path.exists() for path in (report,audit,timeline)):return catalogue,[]
+    if read_json(audit).get("script_fingerprint")!=key(script):return catalogue,[]
+    value=read_json(report);value={**value,"notes":frame_review.current_picture_notes(value,read_json(timeline))}
+    updated,changed=frame_review.apply_notes(catalogue,value)
+    save_path=Path(work)/"finished-frame-review-latest.json"
+    from .core import save_json
+    save_json(save_path,{"script_fingerprint":key(script),"review":value})
+    return updated,changed

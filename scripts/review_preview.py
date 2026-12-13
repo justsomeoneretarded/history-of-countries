@@ -3,7 +3,7 @@ from pathlib import Path
 from collections import Counter
 import json
 from history_of_countries import frame_review,planning,sourcing
-from history_of_countries.core import read_json,save_json,ffmpeg,duration
+from history_of_countries.core import read_json,save_json,ffmpeg,duration,key
 from history_of_countries.media_api import MediaAPI
 
 def metrics(script,catalogue,timeline):
@@ -25,7 +25,7 @@ def main():
     if not movie.exists():return 0
     timeline=read_json(output/"timeline.json");catalogue=read_json(work/"media/media.json")
     ids={str(row["scene_id"]) for row in timeline}
-    script=read_json(work/"script.json");script={**script,"scenes":[s for s in script["scenes"] if str(s["scene_id"]) in ids]}
+    complete_script=read_json(work/"script.json");script={**complete_script,"scenes":[s for s in complete_script["scenes"] if str(s["scene_id"]) in ids]}
     baseline=Path("work/preview-baseline");old=baseline/"final.mp4"
     if not old.exists():old=baseline/"review.mp4"
     before=None
@@ -38,8 +38,14 @@ def main():
         "before":before,"after":metrics(script,catalogue,timeline),"narration":read_json(output/"accepted-inputs.json")}
     save_json(output/"preview-comparison.json",comparison)
     print("PREVIEW_COMPARISON "+json.dumps(comparison),flush=True)
+    if (baseline/"before.mp4").exists():
+        ffmpeg("-i",baseline/"before.mp4","-t",str(duration(movie)),"-map","0:v:0","-map","0:a:0",
+            "-c","copy","-movflags","+faststart",output/"original.mp4")
     report=frame_review.review(MediaAPI(work/"gemini"),movie,script,timeline,catalogue,work)
     save_json(output/"preview-picture-review.json",report)
+    catalogue,changed=frame_review.apply_notes(catalogue,report)
+    save_json(work/"media/media.json",catalogue)
+    save_json(work/"finished-frame-review-latest.json",{"script_fingerprint":key(complete_script),"review":report})
     print("PREVIEW_PICTURE_REVIEW "+json.dumps({k:report.get(k) for k in
         ("assessed","sample_count","models_used","notes","context_advice","errors")}),flush=True)
     return 0

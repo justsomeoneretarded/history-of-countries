@@ -249,20 +249,20 @@ jobs:
       - name: Publish render and sourcing evidence
         if: always()
         run: python scripts/evidence.py
-      - name: Preserve checkpoints
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: countries-checkpoint
-          path: work/countries
-          retention-days: 90
-          if-no-files-found: warn
       - name: Download the video and upload files
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: countries-video
           path: output/countries
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Preserve checkpoints
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: countries-checkpoint
+          path: work/countries
           retention-days: 90
           if-no-files-found: warn
       - name: Remove temporary download credentials and proxy

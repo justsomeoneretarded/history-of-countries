@@ -326,6 +326,10 @@ def run(request,work,output):
             from .frame_review import restore_latest_preferences
             catalogue,updated=restore_latest_preferences(catalogue,script,work)
             if updated:save_json(work/"media/media.json",catalogue)
+        if accepted is not None:
+            from .accepted_episode import restore_picture_notes
+            catalogue,changed=restore_picture_notes(script,catalogue,work)
+            if changed:save_json(work/"media/media.json",catalogue)
         catalogue=apply_visual_notes(catalogue,request.get("visual_notes",[]))
         catalogue["visual_mode"]=request.get("visual_mode","footage_first")
         if request["phase"]=="full" and request["youtube"]:

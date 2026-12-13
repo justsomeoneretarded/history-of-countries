@@ -1,11 +1,11 @@
 """Appearance notes from the finished film; never a second source-clip screening."""
-import base64,hashlib,json,os,time
+import base64,hashlib,json,os,re,time
 from pathlib import Path
 from PIL import Image,ImageDraw
 from .core import ffmpeg,key,read_json,save_json,PipelineError
 from .media_api import portable_schema,json_text
 from .typography import font
-from .footage_policy import visible_label,context_only_observation
+from .footage_policy import visible_label,context_only_observation,repetition_only
 from . import local_style
 
 ROLES={"camera","portrait","document","presenter","graphic","source_text","decorative","unrelated","mixed"}
@@ -16,6 +16,8 @@ SCHEMA={"type":"object","required":["notes"],"properties":{"notes":{"type":"arra
 INSTRUCTION=(
     "Review the supplied contact sheets from an ALREADY FINISHED history film. "
     "These are finished-film frames, not candidate source clips. Make practical appearance notes for a better edit. "
+    "Use only this cut as visual evidence. Never copy a comparison to an absent shot or invent prior-cut references. "
+    "An ordinary historical still or filmed reenactment is not an illustrated video merely because it is historical. "
     "Return notes only for clear, actionable visual problems: a documentary host or travel vlogger displacing the subject; "
     "source animations, decorative ambient backdrops, source-only text, large intrusive overlays, unrelated inserts, "
      "repeated filler or an image plainly different from its saved description. "
@@ -44,11 +46,22 @@ INSTRUCTION=(
     "Do not produce notes for a useful shot merely because it is old, monochrome or broadly related. Return JSON."
 )
 
+def current_picture_notes(review,timeline):
+    """Discard references to shots absent from the actual reviewed cut."""
+    current={"Q"+str(i+1).zfill(3):row["asset_id"] for i,row in enumerate(timeline)}
+    result=[]
+    for note in review.get("notes",[]):
+        if note.get("shot_id") not in current or note.get("asset_id")!=current[note["shot_id"]]:continue
+        references=re.findall(r"\bQ[0-9]{3,}\b",str(note.get("issue","")))
+        if any(ident not in current for ident in references):continue
+        result.append(note)
+    return result
+
 def review(api,movie,script,timeline,catalogue,work,pass_index=0):
     movie=Path(movie);work=Path(work)
     with movie.open("rb") as stream:digest=hashlib.file_digest(stream,"sha256").hexdigest()
     model=os.getenv("GEMINI_FRAME_REVIEW_MODEL","gemini-3.1-flash-lite")
-    fingerprint=key("finished-appearance-v6-local-visual-form",digest,script,model)
+    fingerprint=key("finished-appearance-v7-current-cut-evidence",digest,script,model)
     root=work/"finished-frame-review"/fingerprint;root.mkdir(parents=True,exist_ok=True)
     saved=root/"review.json"
     if saved.exists() and read_json(saved).get("assessed"):return read_json(saved)
@@ -69,7 +82,7 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
             asset=records[row["asset_id"]]
             samples.append({"shot_id":ident,"asset_id":row["asset_id"],"scene_id":str(row["scene_id"]),
                 "seconds":round(at,3),"description":visible_label(asset)[:220],"medium":asset.get("medium"),
-                "presentation":asset.get("footage_presentation"),"existing_note":asset.get("editorial_observation")})
+                "presentation":asset.get("footage_presentation")})
         path=root/("sheet-"+str(start//24)+".jpg");sheet.save(path,quality=83)
         sheets.append(path)
     notes=[];context_advice=[];errors=[];models_used=set();allowed={row["shot_id"]:row for row in samples}
@@ -111,6 +124,7 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
     existing={(row["shot_id"],row["role"]) for row in notes}
     for row in fallback.get("notes",[]):
         if (row["shot_id"],row["role"]) not in existing:notes.append(row)
+    notes=current_picture_notes({"notes":notes},timeline)
     result={"fingerprint":fingerprint,"created_at":time.time(),"script_fingerprint":key(script),"pass_index":pass_index,"model":model,"models_used":sorted(models_used),"assessed":not errors,
         "errors":errors,"notes":notes,"context_advice":context_advice,"sample_count":len(samples),"sheets":[str(path) for path in sheets],
         "scope":"One midpoint from every finished shot. Appearance advice only; no source reinspection, eligibility gate or historical fact review."}
@@ -135,6 +149,7 @@ def inherit_family_preferences(catalogue):
 def apply_notes(catalogue,review):
     grouped={}
     for note in review.get("notes",[]):
+        if repetition_only(note.get("issue","")):continue
         if note.get("role") in {"camera","portrait","unrelated"} and context_only_observation(note.get("issue","")):continue
         grouped.setdefault(note["asset_id"],[]).append(note)
     updated=[];changed=[]

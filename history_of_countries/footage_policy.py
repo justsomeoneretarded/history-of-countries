@@ -38,6 +38,16 @@ def appearance_caution(asset):
     return any(re.search(r"does not match|rather than .{0,80}describ|instead of .{0,80}describ|incorrect description",text,re.I)
                for text in observations)
 
+def repetition_only(text):
+    return bool(re.search(r"\b(?:repeat(?:ed)?|duplicate|identical)\b",str(text),re.I)) and not bool(
+        re.search(r"overlay|watermark|subtitle|presenter|illustrat|painted|rendered|staged|unrelated|filler",str(text),re.I))
+
+def observation_summary(asset):
+    """Old cut numbers and repeat judgements are not current pixel evidence."""
+    text=str(asset.get("editorial_observation") or "").replace("Finished-film samples:","")
+    parts=[part for part in re.split(r"(?<=[.!?])\s+",text) if not repetition_only(part)]
+    return re.sub(r"\b(?:Q[0-9]{3,}|[Ss]hot\s+[0-9]+|scene\s+[0-9]+)\b","previous sample"," ".join(parts)).strip()[:240]
+
 def topic_overlap(asset,title):
     primary=terms(title)-TOPIC_STOP
     return len(primary&terms(subject_text(asset)))/max(1,len(primary))

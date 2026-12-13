@@ -8,7 +8,7 @@
   "phase": "preview",
   "review_cut": true,
   "editorial_draft": null,
-  "visual_mode": "planned",
+  "visual_mode": "story_first",
   "preview_scene_count": 3,
   "retain_reviewed_media": true,
   "broaden_sources": false,
@@ -16,8 +16,8 @@
   "reuse_catalogue": true,
   "reuse_accepted_narration": true,
   "fresh_pictures": true,
-  "resume_run": "49087360427",
+  "resume_run": "49092838038",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
-  "purpose": "Create and compare the first three accepted scenes using generic source-diversity planning. Keep the accepted story, original narration files and all saved sources. No writing, TTS, discovery or source reinspection. Prefer useful moving footage with relevant still anchors; never inflate footage share with weaker pictures. Restart after correcting the optional-metadata test fixture; all production inputs are unchanged."
+  "purpose": "Second 76-second visual comparison. Reuse saved narration and sources. Import only current-shot appearance observations from the previous finished preview, disregard old-cut repeat references, vary still anchors, prefer human activity, and avoid tiny filler tails when a full related shot is available. Use bounded, source-diverse Gemini batches and no new discovery, TTS, script changes or asset-ID overrides."
 }
