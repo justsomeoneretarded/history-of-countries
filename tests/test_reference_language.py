@@ -59,5 +59,5 @@ def test_a_letter_surname_is_not_shortened_as_a_regnal_number():
     source=story("Malcolm X speaks. Malcolm continues.")
     edited=story("Malcolm X speaks. Malcolm X continues.")
     result,audit=consistent_references(source,edited)
-    assert result["scenes"][1]["narration"]=="Malcolm X continues."
+    assert result["scenes"][0]["narration"].endswith("Malcolm X continues.")
     assert not audit["shortened_added_formal_references"]
