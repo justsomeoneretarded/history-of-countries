@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-13",
   "repository": "justsomeoneretarded/history-of-countries",
   "ci": {
-    "run": 47857971290,
-    "tests": 378,
+    "run": 49088220524,
+    "tests": 431,
     "conclusion": "success",
-    "seconds": 47.22
+    "seconds": 73.25
   },
-  "scope": "Topic-derived short search families, broad eligibility, ranked alternatives, whole-frame editing, saved-source picture refinement and bounded free-model recovery.",
+  "scope": "Topic-derived short search families, broad eligibility, ranked alternatives, whole-frame editing, saved-source picture refinement and bounded free-model recovery. Script-derived people/calendar references and source-preserving narration revisions.",
   "policies": {
     "topic_specific_query_tables": false,
     "licence_screening": false,
@@ -55,7 +55,7 @@
     }
   },
   "caveats": [
-    "The final films reuse these saved source catalogues and accepted complete Orus narration; final exports are not repeated fresh research or TTS tests.",
+    "The latest Menelik export regenerates complete Orus narration for the reference-language edit while retaining every picture choice and original source window. Stalin retains its prior narration. Neither claims fresh source research.",
     "The latest v3 period-normalisation and date-free query variants passed meaningful generic tests after Menelik's v2 research; these final saved-source exports do not claim a new live v3 search.",
     "Completed first-source observations are reused. Finished-film frame review is picture-edit advice, never another source-clip eligibility screen.",
     "Midpoint contact sheets and sampled AAC reviews cannot establish every transition, historical accuracy, perfect pronunciation or audience retention.",
@@ -94,70 +94,64 @@
       "manual_limit": "Original archive marks and occasional repeated setups remain. Sampled AAC review noted a slightly theatrical cadence."
     },
     "menelik": {
-      "run": 47850899892,
-      "video_artifact": 16080059181,
-      "checkpoint_artifact": 16081085934,
+      "run": 49087360427,
+      "video_artifact": 16665952701,
+      "checkpoint_artifact": 16665509830,
       "production_conclusion": "success",
-      "production_code_ci": {
-        "run": 47849265216,
-        "tests": 377
-      },
-      "duration_seconds": 496.466667,
-      "words": 1264,
-      "source_video_percent": 84.155,
-      "source_video_seconds": 417.8,
-      "youtube_seconds": 220.267,
+      "duration_seconds": 541.833333,
+      "words": 1325,
+      "source_video_percent": 84.22,
+      "source_video_seconds": 456.333,
+      "youtube_seconds": 238.267,
       "visual_families": 82,
       "timeline_rows": 133,
-      "physical_shots": 131,
-      "subsecond_physical_inserts": 0,
       "voice": "Orus",
       "tts_model": "gemini-3.8-flash-tts",
-      "narration_seconds": 495.28,
-      "words_per_minute": 153.1255,
+      "editor_model": "gemini-3.6-flash",
+      "narration_seconds": 540.63,
+      "words_per_minute": 147.0507,
       "time_stretch_applied": false,
       "technical_passed": true,
-      "lufs": -16.04,
+      "lufs": -16.05,
       "true_peak_dbfs": -2.75,
       "source_crop": false,
       "image_animation": false,
       "manual_shot_midpoints_inspected": 133,
+      "manual_scope": "Date-label formatting and text presentation; no relevance revision",
       "thumbnail_inspected": true,
       "final_listening": {
         "assessed": true,
-        "naturalness": 8,
-        "clarity": 9,
-        "rhythm": 8,
-        "issues": [],
-        "scope": "Sampled final AAC observations, not perfect pronunciation or retention certification"
-      },
-      "gemini_frame_review": {
-        "assessed": false,
-        "passes": 2,
-        "failed_batches": [
-          3,
-          3
+        "naturalness": 7,
+        "clarity": 8,
+        "rhythm": 7,
+        "overacted": false,
+        "issues": [
+          "Slightly mechanical phrasing in transitions between key sentences"
         ],
-        "reason": "Temporary free-model unavailability; zero notes is not a clean Gemini assessment"
+        "scope": "Sampled actual AAC observations; no overall quality-gain or perfect-pronunciation claim"
       },
-      "local_visual_form": {
-        "assessed": true,
-        "video_frame_samples": [
-          111,
-          115
-        ],
-        "notes": [
-          10,
-          0
-        ],
-        "new_asset_preferences": 7,
-        "retained_source_eligibility": true,
-        "manual_limit": "Some photorealistic rendered-looking source sequences remain; this relative classifier is not a perfect style or provenance test."
+      "reference_edit": {
+        "original_words": 1264,
+        "edited_words": 1325,
+        "formal_Menelik_mentions": 2,
+        "formal_Yohannes_mentions": 1,
+        "language_repair_reasons": [],
+        "script_consistency_changes_needed": 0
       },
-      "picture_plan": {
-        "mode": "Gemini_previous_plan",
-        "repairs": 0,
-        "model_error": "Preferred model unavailable; accepted previous plan reused"
+      "picture_preservation": {
+        "picture_sequence_preserved": true,
+        "source_start_points_preserved": true,
+        "source_time_windows_preserved": true,
+        "picture_count": 133,
+        "source_run": "47850899892",
+        "checkpoint_run": "47850899892",
+        "scope": "Narration, canonical captions and date-label formatting",
+        "catalogue_and_first_source_observations_unchanged": true,
+        "new_source_searches": 0,
+        "new_source_inspections": 0,
+        "picture_relevance_pass": false,
+        "source_playback_retimed_to_new_speech": true,
+        "narration_time_stretch": false
       }
     }
   },
@@ -228,6 +222,96 @@
         3
       ],
       "status": "Completed saved-source checkpoint; final local-form-and-variety repair follows."
+    },
+    "menelik_visual_only": {
+      "run": 47850899892,
+      "video_artifact": 16080059181,
+      "checkpoint_artifact": 16081085934,
+      "production_conclusion": "success",
+      "production_code_ci": {
+        "run": 47849265216,
+        "tests": 377
+      },
+      "duration_seconds": 496.466667,
+      "words": 1264,
+      "source_video_percent": 84.155,
+      "source_video_seconds": 417.8,
+      "youtube_seconds": 220.267,
+      "visual_families": 82,
+      "timeline_rows": 133,
+      "physical_shots": 131,
+      "subsecond_physical_inserts": 0,
+      "voice": "Orus",
+      "tts_model": "gemini-3.8-flash-tts",
+      "narration_seconds": 495.28,
+      "words_per_minute": 153.1255,
+      "time_stretch_applied": false,
+      "technical_passed": true,
+      "lufs": -16.04,
+      "true_peak_dbfs": -2.75,
+      "source_crop": false,
+      "image_animation": false,
+      "manual_shot_midpoints_inspected": 133,
+      "thumbnail_inspected": true,
+      "final_listening": {
+        "assessed": true,
+        "naturalness": 8,
+        "clarity": 9,
+        "rhythm": 8,
+        "issues": [],
+        "scope": "Sampled final AAC observations, not perfect pronunciation or retention certification"
+      },
+      "gemini_frame_review": {
+        "assessed": false,
+        "passes": 2,
+        "failed_batches": [
+          3,
+          3
+        ],
+        "reason": "Temporary free-model unavailability; zero notes is not a clean Gemini assessment"
+      },
+      "local_visual_form": {
+        "assessed": true,
+        "video_frame_samples": [
+          111,
+          115
+        ],
+        "notes": [
+          10,
+          0
+        ],
+        "new_asset_preferences": 7,
+        "retained_source_eligibility": true,
+        "manual_limit": "Some photorealistic rendered-looking source sequences remain; this relative classifier is not a perfect style or provenance test."
+      },
+      "picture_plan": {
+        "mode": "Gemini_previous_plan",
+        "repairs": 0,
+        "model_error": "Preferred model unavailable; accepted previous plan reused"
+      }
+    },
+    "menelik_formal_name_pass": {
+      "run": 48013444878,
+      "video_artifact": 16149770297,
+      "duration_seconds": 538.4,
+      "words": 1322,
+      "model": "gemini-3.5-flash-lite",
+      "voice": "Orus",
+      "tts_model": "gemini-3.8-flash-tts",
+      "formal_Menelik_mentions": 24,
+      "formal_Yohannes_mentions": 3,
+      "technical_passed": true,
+      "final_listening": {
+        "assessed": true,
+        "naturalness": 7,
+        "clarity": 8,
+        "rhythm": 7,
+        "issues": [
+          "Staccato/artificial punctuation pauses",
+          "Limited emotional depth"
+        ]
+      },
+      "status": "Intermediate; repeated formal names prompted a further script-derived consistency pass."
     }
   },
   "free_recovery_live_test": {
@@ -295,5 +379,20 @@
     "usage_fields_in_batch_estimate": true,
     "duplicate_appearance_history_compacted": true,
     "all_sources_preserved": true
+  },
+  "narration_reference_policy": {
+    "topic_specific_person_or_country_rules": false,
+    "saved_episode_repair_request": false,
+    "workflow_trigger": "workflow_dispatch",
+    "optional_editorial_notes": "Explicit per-run input, not a topic default",
+    "written_spoken_forms_separate": true,
+    "source_guided_short_names": true,
+    "ambiguous_rulers_keep_numerals": true,
+    "opening_year_from_script_only": true,
+    "request_word_limit": 450,
+    "bounded_same_voice_parts": true,
+    "word_timing_maps_back_to_canonical_display": true,
+    "source_inspections_repeated": false,
+    "report": "reports/narration-reference-validation.md"
   }
 }

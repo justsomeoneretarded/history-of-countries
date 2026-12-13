@@ -1,8 +1,10 @@
 # Generic footage-search validation: Stalin and Menelik II
 
+The latest Menelik narration/date-text export is [9:02 with the original picture sequence retained](narration-reference-validation.md). The measurements below document the earlier visual-search comparison; its 8:16 cut remains the baseline for those source/edit comparisons.
+
 The title-and-brief runner accepts countries, battles, people and companies. The search and editing fixes are generic: there are no ruler, country, famine or battle query tables, hand-picked episode source IDs, or manual asset orders in these validation runs.
 
-## Completed exports
+## Visual-comparison exports
 
 | Topic | Duration | Source-video time | Download |
 | --- | --- | --- | --- |
@@ -77,6 +79,6 @@ Downloads retain public and configured-cookie sessions, Node, yt-dlp, proof-of-o
 
 Both films use the complete accepted Orus narration, mastered near −16 LUFS. Stalin has 1,284 words and 482.27 seconds of speech; Menelik has 1,264 words and 495.28 seconds. Menelik's accepted original script used 3.1 Flash Lite because of an earlier workflow override. The corrected future writer allocation does not retroactively change that comparison story.
 
-The [current CI](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47857971290) passed **378 tests in 47.22 seconds**. Coverage includes generic queries and aliases, broad comparative sourcing, finite source offsets, repeat balancing, cue endings, whole-frame FFmpeg exports, transcript completeness, provider fallback, download-session recovery, checkpoint reuse, compact usage-aware planning, local appearance advice and safe deadline handling.
+The visual comparison's [CI](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47857971290) passed **378 tests in 47.22 seconds**. Coverage includes generic queries and aliases, broad comparative sourcing, finite source offsets, repeat balancing, cue endings, whole-frame FFmpeg exports, transcript completeness, provider fallback, download-session recovery, checkpoint reuse, compact usage-aware planning, local appearance advice and safe deadline handling.
 
 Source-video percentages count source files, including paintings, still photographs, titles and graphics inside them. They do not certify continuous motion, historical accuracy or retention. Midpoint sheets and sampled AAC listening do not establish every transition or pronunciation. Original archive watermarks, broad contextual inserts and occasional repeated setups remain possible. No manual script fact-approval stage was added. The runner produces upload files but does not publish to YouTube.
