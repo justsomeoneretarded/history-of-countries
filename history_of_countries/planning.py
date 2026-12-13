@@ -145,7 +145,7 @@ def compact_media(asset):
     """Narration anchors are not observations; avoid duplicating them in planning."""
     inspection=asset.get("inspection",{})
     label=visible_label(asset)
-    if asset.get("medium") not in VIDEO and asset.get("context"):
+    if asset.get("provider")=="Wikimedia Commons" and asset.get("context"):
         label=label[:130]+" — "+str(asset["context"])[:85]
     row={"id":asset["id"],"source_group":source_group(asset),"subject":label[:220],"medium":asset.get("medium"),
          "width":asset.get("width"),"height":asset.get("height"),"duration_seconds":asset.get("duration_seconds") or asset.get("duration"),

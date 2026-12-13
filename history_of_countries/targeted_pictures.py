@@ -88,7 +88,7 @@ def revise(api,script,catalogue,timeline,report,work,fps=30):
         metadata=[]
         for aid in sorted(ids,key=lambda value:int(aliases[value][1:])):
             asset=records[aid];item=planning.compact_media(asset)
-            item.update(id=aliases[aid],provider=asset.get("provider"),context=str(asset.get("context") or "")[:350] if asset.get("medium") not in planning.VIDEO else None,
+            item.update(id=aliases[aid],provider=asset.get("provider"),context=str(asset.get("context") or "")[:350] if asset.get("provider")=="Wikimedia Commons" else None,
                 previous_uses=sum(cut["asset_id"]==aid for cut in rows))
             if planning.source_group(asset) in source_cautions:
                 item["source_appearance_advice"]="Other finished-film samples from this source had weak or graphic presentation; prefer equally useful cleaner alternatives. The source stays usable."

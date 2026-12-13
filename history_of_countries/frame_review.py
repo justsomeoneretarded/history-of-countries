@@ -86,7 +86,7 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
             samples.append({"shot_id":ident,"asset_id":row["asset_id"],"scene_id":str(row["scene_id"]),
                 "seconds":round(at,3),"description":visible_label(asset)[:220],"medium":asset.get("medium"),
                 "presentation":asset.get("footage_presentation"),"creator":str(asset.get("creator") or "")[:180],
-                "source_context":str(asset.get("context") or "")[:350]})
+                "source_context":str(asset.get("context") or "")[:350] if asset.get("provider")=="Wikimedia Commons" else None})
         path=root/("sheet-"+str(start//24)+".jpg");sheet.save(path,quality=83)
         sheets.append(path)
     notes=[];context_advice=[];errors=[];models_used=set();allowed={row["shot_id"]:row for row in samples}
