@@ -121,11 +121,13 @@ In the earlier visual-only Menelik comparison, general Gemini picture review was
 
 ## Saved-narration visual previews
 
-Use the main runner with the saved run ID, the same title, brief, duration and narrator, `phase: "preview"`, and `reuse_accepted_narration: true`. The first three accepted scenes are exported at 1080p. A production-request JSON can choose a different `preview_scene_count`; it can also set `visual_mode: "planned"` to keep Gemini's picture choices instead of replacing a useful still with broader footage. All sources stay available.
+Use the main runner with the saved run ID, the same title, brief, duration and narrator, `phase: "preview"`, and `reuse_accepted_narration: true`. The first three accepted scenes are exported at 1080p. A production-request JSON can choose a different `preview_scene_count`; it can also set `visual_mode: "story_first"` to keep meaningful image anchors, vary repeated stills and avoid tiny filler tails when full useful alternatives exist. `visual_mode: "planned"` preserves exact model choices for deliberate edits. All sources stay available.
 
 This explicit picture-only path bypasses writing, source discovery and TTS. It checks that the saved word timings belong to the accepted script, every narration recording exists, and the saved media bytes are intact. Missing or changed inputs stop the edit instead of silently starting fresh provider work. `accepted-inputs.json` records script and audio hashes before and after the export.
 
 The preview package contains `review.mp4` (when `review_cut: true`), a matching `before.mp4`, finished-shot contact sheets, and `preview-comparison.json`. Gemini's appearance notes describe the assembled preview, without another source-clip screening. Source-file coverage and source counts are editing diagnostics, not proof of real camera motion, factual identity or audience retention.
+
+Story-first planning uses short per-scene batches with the story title and summary, a source-diverse shortlist and brief visible-subject selection notes. Query tags cannot outweigh the described visible subject in this shortlist. The compiler preserves useful planned footage; a variety preference cannot swap it for a weaker short insert. Old-cut shot references are removed from appearance prompts, repeat-only advice does not turn camera footage into a source graphic, and observed appearance notes from each finished preview survive later resumes.
 
 The planner groups excerpts from the same original source and shares their exposure history between batches. A soft shortlist preference lets alternatives from other sources compete; it imposes no source-use cap and removes no usable media.
 

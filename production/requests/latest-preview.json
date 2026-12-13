@@ -16,8 +16,8 @@
   "reuse_catalogue": true,
   "reuse_accepted_narration": true,
   "fresh_pictures": true,
-  "resume_run": "49092838038",
+  "resume_run": "49095229323",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
-  "purpose": "Second 76-second visual comparison. Reuse saved narration and sources. Import only current-shot appearance observations from the previous finished preview, disregard old-cut repeat references, vary still anchors, prefer human activity, and avoid tiny filler tails when a full related shot is available. Use bounded, source-diverse Gemini batches and no new discovery, TTS, script changes or asset-ID overrides."
+  "purpose": "Third short comparison using only saved sources and accepted narration. Preserve planned camera continuity; rank actual visible subjects before search tags. Carry the title and summary into small per-scene Gemini batches and record brief visible-subject choices. Use the prior assembled-preview appearance notes without source reinspection, manual asset orders, new writing, TTS or source discovery."
 }

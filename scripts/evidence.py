@@ -17,7 +17,7 @@ if path.exists():
 path=output/"storyboard.json"
 if path.exists():
     data=json.loads(path.read_text())
-    print("COUNTRIES_STORYBOARD "+json.dumps({k:data.get(k) for k in ("mode","model_error","repairs","scenes")},ensure_ascii=False))
+    print("COUNTRIES_STORYBOARD "+json.dumps({k:data.get(k) for k in ("mode","planner_model","selection_notes","model_error","repairs","scenes")},ensure_ascii=False))
 path=work/"media/media.json"
 if path.exists():
     data=json.loads(path.read_text())

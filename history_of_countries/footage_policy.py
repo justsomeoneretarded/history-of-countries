@@ -33,7 +33,7 @@ def appearance_caution(asset):
         re.search(r"\b(?:repeat|repeated|duplicate|identical)\b",text,re.I) and not
         re.search(r"\b(?:filler|unrelated|host|presenter|overlay|burned|incorrect|mismatch)\b|does not match|instead of|rather than",text,re.I)
         for text in observations)
-    if repeat_only and not roles&{"presenter","graphic","source_text"}:return False
+    if repeat_only and not roles&{"presenter","source_text"} and all(repetition_only(text) for text in observations):return False
     if roles&{"presenter","graphic","source_text","decorative","unrelated","mixed"}:return True
     return any(re.search(r"does not match|rather than .{0,80}describ|instead of .{0,80}describ|incorrect description",text,re.I)
                for text in observations)
@@ -53,7 +53,9 @@ def topic_overlap(asset,title):
     return len(primary&terms(subject_text(asset)))/max(1,len(primary))
 def static_backdrop(asset):
     roles=set(asset.get("finished_frame_review",{}).get("roles",[]))
-    if roles&{"graphic","source_text"}:return True
+    repeated=asset.get("finished_frame_review",{}).get("observations",[])
+    only_repeat=bool(repeated) and all(repetition_only(text) for text in repeated)
+    if roles&{"source_text"} or ("graphic" in roles and not only_repeat):return True
     if asset.get("inspection",{}).get("presentation_class") in {"source_graphics","static_montage"}:return True
     description=str(asset.get("subject",""))+" "+str(asset.get("inspection",{}).get("presentation",""))+" "+str(asset.get("footage_presentation",""))
     return bool(re.search(r"static.{0,55}(?:screen|podcast|graphic|image|chart|display)|audio.{0,35}(?:podcast|backdrop)|waveform|\b(?:intertitle|title[ -]?card|slideshow|still[ -]montage)\b|\b(?:animated|animation|cartoon)\b|^(?:a |an )?(?:historical |archival )?(?:map|sketch|portrait|photo(?:graph)?|painting)\b",description,re.I))
