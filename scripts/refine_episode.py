@@ -24,7 +24,7 @@ def review_time_budget(seconds):
         signal.signal(signal.SIGALRM,previous_handler)
         if previous_timer[0]>0:signal.setitimer(signal.ITIMER_REAL,*previous_timer)
 
-def render_candidate(script,speech,catalogue,work,output,api,request):
+def render_candidate(script,speech,catalogue,work,output,api,request,picture_timeline=None):
     """Publish a complete package together; interrupted candidates stay private."""
     work=Path(work);output=Path(output)
     staging=work/"visual-refinement";staging.mkdir(parents=True,exist_ok=True)
@@ -32,7 +32,7 @@ def render_candidate(script,speech,catalogue,work,output,api,request):
     if candidate.exists():shutil.rmtree(candidate)
     shutil.copytree(output,candidate)
     try:
-        runner.render(script,speech,catalogue,work,candidate,"cinematic",api=api,request=request)
+        runner.render(script,speech,catalogue,work,candidate,"cinematic" if request.get("phase")=="full" else "preview",api=api,request=request,picture_timeline=picture_timeline)
         if backup.exists():shutil.rmtree(backup)
         try:
             output.replace(backup)

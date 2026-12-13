@@ -30,7 +30,7 @@ def validate_request(raw):
     if not isinstance(request["youtube_urls"],list) or len(request["youtube_urls"])>8:raise PipelineError("Supply at most eight YouTube URLs")
     if request["editorial_draft"] is not None and request["editorial_draft"] not in available_drafts():raise PipelineError("Unknown editorial draft")
     if type(request.get("preview_scene_count",3)) is not int or not 1<=request.get("preview_scene_count",3)<=150:raise PipelineError("Preview scene count must be 1 to 150")
-    for field in ("preview_full_research","retain_reviewed_media","broaden_sources","reuse_catalogue","reuse_accepted_narration"):
+    for field in ("preview_full_research","retain_reviewed_media","broaden_sources","reuse_catalogue","reuse_accepted_narration","refine_saved_preview"):
         if field in request and type(request[field]) is not bool:raise PipelineError(field+" must be true or false")
     for url in request["youtube_urls"]:media.youtube.video_id(url)
     return request
@@ -129,6 +129,10 @@ def apply_scene_orders(script,speech,catalog,storyboard,overrides,fps=30):
     return planning.shots(script,speech,{**catalog,"scenes":allowed},orders,fps=fps,
         prefer_planned=True,motion_first=True,respect_choices=True),revised
 
+def audio_packet_hash(movie):
+    """Compare encoded AAC packets independently of picture or container metadata."""
+    return ffmpeg("-i",movie,"-map","0:a:0","-c:a","copy","-f","hash","-hash","sha256","-").strip()
+
 def render(script,speech,catalog,work,output,profile,api=None,full_script=None,request=None,picture_timeline=None):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     work=Path(work);directory=work/"simple-render";directory.mkdir(parents=True,exist_ok=True)
@@ -147,14 +151,15 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
     else:
         import copy
         shots=copy.deepcopy(picture_timeline)
-        storyboard={"mode":"preserved_picture_sequence_for_narration","script_fingerprint":key(script),
-            "scope":"Existing asset order and source-time windows retained; timing follows revised speech.",
+        storyboard={"mode":"targeted_finished_picture_repair" if (request or {}).get("targeted_picture_repair") else "preserved_picture_sequence_for_narration","script_fingerprint":key(script),
+            "scope":"Saved timing and unaffected cuts retained; flagged pictures replaced from the saved library." if (request or {}).get("targeted_picture_repair") else "Existing asset order and source-time windows retained; timing follows revised speech.",
             "scenes":[{"scene_id":str(scene["scene_id"]),"asset_ids":[row["asset_id"] for row in shots if str(row["scene_id"])==str(scene["scene_id"])]} for scene in script["scenes"]]}
     outro=1.2 if profile=="cinematic" else 0.
     if outro:
+        extra=outro-float(shots[-1].get("outro_hold_seconds",0))
         shots[-1]["outro_hold_seconds"]=outro
-        shots[-1]["frames"]+=round(outro*editing.PROFILES[profile][2])
-        shots[-1]["global_end"]+=outro
+        shots[-1]["frames"]+=round(extra*editing.PROFILES[profile][2])
+        shots[-1]["global_end"]+=extra
     save_json(output/"storyboard.json",storyboard);save_json(output/"timeline.json",shots)
     records={a["id"]:a for a in catalog["assets"]}
     sourcing_report=sourcing.assess(script,catalog,shots,required=bool((request or {}).get("youtube",False)))
@@ -167,18 +172,30 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
     silent=directory/"picture.mp4";editing.concat(paths,silent)
     width,height,fps=editing.PROFILES[profile]
     editing.captions(script,speech,output,width,height)
-    mixed,filters,timing=mix(speech,shots,work/"speech",directory,[{"before_scene_id":None,"seconds":outro}] if outro else [],output,soundtrack_builder=compose)
-    for name in ("music-credits.json","music-credits.txt","soundtrack.json"):
-        shutil.copy2(directory/name,output/name)
     narration_seconds=sum(s["duration"] for s in speech["scenes"])
     expected=narration_seconds+outro
     review_cut=bool((request or {}).get("review_cut",False))
     final=output/("review.mp4" if review_cut else "final.mp4")
-    # Dates are already present in each visual part. Preserve the encoded
-    # picture instead of recompressing the entire film a second time.
-    ffmpeg("-i",silent,"-i",mixed,"-af",filters,
-      "-map","0:v:0","-map","1:a:0","-t",str(expected),"-c:v","copy",
-      "-c:a","aac","-b:a","192k","-ar","48000","-movflags","+faststart",final,timeout=max(900,expected*3))
+    retained_audio=(request or {}).get("preserve_encoded_audio")
+    audio_reused=False
+    if retained_audio:
+        retained_audio=Path(retained_audio)
+        if abs(duration(retained_audio)-expected)>.06:raise PipelineError("The saved soundtrack has different timing")
+        original_audio=audio_packet_hash(retained_audio)
+        ffmpeg("-i",silent,"-i",retained_audio,"-map","0:v:0","-map","1:a:0","-t",str(expected),
+            "-c:v","copy","-c:a","copy","-movflags","+faststart",final,timeout=max(900,expected*3))
+        final_audio=audio_packet_hash(final)
+        if original_audio!=final_audio:raise PipelineError("A picture-only repair changed encoded audio packets")
+        audio_reused=True
+        save_json(output/"picture-only-audio.json",{"encoded_audio_preserved":True,
+            "before_packet_hash":original_audio,"after_packet_hash":final_audio})
+    else:
+        mixed,filters,timing=mix(speech,shots,work/"speech",directory,[{"before_scene_id":None,"seconds":outro}] if outro else [],output,soundtrack_builder=compose)
+        for name in ("music-credits.json","music-credits.txt","soundtrack.json"):
+            shutil.copy2(directory/name,output/name)
+        ffmpeg("-i",silent,"-i",mixed,"-af",filters,
+          "-map","0:v:0","-map","1:a:0","-t",str(expected),"-c:v","copy",
+          "-c:a","aac","-b:a","192k","-ar","48000","-movflags","+faststart",final,timeout=max(900,expected*3))
     used={s["asset_id"] for s in shots}
     save_json(output/"render.json",{"style":"simple-archival-editor","duration":duration(final),"profile":profile,
       "voice":speech["voice"],"credits_seconds":0,"interlude_seconds":0,"outro_seconds":outro,"source_crop":False,"image_animation":False})
@@ -248,7 +265,13 @@ def render(script,speech,catalog,work,output,profile,api=None,full_script=None,r
       "frame_size":[width,height],
       "date_only_overlay":True,"shots":len(shots),
       "video_continuity":"Consecutive footage cuts use increasing source offsets"})
-    if api is not None:
+    listening_path=output/"final-listening.json"
+    prior_listening=read_json(listening_path) if listening_path.exists() else {}
+    if audio_reused and prior_listening.get("assessed"):
+        prior_listening["encoded_audio_reused"]=True
+        prior_listening["reuse_scope"]="Identical encoded AAC packets; previous listening assessment retained"
+        save_json(listening_path,prior_listening)
+    elif api is not None:
         from .listening import review as listen
         listen(api,final,speech,script,work,output)
     if full and not sourcing_report["passed"]:
@@ -380,6 +403,23 @@ def run(request,work,output):
         selected={s["scene_id"] for s in script["scenes"][:request.get("preview_scene_count",3)]}
         script={**script,"scenes":[s for s in script["scenes"] if s["scene_id"] in selected]}
         speech={**speech,"scenes":[s for s in speech["scenes"] if s["scene_id"] in selected]}
+    if request.get("refine_saved_preview",False):
+        base=work.parent/"preview-baseline"
+        audit=base/"accepted-inputs.json"
+        movie=base/"review.mp4" if (base/"review.mp4").exists() else base/"final.mp4"
+        if (accepted is None or request["phase"]!="preview" or not audit.exists()
+            or read_json(audit).get("script_fingerprint")!=accepted["script_fingerprint"] or not movie.exists()):
+            raise PipelineError("Targeted refinement requires the saved preview of this accepted narration")
+        prior=read_json(base/"timeline.json")
+        if {str(row["scene_id"]) for row in prior}!={str(s["scene_id"]) for s in script["scenes"]}:
+            raise PipelineError("The saved preview covers different scenes")
+        technical=base/"quality.json"
+        if (not technical.exists() or not read_json(technical).get("passed")
+            or abs(duration(movie)-sum(row["duration"] for row in speech["scenes"]))>.06):
+            raise PipelineError("The saved preview does not have matching verified media timing")
+        shutil.copytree(base,output,dirs_exist_ok=True)
+        save_json(output/"accepted-inputs.json",verify_accepted(request,work,accepted))
+        return output/movie.name
     result=render(script,speech,catalogue,work,output,"cinematic" if request["phase"]=="full" else "preview",
       api=MediaAPI(work/"gemini"),request=request)
     if accepted is not None:

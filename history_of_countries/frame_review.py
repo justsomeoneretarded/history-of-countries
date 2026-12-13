@@ -17,6 +17,9 @@ INSTRUCTION=(
     "Review the supplied contact sheets from an ALREADY FINISHED history film. "
     "These are finished-film frames, not candidate source clips. Make practical appearance notes for a better edit. "
     "Use only this cut as visual evidence. Never copy a comparison to an absent shot or invent prior-cut references. "
+    "An evocative artwork title does not establish the story's place or culture. Describe the visible subject rather than importing the narration into its identity. "
+    "Flag a conspicuously unrelated visual tradition or region as a weaker comparative choice when related pictures are available; do not require exact people, events or dates. "
+    "When a full text-heavy book page is used only for a tiny portrait, recommend a clearer whole portrait when available. "
     "An ordinary historical still or filmed reenactment is not an illustrated video merely because it is historical. "
     "Return notes only for clear, actionable visual problems: a documentary host or travel vlogger displacing the subject; "
     "source animations, decorative ambient backdrops, source-only text, large intrusive overlays, unrelated inserts, "
@@ -61,7 +64,7 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
     movie=Path(movie);work=Path(work)
     with movie.open("rb") as stream:digest=hashlib.file_digest(stream,"sha256").hexdigest()
     model=os.getenv("GEMINI_FRAME_REVIEW_MODEL","gemini-3.1-flash-lite")
-    fingerprint=key("finished-appearance-v7-current-cut-evidence",digest,script,model)
+    fingerprint=key("finished-appearance-v8-source-context",digest,script,model)
     root=work/"finished-frame-review"/fingerprint;root.mkdir(parents=True,exist_ok=True)
     saved=root/"review.json"
     if saved.exists() and read_json(saved).get("assessed"):return read_json(saved)
@@ -82,7 +85,8 @@ def review(api,movie,script,timeline,catalogue,work,pass_index=0):
             asset=records[row["asset_id"]]
             samples.append({"shot_id":ident,"asset_id":row["asset_id"],"scene_id":str(row["scene_id"]),
                 "seconds":round(at,3),"description":visible_label(asset)[:220],"medium":asset.get("medium"),
-                "presentation":asset.get("footage_presentation")})
+                "presentation":asset.get("footage_presentation"),"creator":str(asset.get("creator") or "")[:180],
+                "source_context":str(asset.get("context") or "")[:350]})
         path=root/("sheet-"+str(start//24)+".jpg");sheet.save(path,quality=83)
         sheets.append(path)
     notes=[];context_advice=[];errors=[];models_used=set();allowed={row["shot_id"]:row for row in samples}

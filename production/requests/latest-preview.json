@@ -15,9 +15,10 @@
   "refresh_footage": false,
   "reuse_catalogue": true,
   "reuse_accepted_narration": true,
-  "fresh_pictures": true,
-  "resume_run": "49095229323",
+  "fresh_pictures": false,
+  "resume_run": "49097037739",
   "resume_repository": "justsomeoneretarded/history-of-countries",
   "resume_artifact": "countries-checkpoint",
-  "purpose": "Third short comparison using only saved sources and accepted narration. Preserve planned camera continuity; rank actual visible subjects before search tags. Carry the title and summary into small per-scene Gemini batches and record brief visible-subject choices. Use the prior assembled-preview appearance notes without source reinspection, manual asset orders, new writing, TTS or source discovery."
+  "purpose": "Targeted saved-preview refinement. Keep all good cuts, exact timings, narration files and encoded soundtrack. Review actual assembled frames with creator/source context, then use generic comparative ranking to replace only flagged pictures. No manual source IDs, scene orders, new discovery, source reinspection, script writing or TTS.",
+  "refine_saved_preview": true
 }

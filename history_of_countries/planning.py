@@ -145,14 +145,14 @@ def compact_media(asset):
     """Narration anchors are not observations; avoid duplicating them in planning."""
     inspection=asset.get("inspection",{})
     label=visible_label(asset)
-    if asset.get("provider")=="Wikimedia Commons" and asset.get("context"):
+    if asset.get("medium") not in VIDEO and asset.get("context"):
         label=label[:130]+" — "+str(asset["context"])[:85]
     row={"id":asset["id"],"source_group":source_group(asset),"subject":label[:220],"medium":asset.get("medium"),
          "width":asset.get("width"),"height":asset.get("height"),"duration_seconds":asset.get("duration_seconds") or asset.get("duration"),
          "source_scene_id":inspection.get("scene_id"),"relationship":inspection.get("relation"),"presentation_class":inspection.get("presentation_class"),
          "derived_from_video":asset.get("derived_from_video"),"input_method":asset.get("inspection_mode"),
          "editorial_observation":observation_summary(asset) or None,
-         "appearance_roles":asset.get("finished_frame_review",{}).get("roles") or None,"creator":asset.get("creator"),
+         "appearance_roles":asset.get("finished_frame_review",{}).get("roles") or None,"creator":asset.get("creator"),"provider":asset.get("provider"),
          "presentation":inspection.get("presentation") or asset.get("footage_presentation")}
     title=str(asset.get("title",""))
     if title and title!=asset.get("subject"):row["title"]=title[:120]

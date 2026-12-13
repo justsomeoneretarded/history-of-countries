@@ -232,7 +232,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.gemini_api_key }}
           GEMINI_FRAME_REVIEW_MODEL: gemini-3.6-flash
-        run: python scripts/review_preview.py
+        run: python -m scripts.review_preview
       - name: Prepare CPU visual-style fallback
         if: env.VIDEO_PHASE == 'full'
         continue-on-error: true
