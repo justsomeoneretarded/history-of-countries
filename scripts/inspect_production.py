@@ -152,6 +152,39 @@ def inspect_explainer_video(ident, root, output):
     print("EXPLAINER_FINISHED_THUMBNAIL "+json.dumps({
         "mime":"image/jpeg","base64":base64.b64encode(buffer.getvalue()).decode()}),flush=True)
 
+def inspect_explainer_package(ident, root, output, verification=None):
+    """Correct topic packaging while keeping the accepted final MP4 byte-for-byte."""
+    import base64,hashlib,io,shutil
+    from PIL import Image
+    from history_of_countries.doodle_art import thumbnail
+    video=root/"video"
+    subprocess.run(["gh","run","download",ident,"--repo",os.environ["GITHUB_REPOSITORY"],
+                    "--name","explainer-video","--dir",str(video)],check=True)
+    movie=video/"final.mp4"
+    if not movie.is_file():
+        raise RuntimeError("A complete final MP4 is required before packaging")
+    before=hashlib.sha256(movie.read_bytes()).hexdigest()
+    shutil.copytree(video,output,dirs_exist_ok=True)
+    script=read_json(video/"script.json")
+    board=read_json(video/"storyboard.json")
+    choice=thumbnail(board,script["outline"]["thumbnail_headline"],output/"thumbnail.jpg",script["title"])
+    if verification:
+        if not re.fullmatch(r"[0-9]+",str(verification)):
+            raise ValueError("Numeric verification run required")
+        subprocess.run(["gh","run","download",str(verification),"--repo",os.environ["GITHUB_REPOSITORY"],
+            "--name","production-inspection","--dir",str(output/"verification")],check=True)
+    after=hashlib.sha256((output/"final.mp4").read_bytes()).hexdigest()
+    if before!=after:
+        raise RuntimeError("Packaging changed the accepted movie")
+    report={"run_id":ident,"video_unchanged":True,"video_sha256":after,"thumbnail":choice,
+            "verification_run":verification,"new_generation_calls":0,"new_tts_calls":0}
+    save_json(output/"packaging.json",report)
+    print("EXPLAINER_PACKAGING "+json.dumps(report,ensure_ascii=False),flush=True)
+    buffer=io.BytesIO()
+    Image.open(output/"thumbnail.jpg").convert("RGB").save(buffer,"JPEG",quality=88)
+    print("EXPLAINER_PACKAGE_THUMBNAIL "+json.dumps({
+        "mime":"image/jpeg","base64":base64.b64encode(buffer.getvalue()).decode()}),flush=True)
+
 def main():
     event=read_json(os.environ["GITHUB_EVENT_PATH"])
     if os.environ["GITHUB_EVENT_NAME"]=="workflow_dispatch":
@@ -165,6 +198,9 @@ def main():
         ident=str(settings["run_id"])
     if not re.fullmatch(r"[0-9]+",ident):raise SystemExit("Numeric run ID required")
     root=Path("work/production-inspection");root.mkdir(parents=True,exist_ok=True)
+    if settings.get("kind")=="explainer_package":
+        inspect_explainer_package(ident,root,Path("output/production-inspection"),settings.get("verification_run"))
+        return
     if settings.get("kind")=="explainer_video":
         inspect_explainer_video(ident,root,Path("output/production-inspection"))
         return

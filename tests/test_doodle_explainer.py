@@ -376,3 +376,17 @@ def test_actions_stages_stop_before_later_expensive_work(tmp_path,monkeypatch,st
     assert result["complete"] is False
     assert result["stage"].endswith("complete")
     assert calls==expected
+
+
+def test_thumbnail_uses_the_subject_comparison_instead_of_an_intro_example(tmp_path):
+    intro=shot(beat_id="INTRO",nodes=[node("a","person","Same message"),node("b","person","Convinced")])
+    comparison=shot(beat_id="SUBJECT",nodes=[
+        node("n","person","North",adornment="beard"),
+        node("s","person","South",adornment="cap")])
+    path=tmp_path/"thumbnail.jpg"
+    choice=art.thumbnail({"shots":[intro,comparison]},"A useful choice",path,"North vs South: Why it matters")
+    assert choice["beat_id"]=="SUBJECT"
+    assert choice["headline"]=="North vs South"
+    assert [n["label"] for n in choice["subjects"]]==["North","South"]
+    with Image.open(path) as image:
+        assert image.size==(1280,720)

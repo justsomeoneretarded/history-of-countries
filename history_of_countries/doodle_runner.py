@@ -363,7 +363,7 @@ def produce(request, work=WORK, output=OUTPUT, api=None, stop_after=None):
     board=story.direct(api,script,speech,work)
     save_json(output/"storyboard.json",board)
     font_identity=prepare_font(work/"fonts")
-    art.thumbnail(board,script["outline"]["thumbnail_headline"],output/"thumbnail.jpg")
+    art.thumbnail(board,script["outline"]["thumbnail_headline"],output/"thumbnail.jpg",script["title"])
     picture_evidence(board,output,log=True)
     if stop_after=="direction":
         status.update(stage="direction complete",shots=len(board["shots"]))

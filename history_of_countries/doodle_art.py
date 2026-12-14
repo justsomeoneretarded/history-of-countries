@@ -606,9 +606,25 @@ class Scene:
                       font=face,fill=(255,218,61),stroke_width=max(1,round(2*self.scale)),
                       stroke_fill=(22,24,27),anchor="lt")
 
-def thumbnail(board, headline, path):
+def thumbnail(board, headline, path, title=""):
+    from difflib import SequenceMatcher
     shots=board["shots"]
-    selected=next((s for s in shots if s["layout"]=="comparison" and 1<len(s["nodes"])<4),shots[0])
+    topic=title.split(":",1)[0].strip()
+    stop={"the","entire","history","explained","what","how","why","and","versus",
+          "who","whom","does","are","for","with","about","from","difference","between"}
+    terms=[w for w in re.findall(r"\w{3,}",topic.casefold()) if w not in stop]
+    candidates=[s for s in shots if s["layout"]=="comparison" and len(s["nodes"])==2]
+    if not candidates:
+        candidates=[s for s in shots if 1<len(s["nodes"])<4] or shots
+    def relevance(scene):
+        words=re.findall(r"\w{3,}"," ".join(n["label"] for n in scene["nodes"]).casefold())
+        relation=sum(max((SequenceMatcher(None,term,word).ratio() for word in words),default=0.)
+                     for term in terms)
+        people=[n["adornment"] for n in scene["nodes"] if n["kind"]=="person"]
+        return relation + (.1 if len(set(people))>1 else 0.)
+    selected=max(candidates,key=relevance) if terms else candidates[0]
+    if re.search(r"\b(?:vs|versus)\b",topic,re.I) and len(topic)<=55:
+        headline=topic
     selected={**selected,"layout":"comparison","nodes":selected["nodes"][:2],"links":[]}
     scene=Scene(selected,1280,720)
     image=scene.render(1.8)
@@ -623,3 +639,5 @@ def thumbnail(board, headline, path):
                             640+face.getlength(text)/2+22,100),radius=10,fill=ACCENT)
     draw.text((640-face.getlength(text)/2,27),text,font=face,fill=INK,anchor="lt")
     image.convert("RGB").save(path,"JPEG",quality=94,subsampling=0)
+    return {"beat_id":selected["beat_id"],"headline":text,
+            "subjects":[{"kind":n["kind"],"label":n["label"]} for n in selected["nodes"]]}

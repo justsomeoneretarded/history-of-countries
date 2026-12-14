@@ -12,7 +12,7 @@ on:
       kind:
         description: Documentary video or explainer writing checkpoint
         type: choice
-        options: [documentary, explainer, explainer_video]
+        options: [documentary, explainer, explainer_video, explainer_package]
         default: documentary
 permissions:
   contents: read
