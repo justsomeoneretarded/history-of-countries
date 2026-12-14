@@ -38,7 +38,7 @@ def assess(script,catalog,shots,required=True):
     target=float(os.getenv("FOOTAGE_TARGET_FRACTION","0.70"))
     records={a["id"]:a for a in catalog["assets"]}
     total=sum(s["global_end"]-s["global_start"] for s in shots)
-    moving=0.;youtube_seconds=0.;covered=set();holds=[];current=None;image_area=0.;image_time=0.;exposure={}
+    moving=0.;camera=0.;youtube_seconds=0.;covered=set();holds=[];current=None;image_area=0.;image_time=0.;exposure={}
     for shot in shots:
         asset=records[shot["asset_id"]];seconds=shot["global_end"]-shot["global_start"]
         family=asset.get("derived_from_video") or asset["id"]
@@ -47,6 +47,9 @@ def assess(script,catalog,shots,required=True):
         if asset.get("medium") in VIDEO:
             actual=max(0.,seconds-float(shot.get("outro_hold_seconds",0)))
             moving+=actual;covered.add(str(shot["scene_id"]))
+            # "Source-video time" counts anything inside a video file, including stills,
+            # title cards and graphics. Camera time counts only shots reviewed as filmed footage.
+            if asset.get("inspection",{}).get("presentation_class") in {"camera","historical_speaker"}:camera+=actual
             if asset.get("provider")=="YouTube Creative Commons" or asset.get("discovered_via")=="YouTube":youtube_seconds+=actual
             current=None
         else:
@@ -73,6 +76,10 @@ def assess(script,catalog,shots,required=True):
     return {"passed":not failures,"required":False,"coverage_is_informational":True,"status":"needs_sourcing" if failures else "passed",
             "minimum_footage_fraction":minimum,"target_footage_fraction":target,"target_met":fraction>=target,"duration_seconds":round(total,3),
             "moving_footage_seconds":round(moving,3),"moving_footage_fraction":round(fraction,5),
+            "source_video_seconds":round(moving,3),"source_video_fraction":round(fraction,5),
+            "reviewed_camera_footage_seconds":round(camera,3),"reviewed_camera_footage_fraction":round(camera/max(total,.01),5),
+            "metric_note":"source_video_* counts everything inside video files (stills, titles and graphics included); "
+                          "reviewed_camera_footage_* counts only shots the source review classed as filmed camera footage.",
             "youtube_footage_seconds":round(youtube_seconds,3),"scenes_with_footage":len(covered),
             "scenes_without_footage":[str(s["scene_id"]) for s in script["scenes"] if str(s["scene_id"]) not in covered],
             "average_image_foreground_fill":round(fill,4) if fill is not None else None,
