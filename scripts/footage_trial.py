@@ -208,7 +208,7 @@ def main():
     if focus:os.environ["OPEN_FOOTAGE_SOURCE_IDS"]=",".join(focus)
     args=["--stage","plan","--title",request["title"],"--brief",request["brief"],
           "--minutes",str(request.get("minutes",8.75)),"--work",str(work)]
-    if "ethiop" in request["title"].casefold():args+=["--draft","ethiopia"]
+    if director_script.is_ethiopia_episode(request["title"]):args+=["--draft","ethiopia"]
     code=director_script.main(args)
     if code:raise PipelineError("Story rehearsal stopped; accepted writing is preserved")
     script=read_json(work/"script.json")

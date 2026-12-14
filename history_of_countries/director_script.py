@@ -328,15 +328,24 @@ ETHIOPIA_STORY = {
 }
 
 
+def is_ethiopia_episode(title):
+    """Only the saved whole-country Ethiopia episode uses its hand-written story
+    contract and fixed evidence. Any other title, including other Ethiopian
+    subjects ("Ethiopian coffee", "Menelik II"), is researched and written
+    like every other topic."""
+    return bool(re.fullmatch(r"\s*(?:the\s+)?(?:entire\s+)?(?:history\s+of\s+)?ethiopia\s*(?:[:—-].*)?",
+                             title, re.I | re.S))
+
+
 def has_ethiopia_story_contract(title, evidence):
-    return "ethiop" in title.casefold() and {f"S{i}" for i in range(1, 12)} <= {s["id"] for s in evidence["sources"]}
+    return is_ethiopia_episode(title) and {f"S{i}" for i in range(1, 12)} <= {s["id"] for s in evidence["sources"]}
 
 
 def director_fingerprint(title, brief, target, target_rate, evidence):
     if has_ethiopia_story_contract(title, evidence):
         return key(ETHIOPIA_STORY_VERSION, title, brief, target, target_rate, evidence, STYLE_PROFILE,
                    ETHIOPIA_STORY, ETHIOPIA_CHAPTER_SOURCES, ETHIOPIA_CHAPTER_TERMS, "milestone-passages-v2")
-    version = "director-script-v3-measured-voice-rate" if "ethiop" in title.casefold() else "director-script-v4-topic-specific-outline"
+    version = "director-script-v3-measured-voice-rate" if is_ethiopia_episode(title) else "director-script-v4-topic-specific-outline"
     return key(version, title, brief, target, target_rate, evidence, STYLE_PROFILE)
 
 
@@ -523,7 +532,7 @@ def write(api, title, brief, minutes, evidence, directory):
     directory = Path(directory)
     target = word_target(minutes)
     target_rate = float(os.getenv("SCRIPT_TARGET_WPM", "160"))
-    is_ethiopia = "ethiop" in title.casefold()
+    is_ethiopia = is_ethiopia_episode(title)
     story_contract = has_ethiopia_story_contract(title, evidence)
     fingerprint = director_fingerprint(title, brief, target, target_rate, evidence)
     path = directory / "script.json"
@@ -783,8 +792,8 @@ def main(argv=None):
     parser.add_argument("--draft", choices=available_drafts(), default=None)
     parser.add_argument("--stage", choices=["all", "plan", "audition", "voice"], default="all")
     parser.add_argument("--work", type=Path, default=ROOT / "work" / "countries")
-    parser.add_argument("--title", default=os.getenv("VIDEO_TITLE", "The Entire History of Ethiopia"))
-    parser.add_argument("--brief", default=os.getenv("VIDEO_BRIEF", "How Ethiopia built powerful kingdoms, defeated an invading empire, and struggled over who should hold power at home. Connect ancient Aksum to the2022 Pretoria agreement. A coherent history across centuries, not just a battle documentary."))
+    parser.add_argument("--title", required=not os.getenv("VIDEO_TITLE"), default=os.getenv("VIDEO_TITLE", ""))
+    parser.add_argument("--brief", required=not os.getenv("VIDEO_BRIEF"), default=os.getenv("VIDEO_BRIEF", ""))
     parser.add_argument("--minutes", type=float, default=float(os.getenv("VIDEO_MINUTES", "8.75")))
     parser.add_argument("--voice", type=canonical_voice, choices=list(ALL_VOICES), default=os.getenv("NARRATOR", "auto"))
     args = parser.parse_args(argv)
@@ -795,7 +804,7 @@ def main(argv=None):
             raise PipelineError("Target runtime must be0.5–10minutes")
         api = MediaAPI(args.work / "gemini")
         if args.stage in ("all", "plan"):
-            if "ethiop" in args.title.casefold():
+            if is_ethiopia_episode(args.title):
                 evidence = read_json(ROOT / "episodes" / "ethiopia.json")["evidence"]
             else:
                 from .research import research

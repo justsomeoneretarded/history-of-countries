@@ -21,4 +21,4 @@ def test_verified_voice_master_handles_mixed_sample_rates_without_losing_time(tm
  assert report["time_stretch_applied"] is False
  assert report["verified_scenes"]==2
  assert read_json(audio.parent/"narration-quality.json")==report
- assert validate_request({"phase":"voice"})["phase"]=="voice"
+ assert validate_request({"title":"Japan","brief":"Political change.","phase":"voice"})["phase"]=="voice"

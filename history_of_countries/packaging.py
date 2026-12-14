@@ -6,11 +6,17 @@ from .core import ROOT,PipelineError,read_json,save_json,key,ffmpeg
 from .footage_policy import terms,subject_text,TOPIC_STOP
 
 def original_metadata(script):
- ethiopia="ethiop" in script["title"].casefold()
  return {"title":script["title"][:100],
-   "thumbnail_subject":"ETHIOPIA" if ethiopia else re.sub(r"^(?:The )?(?:Entire )?History of ","",script["title"],flags=re.I)[:40],
-   "thumbnail_hook":"WHY ITALY LOST" if ethiopia else "THE ENTIRE HISTORY",
+   "thumbnail_subject":re.sub(r"^(?:The )?(?:Entire )?History of ","",script["title"],flags=re.I)[:40],
+   "thumbnail_hook":"THE ENTIRE HISTORY",
    "description":script.get("summary","")}
+
+def chapter_label(scene):
+ """Viewer-facing YouTube chapter name from the scene itself. The internal
+ Hook/Roots/Catalyst/... names describe story structure, not content."""
+ parts=[str(scene.get(k) or "").strip() for k in ("date_label","location")]
+ label=" · ".join(p for p in parts if p)
+ return label[:60] or scene["chapter"]
 
 def normalize_metadata(raw,script):
  fields=("title","thumbnail_subject","thumbnail_hook","description")
@@ -70,13 +76,8 @@ def package(api,script,speech,assets,output,work,thumbnail_pool=None,thumbnail_c
  metadata_schema={'type':'object','required':['title','thumbnail_subject','thumbnail_hook','description'], 'properties':{'title':{'type':'string'},'thumbnail_subject':{'type':'string'},'thumbnail_hook':{'type':'string'},'description':{'type':'string'}}}
  previous=read_json(metadata_path) if metadata_path.exists() else {}
  metadata=previous if previous.get('fingerprint')==metadata_id else api.text(
-  'Package this original history video for YouTube. Return a searchable title of at most100characters, thumbnail_subject naming the actual entity in1–4words, a concrete truthful thumbnail curiosity hook of2–4short words (not the full title), and a concise description of the actual scope and endpoint. No fake quotes, sensational invented claims, marketing filler, channel branding or technical implementation details. The hook must name a concrete choice, reversal or unanswered question, not an abstract theme heading such as Power and Sovereignty. It should be readily legible on a mobile thumbnail. If the supplied film is about Ethiopia, focus on why Italy lost at Adwa while acknowledging that the whole film also covers later occupation and revolution. Do not imply a country was never conquered or occupied when this film covers an occupation. Do not copy any reference title.',
+  'Package this original history video for YouTube. Return a searchable title of at most100characters, thumbnail_subject naming the actual entity in1–4words, a concrete truthful thumbnail curiosity hook of2–4short words (not the full title), and a concise description of the actual scope and endpoint. No fake quotes, sensational invented claims, marketing filler, channel branding or technical implementation details. The hook must name a concrete choice, reversal or unanswered question, not an abstract theme heading such as Power and Sovereignty. It should be readily legible on a mobile thumbnail. Do not imply a country was never conquered or occupied when this film covers an occupation. Do not copy any reference title.',
   {'working_title':source_script['title'],'summary':source_script['summary'],'opening':source_script['scenes'][0]['narration'],'ending':source_script['scenes'][-1]['narration'],'scope':[{'date':s['date_label'],'passage':s['narration'][:180]} for s in source_script['scenes']]},metadata_schema,max_output=1200,model=os.getenv('GEMINI_PACKAGE_MODEL','gemini-3.5-flash-lite'))
- if 'ethiop' in source_script['title'].casefold() and re.search(r'never (?:colon[izs]+ed|conquered|occupied)|unconquered',metadata['thumbnail_hook'],re.I):metadata['thumbnail_hook']='AN EMPIRE REFUSES'
- if 'ethiop' in source_script['title'].casefold():
-  metadata['thumbnail_subject']='ETHIOPIA'
-  if re.search(r'\b(?:power|sovereignty|legacy|journey)\b',metadata['thumbnail_hook'],re.I):
-   metadata['thumbnail_hook']='WHEN ITALY LOST'
  metadata=normalize_metadata(metadata,source_script)
  metadata['fingerprint']=metadata_id;save_json(metadata_path,metadata)
  (output/'title.txt').write_text(metadata['title']+'\n')
@@ -115,8 +116,6 @@ def package(api,script,speech,assets,output,work,thumbnail_pool=None,thumbnail_c
    if choice.get("crop_box") and selected["id"]==choice.get("asset_id"):
     w,h=portrait.size;l,t,r,b=choice["crop_box"]
     portrait=portrait.crop((round(l*w),round(t*h),round(r*w),round(b*h)))
-   if "ethiop" in source_script["title"].casefold() and "menelik" in selected.get("subject","").casefold():
-    w,h=portrait.size;portrait=portrait.crop((round(w*.12),0,round(w*.92),round(h*.62)))
    im.paste(ImageOps.fit(portrait,(760,720),centering=(.5,.3)),(520,0))
  shade=Image.new('RGBA',im.size)
  d=ImageDraw.Draw(shade)
@@ -133,12 +132,10 @@ def package(api,script,speech,assets,output,work,thumbnail_pool=None,thumbnail_c
   while size>36 and d.textlength(line,font=font(size,True))>620:size-=2
   d.text((58,255+i*105),line,font=font(size,True),fill='white')
  im.convert('RGB').save(output/'thumbnail.jpg',quality=95)
- chapter_names={"Hook":"Adwa","Roots":"Aksum and the highlands","Catalyst":"Menelik and Italy",
-  "Turning Point":"Occupation and revolution","Aftermath":"Federalism, war and peace"} if 'ethiop' in source_script['title'].casefold() else {}
  chapters=[];position=0;seen=set()
  for scene,spoken in zip(script['scenes'],speech['scenes']):
   if scene['chapter'] not in seen:
-   seen.add(scene['chapter']);n=int(position);chapters.append(f'{n//60:02}:{n%60:02} {chapter_names.get(scene["chapter"],scene["chapter"])}')
+   seen.add(scene['chapter']);n=int(position);chapters.append(f'{n//60:02}:{n%60:02} {chapter_label(scene)}')
   position+=spoken['duration']
  text=metadata['description']+'\n\n'+'\n'.join(chapters)+'\n\nOriginal narration with historical images and real footage.\n'
  credits='\n\n'.join(f'{a["subject"]} — {a.get("creator","Historical archive")} — {a["license"]}\n{a["source_url"]}\n{a.get("license_url","")}' for a in assets['assets'])

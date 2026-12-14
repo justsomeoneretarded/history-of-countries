@@ -63,8 +63,6 @@ def research(title, brief, directory):
     if not hits:
         raise PipelineError('No research sources found. Supply a more specific title or an evidence file.')
     names = [h['title'] for h in hits]
-    if re.search(r'^(?:the\s+)?(?:entire\s+)?(?:history\s+of\s+)?ethiopia(?:\s*[:—-]|$)', title, re.I):
-        names = ['History of Ethiopia', 'Kingdom of Aksum', 'Battle of Adwa', 'Italian occupation of Ethiopia', 'Derg', 'Ethiopian Civil War']
     for entity in focus_topics(brief):
         matches=wiki({'action':'query','list':'search','srsearch':f'intitle:"{entity}" {title}','srlimit':1})['query']['search']
         if matches and matches[0]['title'] not in names:names.append(matches[0]['title'])
