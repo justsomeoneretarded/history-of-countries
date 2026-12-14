@@ -5,7 +5,7 @@ import json
 import os
 import re
 from .core import PipelineError,key,read_json,save_json
-from .footage_policy import relation_rank,static_backdrop,preferred_motion,subject_text,visible_label,appearance_caution,observation_summary
+from .footage_policy import relation_rank,static_backdrop,preferred_motion,subject_text,visible_label,appearance_caution,observation_summary,cue_names,names_match,date_label_fits
 
 VIDEO={"video","archival_video","modern_documentary_video"}
 
@@ -499,6 +499,15 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                 prefer_motion=motion_first and moving and not respect_choices and (
                     (planned_video is not None and not preferred_motion(records[planned_video[0]])) or
                     (not story_first and planned_video is None and len(image_cues)>=1))
+                if prefer_motion and planned_still is not None:
+                    # When the narration names someone or something and the planned
+                    # picture shows it, keep that picture rather than swapping in
+                    # moving footage that shows neither the name nor the exact event.
+                    named=cue_names(cue or scene.get("narration",""))
+                    if names_match(records[planned_still],named) and not any(
+                        names_match(records[aid],named) or relation_rank(records[aid],scene,cue)[0]>=4
+                        for aid,_ in moving):
+                        prefer_motion=False;videos=[]
                 if prefer_motion:
                     videos=moving;planned_video=None;planned_still=None
                 if motion_first and not respect_choices and planned_video is not None and not preferred_motion(records[planned_video[0]]) and not moving:
@@ -507,11 +516,13 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                 if (prefer_planned or motion_first) and planned_still is not None and planned_video is None:
                     aid=planned_still;part_end=finish;source_start=0.
                 elif videos:
+                    named=cue_names(cue or scene.get("narration",""))
                     def choice(pair):
                         rank=relation_rank(records[pair[0]],scene,cue)
                         family=records[pair[0]].get("derived_from_video") or pair[0]
                         variety=.5*visual_exposure.get(family,0)
-                        return (rank[0],2*rank[1]+rank[2]+rank[3]/100-variety,int(pair[0]!=previous_asset),*rank[4:])
+                        # Within the same relationship tier, footage showing a spoken name wins.
+                        return (rank[0],int(names_match(records[pair[0]],named)),2*rank[1]+rank[2]+rank[3]/100-variety,int(pair[0]!=previous_asset),*rank[4:])
                     if planned_video and motion_first and not respect_choices and not story_first:
                         family=records[planned_video[0]].get("derived_from_video") or planned_video[0]
                         if visual_exposure.get(family,0):
@@ -530,7 +541,8 @@ def shots(script,speech,media,orders,fps=30,prefer_planned=False,motion_first=Fa
                     part_end=finish;source_start=0.
                 result.append({"scene_id":scene["scene_id"],"asset_id":aid,"global_start":begin/fps,
                     "global_end":part_end/fps,"frames":part_end-begin,"chapter":scene["chapter"],
-                    "narration_context":scene["narration"],"year_label":scene["date_label"],
+                    "narration_context":scene["narration"],
+                    "year_label":scene["date_label"] if date_label_fits(records[aid],scene,cue) else "",
                     "motion":"hold","source_crop":False,"side_fill":"subtle",
                     "music_mood":"neutral" if scene["chapter"]=="Roots" else "somber" if scene.get("bg_music_mood")=="reflective" else "tense" if scene.get("bg_music_mood")=="tense" else "neutral",
                     "events":[],"source_start":source_start,

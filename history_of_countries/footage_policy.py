@@ -97,3 +97,47 @@ def relation_rank(asset,scene,cue=""):
     return (RELATION[relation],primary,overlap,max(0,min(100,score)),-abs(shape-16/9))
 def ranked_clips(assets,scene,cue=""):
     return sorted(assets,key=lambda asset:relation_rank(asset,scene,cue),reverse=True)
+
+
+# --- Named-subject and date-label matching -------------------------------------
+_SENTENCE_WORDS={"a","an","and","as","at","but","by","during","each","even","for","from","he","her","his",
+ "how","if","in","it","its","later","meanwhile","no","not","now","of","on","once","one","only","or","so",
+ "soon","she","still","that","the","their","then","there","these","they","this","those","to","under","until",
+ "we","what","when","where","while","who","why","with","within","without","yet","after","before","across",
+ "against","among","around","because","between","both","despite","inside","instead","january","february",
+ "march","april","may","june","july","august","september","october","november","december"}
+
+
+def cue_names(text):
+    """Proper names spoken in a narration cue: capitalised words that are not
+    just the first word of a sentence, e.g. {"menelik", "adwa"}."""
+    found=set()
+    for sentence in re.split(r"(?<=[.!?])\s+",str(text or "")):
+        words=re.findall(r"[A-Za-z][A-Za-z'’\-]*",sentence)
+        for index,word in enumerate(words):
+            if not word[0].isupper() or len(word)<3 or word.casefold() in _SENTENCE_WORDS:continue
+            if index==0 and not (len(words)>1 and words[1][0].isupper()):continue
+            found.add(word.casefold().strip("'’-"))
+    return found
+
+
+def names_match(asset,names):
+    """True when what the asset visibly shows names one of the spoken names."""
+    if not names:return False
+    label=terms(subject_text(asset)+" "+str(asset.get("inspection",{}).get("narration_anchor","")))
+    return bool(names&label)
+
+
+def date_label_fits(asset,scene,cue=""):
+    """Show the scene's on-screen date only over pictures that belong to it:
+    stills chosen for the passage, footage of the same event or subject, or
+    footage whose own evidence mentions the date. Broad context footage from
+    another period plays without a date that would misdate it."""
+    if asset.get("medium") not in {"video","archival_video"}:return True
+    if relation_rank(asset,scene,cue)[0]>=RELATION["same_subject"]:return True
+    wanted=set(re.findall(r"\b\d{3,4}\b",str(scene.get("date_label",""))))
+    if not wanted:return True
+    inspection=asset.get("inspection",{})
+    evidence=" ".join([str(inspection.get("period_evidence","")),visible_label(asset),
+        " ".join(str(y) for y in asset.get("depicted_years",[]) or inspection.get("depicted_years",[]) or [])])
+    return bool(wanted&set(re.findall(r"\b\d{3,4}\b",evidence)))

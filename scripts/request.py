@@ -10,7 +10,7 @@ def configure():
     event=json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     if os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch":
         raw=event.get("inputs",{})
-        request={"title":raw.get("title","The Entire History of Ethiopia"),"brief":raw.get("brief",""),
+        request={"title":raw.get("title",""),"brief":raw.get("brief",""),
           "voice":raw.get("voice","auto"),"minutes":float(raw.get("minutes",8.75)),
           "youtube":str(raw.get("youtube","true")).lower()=="true",
           "refresh_footage":str(raw.get("refresh_footage","false")).lower()=="true",
@@ -22,7 +22,8 @@ def configure():
           "footage_resume_run":raw.get("footage_resume_run",""),
           "source_windows_run":raw.get("source_windows_run",""),
           "source_windows_artifact":raw.get("source_windows_artifact","download-check"),
-          "youtube_review_limit":int(raw.get("youtube_review_limit",64))}
+          "youtube_review_limit":int(raw.get("youtube_review_limit",64)),
+          "fact_check_strict":str(raw.get("fact_check_strict","false")).lower()=="true"}
     else:
         paths=subprocess.check_output(["git","diff-tree","--no-commit-id","--name-only","-r","HEAD"],text=True).splitlines()
         paths=[p for p in paths if re.fullmatch(r"production/requests/[A-Za-z0-9_.-]+\.json",p)]
@@ -100,6 +101,7 @@ def restore(media_only=False):
             accepted=json.loads(script_path.read_text());settings=json.loads(settings_path.read_text())
             same_story=all(request.get(k)==settings.get(k) for k in ("title","brief","minutes"))
             name=settings.get("editorial_draft")
+            # Checkpoints from before drafts were recorded in request.json.
             if name is None and "ethiop" in str(request.get("title","")).casefold():name="ethiopia"
             if (same_story and accepted.get("title")==request.get("title")
                 and str(accepted.get("provenance","")).startswith("original_director_draft")

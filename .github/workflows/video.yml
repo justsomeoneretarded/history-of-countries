@@ -4,11 +4,13 @@ on:
     branches: [main]
     paths: ['production/requests/*.json']
   workflow_dispatch:
+    # Everyday controls only. Advanced options (review_cut, youtube, footage_resume_run,
+    # source_windows_run/artifact, youtube_review_limit, resume_repository/artifact,
+    # visual_mode, preview_scene_count, ...) are set in a production/requests/*.json file.
     inputs:
       title:
         description: Video title or subject
         required: true
-        default: The Entire History of Ethiopia
         type: string
       brief:
         description: Short story brief and endpoint
@@ -23,55 +25,29 @@ on:
         description: Target duration, 0.5 to 10 minutes
         type: number
         default: 8.75
-      youtube:
-        description: Search YouTube for useful footage
-        type: boolean
-        default: true
-      youtube_urls:
-        description: Optional YouTube footage source URLs
-        type: string
-      refresh_footage:
-        description: Look for new footage when resuming; keep saved script and narration
-        type: boolean
-        default: false
-      reuse_accepted_narration:
-        description: Picture-only edit from resume_run; preserve saved script and voice, use saved library
-        type: boolean
-        default: false
       phase:
-        description: Full video, first three scenes, or complete narration master
+        description: full = whole video; preview = first three scenes; voice = narration only
         type: choice
         options: [full, preview, voice]
         default: full
-      review_cut:
-        description: Export a review instead of the final video
+      resume_run:
+        description: Optional earlier run ID to continue from (keeps its script, narration and footage)
+        type: string
+      refresh_footage:
+        description: When resuming, look for new footage but keep the script and narration
         type: boolean
         default: false
-      resume_run:
-        description: Optional saved workflow run ID
+      reuse_accepted_narration:
+        description: When resuming, re-edit pictures only (no new writing, narration or searches)
+        type: boolean
+        default: false
+      youtube_urls:
+        description: Optional YouTube URLs to include as footage leads
         type: string
-      footage_resume_run:
-        description: Optional newer footage-research run to combine with saved narration
-        type: string
-      source_windows_run:
-        description: Optional run containing already acquired raw source windows
-        type: string
-      source_windows_artifact:
-        description: Acquired raw media artifact; first Gemini source review is still required
-        type: string
-        default: download-check
-      youtube_review_limit:
-        description: Source-review resource budget; does not change clip eligibility
-        type: number
-        default: 64
-      resume_repository:
-        description: Optional owner/repository for that checkpoint
-        type: string
-      resume_artifact:
-        description: Checkpoint artifact
-        type: choice
-        options: [countries-checkpoint, directed-checkpoint, director-audio, footage-research]
-        default: countries-checkpoint
+      fact_check_strict:
+        description: Stop before narration if a date or name in the script is not in any source
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read

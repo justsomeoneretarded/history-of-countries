@@ -390,3 +390,21 @@ def test_thumbnail_uses_the_subject_comparison_instead_of_an_intro_example(tmp_p
     assert [n["label"] for n in choice["subjects"]]==["North","South"]
     with Image.open(path) as image:
         assert image.size==(1280,720)
+
+
+def test_people_get_a_stable_distinct_look_from_their_label():
+    assert art.look("Calvin") == art.look("calvin")
+    looks = {art.look(name) for name in ("Calvin", "Arminius", "Farmer", "Pastor", "Wesley", "Beza")}
+    assert len(looks) >= 3
+    plain = art.person(200, "neutral", "curious", "none", 0)
+    styled = art.person(200, "neutral", "curious", "none", 0, *art.look("Arminius"))
+    assert plain.tobytes() != styled.tobytes()
+
+
+def test_layouts_use_more_of_the_frame_but_keep_the_caption_band_clear():
+    for layout in ("central", "comparison", "sequence"):
+        for count in (1, 2, 3, 4, 5):
+            for cx, cy, size in art.slots(layout, count):
+                assert size >= 205
+                assert cy + size / 2 + 12 <= 560  # label starts above the caption band
+                assert 0 <= cx - size / 2 and cx + size / 2 <= 1280

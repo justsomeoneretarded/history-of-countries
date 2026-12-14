@@ -14,11 +14,10 @@ from . import director_script,bootstrap,media,planning,editing,packaging,quality
 from .audio_edit import mix
 from .director_sound import compose
 
-DEFAULT_BRIEF="Tell an original, absorbing history of Ethiopia from Aksum through the November 2022 Pretoria agreement. Begin inside the Adwa reversal, connect centuries through decisions and consequences, and pay off the opening question at the end. Conversational, clear, lightly ironic about rulers' mistakes, sober about suffering. Real historical photographs and footage only. Preserve complete source images, prefer widescreen compositions, use minimal on-screen dates and no animated graphics."
 
 def validate_request(raw):
     if not isinstance(raw,dict):raise PipelineError("Request must be an object")
-    request={"title":"The Entire History of Ethiopia","brief":DEFAULT_BRIEF,"voice":"auto","minutes":8.75,"youtube":True,"youtube_urls":[],"phase":"full","editorial_draft":None,"review_cut":False,**raw}
+    request={"title":"","brief":"","voice":"auto","minutes":8.75,"youtube":True,"youtube_urls":[],"phase":"full","editorial_draft":None,"review_cut":False,**raw}
     if not isinstance(request["title"],str) or not 1<=len(request["title"].strip())<=200:raise PipelineError("Supply a title of 1–200 characters")
     if not isinstance(request["brief"],str) or not 1<=len(request["brief"].strip())<=6000:raise PipelineError("Supply a brief of 1–6000 characters")
     request["voice"]=canonical_voice(request["voice"])
@@ -30,7 +29,7 @@ def validate_request(raw):
     if not isinstance(request["youtube_urls"],list) or len(request["youtube_urls"])>8:raise PipelineError("Supply at most eight YouTube URLs")
     if request["editorial_draft"] is not None and request["editorial_draft"] not in available_drafts():raise PipelineError("Unknown editorial draft")
     if type(request.get("preview_scene_count",3)) is not int or not 1<=request.get("preview_scene_count",3)<=150:raise PipelineError("Preview scene count must be 1 to 150")
-    for field in ("preview_full_research","retain_reviewed_media","broaden_sources","reuse_catalogue","reuse_accepted_narration","refine_saved_preview"):
+    for field in ("preview_full_research","retain_reviewed_media","broaden_sources","reuse_catalogue","reuse_accepted_narration","refine_saved_preview","fact_check_strict"):
         if field in request and type(request[field]) is not bool:raise PipelineError(field+" must be true or false")
     for url in request["youtube_urls"]:media.youtube.video_id(url)
     return request
@@ -338,6 +337,9 @@ def run(request,work,output):
             if code==75:raise QuotaDeferred("Gemini free quota deferred; resume the saved countries-checkpoint after the quota reset")
             raise PipelineError("Writing or narration failed; see checkpoint failure.json")
         script=read_json(work/"script.json")
+        # Quota-free check before footage research and narration; strict mode stops here.
+        from .fact_check import run as fact_check
+        fact_check(work,output,request)
     if request["phase"]!="voice":
         media_script={**script,"scenes":script["scenes"][:request.get("preview_scene_count",3)]} if request["phase"]=="preview" and not request.get("preview_full_research",False) else script
         if accepted is None:bootstrap.ensure(script["title"]+" "+script.get("summary",""))
@@ -429,8 +431,8 @@ def run(request,work,output):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--request",type=Path)
-    parser.add_argument("--title",default="The Entire History of Ethiopia")
-    parser.add_argument("--brief",default=DEFAULT_BRIEF)
+    parser.add_argument("--title",default="")
+    parser.add_argument("--brief",default="")
     parser.add_argument("--voice",type=canonical_voice,choices=list(ALL_VOICES),default="auto")
     parser.add_argument("--minutes",type=float,default=8.75)
     parser.add_argument("--work",type=Path,default=ROOT/"work/countries")
