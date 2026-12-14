@@ -29,3 +29,13 @@ jobs:
               document=yaml.safe_load(path.read_text())
               assert document.get('jobs') and document.get('name'), path
           PY
+      - name: Export an offline doodle renderer check
+        run: python -m history_of_countries.doodle_runner demo --output output/doodle-renderer-check
+      - name: Download the offline renderer check
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: doodle-renderer-check
+          path: output/doodle-renderer-check
+          retention-days: 30
+          if-no-files-found: warn

@@ -1,0 +1,114 @@
+name: Create a doodle explainer
+run-name: Doodle explainer • ${{ inputs.title || 'production request' }}
+on:
+  push:
+    branches: [main]
+    paths: ['production/explainers/*.json']
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Explainer title or question
+        required: true
+        type: string
+      brief:
+        description: Audience, argument, distinctions and ending to explain
+        required: true
+        type: string
+      minutes:
+        description: Target narration length, 0.5 to 10 minutes
+        type: number
+        default: 8.75
+      voice:
+        description: Narrator; auto uses the tested winner and whole-episode fallback
+        type: choice
+        options: [auto, Warguy, Kit Laser, Female, Orus, Puck, Charon, Kore, Fenrir, Aoede, Algieba, Iapetus, Gemini custom]
+        default: auto
+      captions:
+        description: Short yellow phrase captions or no burned-in captions
+        type: choice
+        options: [phrases, off]
+        default: phrases
+      music:
+        description: Very quiet original instrumental bed, ducked beneath narration
+        type: boolean
+        default: true
+      resume_run:
+        description: Optional previous explainer run ID; reuse its matching checkpoints
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: doodle-explainer-production
+  cancel-in-progress: false
+jobs:
+  explainer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_DISABLE_XET: '1'
+      HF_HOME: ${{ github.workspace }}/work/models/huggingface
+      GEMINI_SCHEMA_MODE: prompt
+      GEMINI_MODEL: gemini-3.6-flash
+      GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+      GEMINI_MEDIA_LEDGER: work/explainer/gemini/usage.json
+      GEMINI_TEXT_REQUEST_BUDGET: '32'
+      GEMINI_TTS_REQUEST_BUDGET: '16'
+      GEMINI_INPUT_TOKEN_BUDGET: '25000'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python scripts/bootstrap_media.py
+      - run: python -m pip install -e '.[alignment,test]'
+      - name: Check explainer rendering before provider calls
+        run: python -m pytest -q tests/test_doodle_explainer.py
+      - name: Read title and brief as data
+        run: python -m history_of_countries.doodle_runner configure
+      - name: Install reference voices when selected or required by automatic fallback
+        if: env.EXPLAINER_NEEDS_CUSTOM == 'true'
+        run: |
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e '.[voice]'
+      - uses: actions/cache@v4
+        with:
+          path: work/models
+          key: countries-narration-v3-${{ env.EXPLAINER_NEEDS_CUSTOM }}-${{ hashFiles('pyproject.toml') }}
+          restore-keys: |
+            countries-narration-v3-${{ env.EXPLAINER_NEEDS_CUSTOM }}-
+            countries-whisper-en-v2
+            countries-whisper-base-en-v1
+      - name: Restore an earlier explainer checkpoint
+        if: env.EXPLAINER_RESUME_RUN != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: explainer-checkpoint
+          run-id: ${{ env.EXPLAINER_RESUME_RUN }}
+          github-token: ${{ github.token }}
+          path: work/explainer
+      - name: Write, narrate, draw and animate
+        timeout-minutes: 260
+        env:
+          GEMINI_API_KEY: ${{ secrets.gemini_api_key }}
+        run: python -m history_of_countries.doodle_runner run
+      - name: Download the video, thumbnail, subtitles and upload text
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: explainer-video
+          path: output/explainer
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Preserve completed writing, narration and rendered shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: explainer-checkpoint
+          path: work/explainer
+          retention-days: 90
+          if-no-files-found: warn

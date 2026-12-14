@@ -159,3 +159,7 @@ Earlier Ethiopia productions and measurements are recorded in [VALIDATION.json](
 - [Accepted 9:07 Ethiopia narration and script](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46304644250/artifacts/15327553531): 1,517 words, Charon, Gemini 3.8 Flash TTS; all 24 scenes passed speech-completeness checks.
 - [Latest 9:08 review under the previous strict policy](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46412636044/artifacts/15378735170): 29.5 seconds of moving footage. It remains an explicitly marked review.
 - [Previous actual search terms](reports/ethiopia-search-terms-before-contextual-fallback.md). New production artifacts include the current query plan and search outcomes.
+
+## Doodle explainer videos
+
+A separate **[Create a doodle explainer](https://github.com/justsomeoneretarded/history-of-countries/actions/workflows/explainer.yml)** workflow accepts a title, brief, runtime and narrator. Gemini writes the explanation and plans original ink drawings; a CPU renderer animates characters, diagrams and arrows at 1080p/30 fps. It uses the existing Gemini secret and voice selection, with no YouTube downloading or video-generation credits. Download the **explainer-video** artifact for the MP4, thumbnail, captions and upload text. See [inputs, checkpoints and verification](docs/doodle-explainer.md).
