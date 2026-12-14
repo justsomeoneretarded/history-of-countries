@@ -42,3 +42,11 @@ Offline tests cover visible drawings, independent motion with a stable frame, co
 The writer measures actual words and reports the exact failed check. A short chapter receives additions placed between its saved passages, with the measured shortfall and a per-passage budget supplied to Gemini. Existing text is retained. Each useful addition is checkpointed immediately, so a later quota stop does not lose it. Failed correction candidates and their diagnostics are saved separately. Long passages can be divided without changing spoken words. The original writing fingerprint remains valid, so existing outlines and accepted chapters survive this correction.
 
 The regression suite includes the actual failed 126-word chapter against its 303-word target. It checks expansion without rewriting, resume without new calls, retained partial additions after a provider stop, and explicit failure counts.
+
+## SVG recovery and production stages
+
+Custom drawing data supports standard numeric SVG commands, including T/S shorthand curves, H/V segments, and elliptical arcs. The renderer never evaluates SVG scripts or external references. The regression suite includes the exact valid shorthand curve that previously stopped a live diagram batch.
+
+Diagram correction preserves accepted beats and sends only failed beats back to Gemini. Diagnostics identify the beat and underlying parser error. A final bounded repair can choose built-in drawing components for a difficult custom sketch. Successful script, narration, and prior diagram batches remain cached.
+
+Actions now shows separate writing, narration, illustration planning, and rendering steps. Each step reuses completed work. The final technical report is included in the artifact and printed in the job log; a queued or running job is not a completed production check.

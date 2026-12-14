@@ -1,0 +1,19 @@
+{
+  "beat_id": "B0046",
+  "layout": "central",
+  "visual_reason": "Grace washing over the corruption.",
+  "nodes": [
+    {
+      "id": "W1",
+      "kind": "drawing",
+      "label": "Prevenient Grace",
+      "pose": "neutral",
+      "expression": "neutral",
+      "adornment": "none",
+      "paths": [
+        "M0,50 Q25,20 50,50 T100,50"
+      ]
+    }
+  ],
+  "links": []
+}

@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 INK = (28, 31, 34, 255)
 PAPER = (253, 252, 248)
 ACCENT = (255, 216, 75, 255)
-VERSION = "ink-motion-v1"
+VERSION = "ink-motion-v2-svg"
 
 @lru_cache(maxsize=64)
 def font(size, bold=False):
@@ -57,49 +57,128 @@ class Pen:
         self.image.alpha_composite(ink)
         self.draw = ImageDraw.Draw(self.image)
     def path(self, data, width=1.3):
-        tokens = re.findall(r"[MLCQZmlcqz]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?", data)
+        """Read numeric SVG path data, including shorthand curves and elliptical arcs."""
+        if not isinstance(data, str) or len(data) > 2500 or not re.fullmatch(
+                r"[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\s-]+", data):
+            raise ValueError("Only numeric SVG path data is supported")
+        pattern = r"[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?"
+        if re.sub(r"[\s,]", "", re.sub(pattern, "", data)):
+            raise ValueError("Invalid SVG path token")
+        tokens = re.findall(pattern, data)
         cursor = 0
-        point = (0., 0.)
-        origin = point
-        command = None
+        point = origin = (0., 0.)
+        command = previous = None
+        cubic_control = quadratic_control = point
+
+        def curve(controls):
+            sampled = []
+            n = len(controls) - 1
+            for index in range(25):
+                t = index / 24
+                sampled.append(tuple(sum(math.comb(n,k)*(1-t)**(n-k)*t**k*controls[k][axis]
+                                         for k in range(n+1)) for axis in range(2)))
+            self.line(sampled, width)
+
         while cursor < len(tokens):
             if tokens[cursor].isalpha():
                 command = tokens[cursor]
                 cursor += 1
-            if not command:
+            if command is None:
                 raise ValueError("A drawing path needs a command")
             op = command.upper()
+            relative = command.islower()
+            if previous is None and op != "M":
+                raise ValueError("A drawing path must begin with M")
             if op == "Z":
                 self.line([point, origin], width)
                 point = origin
+                previous = op
                 command = None
                 continue
-            count = {"M": 2, "L": 2, "Q": 4, "C": 6}.get(op)
+            count = {"M":2, "L":2, "H":1, "V":1, "C":6, "S":4,
+                     "Q":4, "T":2, "A":7}.get(op)
             if count is None or cursor + count > len(tokens):
-                raise ValueError("Invalid drawing path")
-            values = [float(v) for v in tokens[cursor:cursor + count]]
-            if any(not math.isfinite(v) or abs(v) > 300 for v in values):
+                raise ValueError("Incomplete drawing path command")
+            try:
+                values = [float(v) for v in tokens[cursor:cursor+count]]
+            except ValueError as exc:
+                raise ValueError("Incomplete drawing path coordinates") from exc
+            if any(not math.isfinite(v) or abs(v) > (36000 if op=="A" and i==2 else 300)
+                   for i,v in enumerate(values)):
                 raise ValueError("Drawing coordinates outside canvas limits")
             cursor += count
-            pairs = list(zip(values[::2], values[1::2]))
-            if command.islower():
-                pairs = [(x + point[0], y + point[1]) for x, y in pairs]
-            if op == "M":
-                point = origin = pairs[0]
-                command = "l" if command.islower() else "L"
-                continue
-            if op == "L":
-                self.line([point, pairs[0]], width)
+            if op in ("H","V"):
+                end = ((point[0]+values[0] if relative else values[0], point[1]) if op=="H"
+                       else (point[0], point[1]+values[0] if relative else values[0]))
+                self.line([point,end], width)
+            elif op == "A":
+                rx, ry, rotation, large, sweep, x, y = values
+                if large not in (0,1) or sweep not in (0,1):
+                    raise ValueError("Arc flags must be zero or one")
+                end = (x+point[0],y+point[1]) if relative else (x,y)
+                rx, ry = abs(rx), abs(ry)
+                if point == end:
+                    previous = op
+                    point = end
+                    continue
+                if rx < 1e-6 or ry < 1e-6:
+                    self.line([point,end], width)
+                else:
+                    phi = math.radians(rotation % 360)
+                    cosine, sine = math.cos(phi), math.sin(phi)
+                    dx,dy = (point[0]-end[0])/2,(point[1]-end[1])/2
+                    xp,yp = cosine*dx+sine*dy,-sine*dx+cosine*dy
+                    factor = xp*xp/(rx*rx)+yp*yp/(ry*ry)
+                    if factor>1:
+                        rx*=math.sqrt(factor)
+                        ry*=math.sqrt(factor)
+                    denominator = rx*rx*yp*yp+ry*ry*xp*xp
+                    numerator = max(0.,rx*rx*ry*ry-denominator)
+                    sign = -1 if large==sweep else 1
+                    factor = sign*math.sqrt(numerator/denominator) if denominator else 0.
+                    cxp,cyp = factor*rx*yp/ry,-factor*ry*xp/rx
+                    center = (cosine*cxp-sine*cyp+(point[0]+end[0])/2,
+                              sine*cxp+cosine*cyp+(point[1]+end[1])/2)
+                    u = ((xp-cxp)/rx,(yp-cyp)/ry)
+                    v = ((-xp-cxp)/rx,(-yp-cyp)/ry)
+                    start = math.atan2(u[1],u[0])
+                    delta = math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1])
+                    if not sweep and delta>0:
+                        delta-=2*math.pi
+                    elif sweep and delta<0:
+                        delta+=2*math.pi
+                    sampled=[]
+                    steps=max(12,math.ceil(abs(delta)*12))
+                    for index in range(steps+1):
+                        angle=start+delta*index/steps
+                        x,y=rx*math.cos(angle),ry*math.sin(angle)
+                        sampled.append((center[0]+cosine*x-sine*y,center[1]+sine*x+cosine*y))
+                    sampled[0],sampled[-1]=point,end
+                    self.line(sampled,width)
             else:
-                controls = [point] + pairs
-                sampled = []
-                for j in range(21):
-                    t = j / 20
-                    n = len(controls) - 1
-                    sampled.append(tuple(sum(math.comb(n, k) * (1-t)**(n-k) * t**k * controls[k][axis]
-                                             for k in range(n + 1)) for axis in range(2)))
-                self.line(sampled, width)
-            point = pairs[-1]
+                pairs=list(zip(values[::2],values[1::2]))
+                if relative:
+                    pairs=[(x+point[0],y+point[1]) for x,y in pairs]
+                end=pairs[-1]
+                if op=="M":
+                    origin=end
+                    command="l" if relative else "L"
+                elif op=="L":
+                    self.line([point,end],width)
+                elif op in ("C","S"):
+                    if op=="S":
+                        reflected=(2*point[0]-cubic_control[0],2*point[1]-cubic_control[1]) if previous in ("C","S") else point
+                        pairs=[reflected]+pairs
+                    curve([point]+pairs)
+                    cubic_control=pairs[-2]
+                elif op in ("Q","T"):
+                    if op=="T":
+                        reflected=(2*point[0]-quadratic_control[0],2*point[1]-quadratic_control[1]) if previous in ("Q","T") else point
+                        pairs=[reflected]+pairs
+                    curve([point]+pairs)
+                    quadratic_control=pairs[0]
+            point=end
+            previous=op
     def finish(self):
         return self.image.resize((self.size, self.size), Image.Resampling.LANCZOS)
 

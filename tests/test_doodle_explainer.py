@@ -259,3 +259,120 @@ def test_chapter_check_names_the_actual_failure():
     assert checks["words"]==126 and checks["minimum_words"]==219
     assert checks["issues"]==["too_short"]
     assert checks["banned_phrases"]==[] and max(checks["passage_words"])<110
+
+
+def test_actual_failed_shorthand_curve_renders_without_a_provider_repair():
+    raw=read_json(Path(__file__).parent/"fixtures/explainer-shorthand-drawing.json")
+    result=story.normalize_shot(raw,{"beat_id":raw["beat_id"]})
+    assert result["nodes"][0]["paths"]==["M0,50 Q25,20 50,50 T100,50"]
+    image=art.icon("drawing",240,tuple(result["nodes"][0]["paths"]))
+    assert np.count_nonzero(np.asarray(image)[:,:,3])>150
+
+@pytest.mark.parametrize("shorthand,expanded",[
+    ("M0 50 Q25 20 50 50 T100 50","M0 50 Q25 20 50 50 Q75 80 100 50"),
+    ("M0 50 q25 -30 50 0 t50 0","M0 50 Q25 20 50 50 Q75 80 100 50"),
+    ("M10 50 C20 10 40 10 50 50 S80 90 90 50","M10 50 C20 10 40 10 50 50 C60 90 80 90 90 50"),
+    ("M10 10 H90 V90 h-80 v-80 Z","M10 10 L90 10 L90 90 L10 90 L10 10 Z"),
+])
+def test_svg_shorthand_matches_its_explicit_geometry(shorthand,expanded):
+    first,second=art.Pen(240),art.Pen(240)
+    first.path(shorthand);second.path(expanded)
+    assert first.finish().tobytes()==second.finish().tobytes()
+
+@pytest.mark.parametrize("path",[
+    "M10 50 A40 40 0 0 1 90 50",
+    "M10 50 a40 40 0 1 0 80 0",
+    "M10 50 A0 40 0 0 1 90 50",
+    "M10 50 A1e-15 40 0 0 1 90 50",
+])
+def test_svg_arcs_and_degenerate_arcs_are_visible_and_bounded(path):
+    pen=art.Pen(240)
+    pen.path(path)
+    assert pen.finish().getbbox()
+
+@pytest.mark.parametrize("path",[
+    "M10 10 X20 20","M10 10 T","M10 10 Q20 20","M10 10 A20 20 0 2 0 30 30",
+    "M10 10 E40","<script>alert(1)</script>"
+])
+def test_invalid_path_data_has_a_specific_error(path):
+    with pytest.raises(ValueError):
+        art.Pen(160).path(path)
+
+def test_saved_actual_diagram_resumes_without_another_model_call(tmp_path,monkeypatch):
+    from history_of_countries.core import key,save_json
+    raw=read_json(Path(__file__).parent/"fixtures/explainer-shorthand-drawing.json")
+    beats=[{"beat_id":raw["beat_id"],"scene_id":1,"chapter":"Roots","start_frame":0,
+            "frames":120,"fps":30,"spoken_excerpt":"An explanation.","passage":"An explanation."}]
+    monkeypatch.setattr(story,"timed_beats",lambda *args:beats)
+    script={"fingerprint":"saved-story","title":"An explanation","summary":"A distinction"}
+    speech={"fingerprint":"saved-speech"}
+    signature=key(story.VERSION,script["fingerprint"],speech["fingerprint"],beats)
+    save_json(tmp_path/"direction"/(signature+"-0.json"),{"shots":[raw]})
+    class NoCalls:
+        def text(self,*args,**kwargs):
+            raise AssertionError("The standard SVG path needs no model repair")
+    result=story.direct(NoCalls(),script,speech,tmp_path)
+    assert len(result["shots"])==1 and result["frames"]==120
+
+def test_diagram_recovery_changes_only_failed_beats(tmp_path,monkeypatch):
+    from history_of_countries.core import key,save_json
+    beats=[{"beat_id":"B"+str(i),"scene_id":1,"chapter":"Roots","start_frame":(i-1)*120,
+            "frames":120,"fps":30,"spoken_excerpt":"An explanation.","passage":"An explanation."}
+           for i in range(1,4)]
+    monkeypatch.setattr(story,"timed_beats",lambda *args:beats)
+    script={"fingerprint":"story","title":"An explanation","summary":"A distinction"}
+    speech={"fingerprint":"speech"}
+    initial=[shot(beat_id=b["beat_id"]) for b in beats]
+    initial[1]["nodes"]=[node(kind="drawing",paths=["M10 10 Q"])]
+    signature=key(story.VERSION,script["fingerprint"],speech["fingerprint"],beats)
+    cache=tmp_path/"direction"/(signature+"-0.json")
+    save_json(cache,{"shots":initial})
+    calls=[]
+    class Repair:
+        def text(self,instruction,payload,*args,**kwargs):
+            calls.append(payload)
+            assert [b["beat_id"] for b in payload["failed_beats"]]==["B2"]
+            return {"shots":[shot(beat_id="B2",nodes=[node(kind="book",label="Explanation")])]}
+    result=story.direct(Repair(),script,speech,tmp_path)
+    assert len(calls)==1
+    assert result["shots"][0]["nodes"]==story.normalize_shot(initial[0],beats[0])["nodes"]
+    assert result["shots"][2]["nodes"]==story.normalize_shot(initial[2],beats[2])["nodes"]
+    assert result["shots"][1]["nodes"][0]["kind"]=="book"
+    assert [s["beat_id"] for s in read_json(cache)["shots"]]==["B1","B2","B3"]
+
+@pytest.mark.parametrize("stop,expected",[
+    ("writing",["write"]),("narration",["write","voice"]),
+    ("direction",["write","voice","direction","pictures"])
+])
+def test_actions_stages_stop_before_later_expensive_work(tmp_path,monkeypatch,stop,expected):
+    import history_of_countries.narration as narration
+    script={"fingerprint":"story","title":"An explanation","summary":"A distinction","word_count":4,
+        "outline":{"youtube_title":"An explanation","description":"A distinction","thumbnail_headline":"One choice"},
+        "scenes":[{"scene_id":1,"chapter":"Hook","narration":"An explanation of choices."}]}
+    speech={"fingerprint":"speech","voice":"Orus","provider":"Gemini","models_used":["test"],
+        "scenes":[{"scene_id":1,"duration":2.,"words":[
+            {"word":"An","start":0.,"end":.2},{"word":"explanation","start":.3,"end":1.2}]}]}
+    board={"shots":[shot()],"frames":120}
+    calls=[]
+    def write(*args):
+        calls.append("write");return script
+    def voice(*args):
+        calls.append("voice");return speech
+    def direct(*args):
+        calls.append("direction");return board
+    def pictures(*args,**kwargs):
+        calls.append("pictures")
+    def forbidden(*args,**kwargs):
+        raise AssertionError("Rendering must wait for its own workflow step")
+    monkeypatch.setattr(story,"write",write)
+    monkeypatch.setattr(story,"direct",direct)
+    monkeypatch.setattr(narration,"produce",voice)
+    monkeypatch.setattr(runner,"prepare_font",lambda *args:"test-font")
+    monkeypatch.setattr(art,"thumbnail",lambda *args:None)
+    monkeypatch.setattr(runner,"picture_evidence",pictures)
+    monkeypatch.setattr(runner,"render_shot",forbidden)
+    result=runner.produce({"title":"An explanation","brief":"Explain a useful distinction.","voice":"Orus"},
+        tmp_path/"work",tmp_path/"output",api=object(),stop_after=stop)
+    assert result["complete"] is False
+    assert result["stage"].endswith("complete")
+    assert calls==expected

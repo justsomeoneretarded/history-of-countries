@@ -349,27 +349,34 @@ def normalize_shot(raw, beat):
         kind = value.get("kind", "question")
         if kind not in KINDS:
             kind = "question"
-        label = " ".join(str(value.get("label", "")).split()[:5])[:64]
+        label = " ".join(str(value.get("label") or "").split()[:5])[:64]
+        supplied_paths = value.get("paths") or []
+        if isinstance(supplied_paths, str):
+            supplied_paths = [supplied_paths]
+        if not isinstance(supplied_paths, list):
+            supplied_paths = []
         nodes.append({"id": ident, "kind": kind, "label": label,
             "pose": value.get("pose") if value.get("pose") in POSES else "talk",
             "expression": value.get("expression") if value.get("expression") in EXPRESSIONS else "neutral",
             "adornment": value.get("adornment") if value.get("adornment") in ADORNMENTS else "none",
-            "paths": [s for s in value.get("paths", [])[:24]
+            "paths": [s for s in supplied_paths[:24]
                       if isinstance(s, str) and len(s) <= 2500 and
-                      re.fullmatch(r"[MLCQZmlcqz0-9eE.,+\s-]+", s)]})
+                      re.fullmatch(r"[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\s-]+", s)]})
     if not nodes:
         raise PipelineError("Gemini returned an empty drawing for " + beat["beat_id"])
     from .doodle_art import Pen
     for node in nodes:
         if node["kind"] == "drawing":
             if not node["paths"]:
-                raise PipelineError("Custom drawing has no safe paths")
+                raise PipelineError("Custom drawing has no safe paths: " + beat["beat_id"] + "/" + node["id"])
             pen = Pen(16, supersample=1)
             try:
                 for path in node["paths"]:
                     pen.path(path)
             except (ValueError, OverflowError) as exc:
-                raise PipelineError("Invalid custom drawing path") from exc
+                raise PipelineError("Invalid custom drawing path: " + beat["beat_id"] + "/" + node["id"] + ": " + str(exc)) from exc
+            if not pen.image.getbbox():
+                raise PipelineError("Custom drawing contains no visible strokes: " + beat["beat_id"] + "/" + node["id"])
     ids = {n["id"] for n in nodes}
     links = [x for x in raw.get("links", [])[:8] if isinstance(x, dict)
              and x.get("from") in ids and x.get("to") in ids and x["from"] != x["to"]]
@@ -410,7 +417,7 @@ def direct(api, script, speech, directory):
                 "decoration. Choose book/open_book for texts, document/scroll for statements, and "
                 "person for people. Do not reduce a named thinker to a document. "
                 "For an object absent from the icon vocabulary, kind=drawing permits original "
-                "vector paths in a 0..100 coordinate square, using ONLY M,L,C,Q,Z commands with "
+                "vector paths in a 0..100 coordinate square, using standard SVG path commands M,L,H,V,C,S,Q,T,A,Z with "
                 "absolute numbers. Use 3–16 simple paths; no text or executable SVG. Otherwise paths=[]. "
                 "Only choose question for a genuinely posed question. Return one shot for every "
                 "beat_id, preserving IDs and order. Do not invent facts or new narration.",
@@ -421,25 +428,56 @@ def direct(api, script, speech, directory):
                                         if n["kind"] == "person" and n["label"]},
                  "beats": batch}, BOARD_SCHEMA, max_output=11500)
             save_json(cache, response)
-        for attempt in range(2):
-            try:
-                returned = {r.get("beat_id"): r for r in response.get("shots", []) if isinstance(r, dict)}
-                missing = [b["beat_id"] for b in batch if b["beat_id"] not in returned]
-                if missing:
-                    raise PipelineError("Missing beat IDs: " + ", ".join(missing))
-                new_shots = [normalize_shot(returned[b["beat_id"]], b) for b in batch]
+        accepted = {}
+        retained_raw = {}
+        for attempt in range(3):
+            returned = {r.get("beat_id"): r for r in response.get("shots", []) if isinstance(r, dict)}
+            issues = []
+            for beat in batch:
+                ident = beat["beat_id"]
+                if ident in accepted:
+                    continue
+                raw = returned.get(ident)
+                try:
+                    if raw is None:
+                        raise PipelineError("Missing requested beat ID")
+                    accepted[ident] = normalize_shot(raw, beat)
+                    retained_raw[ident] = raw
+                except (PipelineError, TypeError, ValueError, KeyError) as exc:
+                    issues.append({"beat_id": ident, "error": str(exc), "drawing": raw})
+            if not issues:
                 break
-            except (PipelineError, TypeError, ValueError, KeyError) as exc:
-                if attempt:
-                    raise PipelineError("Doodle batch still needs correction; other batches remain cached") from exc
-                response = api.text(
-                    "Repair this doodle direction batch once. Return every requested beat ID exactly "
-                    "once, with 1–4 drawable nodes, safe numeric M/L/C/Q/Z paths for custom drawings, "
-                    "sparse labels and links referencing existing node IDs. Preserve its relevant "
-                    "illustrations and argument. No new narration, citations or branding.",
-                    {"beats": batch, "draft": response, "repair": str(exc)},
-                    BOARD_SCHEMA, max_output=11500)
-                save_json(cache, response)
+            diagnostics = {"batch_start": start, "accepted_beats": list(accepted),
+                           "attempt": attempt + 1, "issues": issues}
+            save_json(directory / "direction-checks" / (signature + "-" + str(start) + ".json"), diagnostics)
+            print("EXPLAINER_DIRECTION_REPAIR " + json.dumps({
+                "retained": len(accepted), "issues": [{"beat_id": x["beat_id"],"error": x["error"]} for x in issues]
+            }), flush=True)
+            if attempt == 2:
+                raise PipelineError("Doodle correction failed for " +
+                    "; ".join(x["beat_id"] + ": " + x["error"] for x in issues) +
+                    "; valid diagrams and narration retained")
+            bad_ids = {x["beat_id"] for x in issues}
+            repair_schema = json.loads(json.dumps(BOARD_SCHEMA))
+            if attempt == 1:
+                repair_schema["properties"]["shots"]["items"]["properties"]["nodes"]["items"]["properties"]["kind"]["enum"] = [kind for kind in KINDS if kind != "drawing"]
+            patch = api.text(
+                "Repair ONLY the listed failed doodle beats. Other diagrams are already accepted "
+                "and must not be repeated or changed. Preserve the intended subject, sparse labels "
+                "and meaningful relationships. Use 1–4 drawable nodes with valid node links. "
+                "Standard numeric SVG path commands M,L,H,V,C,S,Q,T,A,Z are supported. "
+                "No executable SVG, external references or text inside paths. "
+                + ("For this final repair, use the closest expressive BUILT-IN icons and characters "
+                   "instead of custom paths. kind=drawing is excluded from the schema. " if attempt == 1 else "") +
+                "Return a shot for each failed beat_id. No new narration, citations or branding.",
+                {"title": script["title"], "failed_beats": [b for b in batch if b["beat_id"] in bad_ids],
+                 "issues": issues}, repair_schema, max_output=6500, preserve_bounds=True)
+            patched = {r.get("beat_id"): r for r in patch.get("shots", []) if isinstance(r, dict)
+                       and r.get("beat_id") in bad_ids}
+            combined = {**retained_raw, **patched}
+            response = {"shots": [combined[b["beat_id"]] for b in batch if b["beat_id"] in combined]}
+            save_json(cache, response)
+        new_shots = [accepted[b["beat_id"]] for b in batch]
         established = {n["label"].casefold(): n["adornment"] for shot in shots for n in shot["nodes"]
                        if n["kind"] == "person" and n["label"]}
         for shot in new_shots:

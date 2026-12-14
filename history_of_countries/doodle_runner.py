@@ -332,7 +332,7 @@ def export_text(request, script, output):
     save_json(output/"request.json",request)
     save_json(output/"script.json",script)
 
-def produce(request, work=WORK, output=OUTPUT, api=None):
+def produce(request, work=WORK, output=OUTPUT, api=None, stop_after=None):
     request=validate_request(request)
     work,output=Path(work),Path(output)
     work.mkdir(parents=True,exist_ok=True)
@@ -345,17 +345,30 @@ def produce(request, work=WORK, output=OUTPUT, api=None):
         api=MediaAPI(work/"gemini")
     script=story.write(api,request,work)
     export_text(request,script,output)
+    if stop_after=="writing":
+        status.update(stage="writing complete",words=script["word_count"])
+        save_json(output/"progress.json",status)
+        return status
     status["stage"]="narration";save_json(output/"progress.json",status)
     from .narration import produce as narrate
     speech=narrate(api,script,request["voice"],work/"speech")
     captions=captions_for(speech)
     (output/"captions.srt").write_text(srt(captions))
+    if stop_after=="narration":
+        status.update(stage="narration complete",voice=speech["voice"],
+                      seconds=sum(row["duration"] for row in speech["scenes"]))
+        save_json(output/"progress.json",status)
+        return status
     status["stage"]="visual direction";save_json(output/"progress.json",status)
     board=story.direct(api,script,speech,work)
     save_json(output/"storyboard.json",board)
     font_identity=prepare_font(work/"fonts")
     art.thumbnail(board,script["outline"]["thumbnail_headline"],output/"thumbnail.jpg")
     picture_evidence(board,output,log=True)
+    if stop_after=="direction":
+        status.update(stage="direction complete",shots=len(board["shots"]))
+        save_json(output/"progress.json",status)
+        return status
     status["stage"]="rendering";save_json(output/"progress.json",status)
     parts=[]
     started=time.monotonic()
@@ -370,6 +383,7 @@ def produce(request, work=WORK, output=OUTPUT, api=None):
     concatenate(parts,audio,final,work)
     quality=technical_review(final,board,speech,audio_report)
     save_json(output/"quality.json",quality)
+    print("EXPLAINER_TECHNICAL_REPORT "+json.dumps(quality),flush=True)
     save_json(output/"voice-selection.json",{"voice":speech["voice"],"provider":speech["provider"],
         "models_used":speech["models_used"],"selection":speech.get("selection")})
     ledger=Path(os.getenv("GEMINI_MEDIA_LEDGER",str(work/"gemini/usage.json")))
@@ -410,6 +424,7 @@ def main(argv=None):
     parser.add_argument("--request",type=Path,default=ROOT/"work/explainer-request.json")
     parser.add_argument("--output",type=Path,default=OUTPUT)
     parser.add_argument("--work",type=Path,default=WORK)
+    parser.add_argument("--stop-after",choices=["writing","narration","direction"])
     args=parser.parse_args(argv)
     try:
         if args.command=="configure":
@@ -417,7 +432,7 @@ def main(argv=None):
         elif args.command=="demo":
             demo(args.output)
         else:
-            produce(read_json(args.request),args.work,args.output)
+            produce(read_json(args.request),args.work,args.output,stop_after=args.stop_after)
         return 0
     except (PipelineError,OSError,ValueError,KeyError,RuntimeError) as exc:
         args.output.mkdir(parents=True,exist_ok=True)
