@@ -91,6 +91,67 @@ def inspect_explainer(ident, root, output):
     save_json(output/"explainer-checkpoint.json",report)
     print("EXPLAINER_CHECKPOINT_INSPECTION "+json.dumps(report,ensure_ascii=False),flush=True)
 
+def inspect_explainer_video(ident, root, output):
+    """Read the actual completed MP4 and measured soundtrack without another provider call."""
+    import base64,io,math
+    from PIL import Image,ImageDraw
+    from history_of_countries.core import probe,ffmpeg
+    video=root/"video"
+    subprocess.run(["gh","run","download",ident,"--repo",os.environ["GITHUB_REPOSITORY"],
+                    "--name","explainer-video","--dir",str(video)],check=True)
+    movie=video/"final.mp4"
+    if not movie.is_file():
+        raise RuntimeError("This run has not supplied a final MP4")
+    output.mkdir(parents=True,exist_ok=True)
+    metadata=probe(movie)
+    pictures=next(s for s in metadata["streams"] if s["codec_type"]=="video")
+    soundtrack=next(s for s in metadata["streams"] if s["codec_type"]=="audio")
+    seconds=float(metadata["format"]["duration"])
+    # Decode both streams fully; audio measurement is performed on the final AAC track.
+    decoded=subprocess.run(["ffmpeg","-hide_banner","-nostdin","-xerror","-i",str(movie),
+        "-af","loudnorm=I=-16:TP=-1.5:LRA=9:print_format=json","-f","null","-"],
+        capture_output=True,text=True,timeout=600)
+    matches=re.findall(r'\{\s*"input_i".*?\}',decoded.stderr,re.S)
+    if decoded.returncode or not matches:
+        raise RuntimeError("Final MP4 readback failed: "+decoded.stderr[-1800:])
+    loudness=json.loads(matches[-1])
+    report={"run_id":ident,"full_decode_passed":True,"seconds":seconds,
+        "width":pictures["width"],"height":pictures["height"],"fps":pictures["avg_frame_rate"],
+        "video_codec":pictures["codec_name"],"pixel_format":pictures["pix_fmt"],
+        "audio_codec":soundtrack["codec_name"],"sample_rate":soundtrack["sample_rate"],
+        "channels":soundtrack["channels"],"integrated_lufs":float(loudness["input_i"]),
+        "true_peak_dbfs":float(loudness["input_tp"]),
+        "producer_quality":read_json(video/"quality.json"),
+        "source":"Completed encoded MP4, decoded end-to-end; no new narration or generation"}
+    thumbnail=Image.open(video/"thumbnail.jpg")
+    report["thumbnail"]={"width":thumbnail.width,"height":thumbnail.height,
+                         "bytes":(video/"thumbnail.jpg").stat().st_size}
+    sheet=Image.new("RGB",(1280,4*205),(253,252,248))
+    draw=ImageDraw.Draw(sheet)
+    samples=[]
+    for index in range(12):
+        timestamp=min(seconds-.1,max(.5,(seconds-.5)*index/11))
+        frame=output/("frame-"+str(index+1).zfill(2)+".jpg")
+        ffmpeg("-ss",str(timestamp),"-i",movie,"-frames:v","1","-vf","scale=640:-2",frame)
+        image=Image.open(frame).convert("RGB")
+        image.thumbnail((320,180),Image.Resampling.LANCZOS)
+        x,y=(index%4)*320,(index//4)*205
+        sheet.paste(image,(x,y))
+        draw.text((x+8,y+183),f'{timestamp:.1f}s',fill=(28,31,34))
+        samples.append({"seconds":timestamp,"file":frame.name})
+    sheet=sheet.crop((0,0,1280,3*205))
+    sheet.save(output/"finished-film.jpg","JPEG",quality=90)
+    report["sampled_frames"]=samples
+    save_json(output/"explainer-video-check.json",report)
+    print("EXPLAINER_VIDEO_READBACK "+json.dumps(report,ensure_ascii=False),flush=True)
+    buffer=io.BytesIO();sheet.save(buffer,"JPEG",quality=85)
+    print("EXPLAINER_FINISHED_FRAMES "+json.dumps({
+        "mime":"image/jpeg","base64":base64.b64encode(buffer.getvalue()).decode()}),flush=True)
+    # The thumbnail is separate from the video's sparse labels.
+    buffer=io.BytesIO();thumbnail.convert("RGB").save(buffer,"JPEG",quality=88)
+    print("EXPLAINER_FINISHED_THUMBNAIL "+json.dumps({
+        "mime":"image/jpeg","base64":base64.b64encode(buffer.getvalue()).decode()}),flush=True)
+
 def main():
     event=read_json(os.environ["GITHUB_EVENT_PATH"])
     if os.environ["GITHUB_EVENT_NAME"]=="workflow_dispatch":
@@ -104,6 +165,9 @@ def main():
         ident=str(settings["run_id"])
     if not re.fullmatch(r"[0-9]+",ident):raise SystemExit("Numeric run ID required")
     root=Path("work/production-inspection");root.mkdir(parents=True,exist_ok=True)
+    if settings.get("kind")=="explainer_video":
+        inspect_explainer_video(ident,root,Path("output/production-inspection"))
+        return
     if settings.get("kind")=="explainer":
         inspect_explainer(ident,root,Path("output/production-inspection"))
         return
