@@ -6,9 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Completed video run to inspect
+        description: Video or saved explainer run to inspect
         required: true
         type: string
+      kind:
+        description: Documentary video or explainer writing checkpoint
+        type: choice
+        options: [documentary, explainer]
+        default: documentary
 permissions:
   contents: read
   actions: read
