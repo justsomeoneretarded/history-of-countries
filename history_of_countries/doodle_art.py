@@ -355,8 +355,18 @@ def icon(kind, size, paths=()):
                 continue
     return p.finish()
 
+# Soft watercolour washes and hair styles so different people are told apart
+# at a glance. Chosen from the label, so a named person keeps the same look.
+WASHES = ((244,196,120,150),(158,200,224,150),(196,222,170,150),(236,170,170,150),(206,186,226,150),(250,226,150,150))
+HAIRSTYLES = ("short","long","none","curly")
+
+def look(label):
+    import zlib
+    value=zlib.crc32(str(label).casefold().encode())
+    return WASHES[value%len(WASHES)], HAIRSTYLES[(value//7)%len(HAIRSTYLES)]
+
 @lru_cache(maxsize=256)
-def person(size, pose, expression, adornment, phase):
+def person(size, pose, expression, adornment, phase, wash=None, hairstyle="none"):
     """A stable torso with articulated arms, eyes and mouth; 30-frame-per-second poses."""
     p = Pen(size)
     time = phase / 30
@@ -365,6 +375,8 @@ def person(size, pose, expression, adornment, phase):
     head_y = 22 + bob
     p.ellipse((32,head_y-17,68,head_y+17), (255,255,255,255), 1.5)
     # A sparse ink-and-hatching costume, deliberately original rather than a creator likeness.
+    if wash:
+        p.draw.polygon(p.xy([(42,41),(49,43.5),(58,41),(62,73),(50,77),(38,73)]), fill=wash)
     p.path("M42 41 Q49 44 58 41 L62 73 Q49 78 38 73 Z")
     if adornment in ("robe", "beard_cap"):
         p.poly([(42,42),(50,48),(58,42),(65,76),(35,76)], (255,255,255,255))
@@ -373,6 +385,13 @@ def person(size, pose, expression, adornment, phase):
         p.hatch([(51,46),(58,44),(60,72),(52,74)], 3)
     if adornment == "hair":
         p.path("M31 21 Q24 3 40 3 Q61 -4 69 14 L70 43 M33 10 L35 0 M44 7 L49 0")
+    elif adornment in ("none", "glasses") and hairstyle == "short":
+        p.path(f"M33 {head_y-6} Q36 {head_y-21} 50 {head_y-19} Q64 {head_y-21} 67 {head_y-6} Q60 {head_y-14} 50 {head_y-13} Q40 {head_y-14} 33 {head_y-6} Z")
+    elif adornment in ("none", "glasses") and hairstyle == "long":
+        p.path(f"M33 {head_y} Q30 {head_y-22} 50 {head_y-19} Q70 {head_y-22} 67 {head_y} L69 {head_y+24} M33 {head_y} L31 {head_y+24}")
+    elif adornment in ("none", "glasses") and hairstyle == "curly":
+        for x, lift in ((37,1.5),(43,-.5),(50,-1.5),(57,-.5),(63,1.5)):
+            p.ellipse((x-3.6, head_y-18+lift, x+3.6, head_y-11+lift), (255,255,255,255), .8)
     if adornment in ("cap", "beard_cap"):
         p.path("M30 12 Q32 -1 55 1 Q70 1 73 12 L59 17 L29 15 Z", 1.5)
         p.line([(34,10),(66,9)], .7)
@@ -448,16 +467,16 @@ def wrap(text, face, maximum):
 def slots(layout, count):
     """Logical 1280x720 positions reserve a clean lower caption area."""
     if count == 1:
-        return [(640,310,380)]
+        return [(640,290,460)]
     if count == 2:
-        return [(345,325,330),(935,325,330)]
+        return [(330,295,420),(950,295,420)]
     if count == 3:
         if layout in ("central","radial","choice"):
-            return [(640,270,270),(255,375,245),(1025,375,245)]
-        return [(250,325,260),(640,325,260),(1030,325,260)]
+            return [(640,235,320),(235,350,290),(1045,350,290)]
+        return [(225,305,330),(640,305,330),(1055,305,330)]
     if count == 4:
-        return [(345,205,205),(935,205,205),(345,465,190),(935,465,190)]
-    return [(640,310,220),(265,185,200),(1015,185,200),(265,465,195),(1015,465,195)]
+        return [(330,185,220),(950,185,220),(330,438,210),(950,438,210)]
+    return [(640,300,240),(245,175,215),(1035,175,215),(245,440,205),(1035,440,205)]
 
 def smooth(value):
     value=max(0.,min(1.,value))
@@ -536,7 +555,8 @@ class Scene:
             py=round((cy-size/2+(1-enter)*18)*self.scale)
             pixels=round(size*self.scale)
             if node["kind"]=="person":
-                art=person(pixels,node["pose"],node["expression"],node["adornment"],round(time*30)%120)
+                wash,hairstyle=look(node["label"])
+                art=person(pixels,node["pose"],node["expression"],node["adornment"],round(time*30)%120,wash,hairstyle)
             else:
                 paths=tuple(node.get("paths",[]))
                 if node["kind"]=="drawing" and time<1.2:
