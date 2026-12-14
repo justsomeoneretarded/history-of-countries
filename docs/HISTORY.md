@@ -1,4 +1,6 @@
-# History of Countries
+# History of Countries — detailed notes and validation history
+
+This was the project README until December 2026. It is kept for its measurements, run links and design notes. For how to use the project, see the [README](../README.md).
 
 Create a simple history documentary from a title and a short brief using GitHub Actions. The output includes the finished MP4, thumbnail, title, description, captions and source records. Videos use real images and footage, natural narration, whole uncropped frames and minimal on-screen dates.
 
@@ -15,11 +17,11 @@ Create a simple history documentary from a title and a short brief using GitHub 
 
 Titles can name a country, battle, person or company. When resuming, enable **refresh_footage** to retry sourcing while retaining the accepted script and voice.
 
-The three Top10 reference recordings are copied exactly; [their source revision and file hashes](assets/voices/imported-from-top10.json) are recorded. They use the same pinned **Chatterbox Original** CPU backend as Top10. Gemini options use **Gemini 3.8 Flash TTS**, including a persistent custom-designed narrator. All voices share mastering, transcript-completeness checks, captions and editing.
+The three Top10 reference recordings are copied exactly; [their source revision and file hashes](../assets/voices/imported-from-top10.json) are recorded. They use the same pinned **Chatterbox Original** CPU backend as Top10. Gemini options use **Gemini 3.8 Flash TTS**, including a persistent custom-designed narrator. All voices share mastering, transcript-completeness checks, captions and editing.
 
 For auto, a failure or exhausted quota restarts the complete narration with the fallback. Partial takes remain cached, while the completed episode uses one voice and provider. The new route keeps the Gemini model fixed instead of switching individual chapters to Flash-Lite. The actual selected voice, provider, model and fallback reason are included in `narrator-selection.json`.
 
-The comparison uses the same 132-word passage, matched volume and no background music. It includes all three reference voices, five Gemini stock voices and one designed Gemini voice. Comparative listening uses single lossless montages and repeats the final comparison in reversed order. An inconsistent preference is recorded as inconclusive; the tie policy favors Gemini for the user's preference and substantially faster generation. [The saved selection and evidence](assets/voices/selection.json) describe the result. These are automated observations of the tested recordings, rather than a universal voice ranking.
+The comparison uses the same 132-word passage, matched volume and no background music. It includes all three reference voices, five Gemini stock voices and one designed Gemini voice. Comparative listening uses single lossless montages and repeats the final comparison in reversed order. An inconsistent preference is recorded as inconclusive; the tie policy favors Gemini for the user's preference and substantially faster generation. [The saved selection and evidence](../assets/voices/selection.json) describe the result. These are automated observations of the tested recordings, rather than a universal voice ranking.
 
 The saved [nine-voice comparison recordings](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47333487326/artifacts/15840978225) include every candidate. The stronger Gemini 3.6 Flash listening review preferred Orus over Kit Laser in both playback orders. Orus scored 9.02/10 and Kit Laser 8.60/10 in their provider-group comparisons; these are automated listening observations for the matched sample.
 
@@ -78,7 +80,7 @@ Spoken wording and display text are separate. Calendar years are read naturally,
 
 [Revise narration and date text](https://github.com/justsomeoneretarded/history-of-countries/actions/workflows/narration-text.yml) accepts a saved run ID, voice **keep** or another narrator, and optional editorial notes. There is no saved topic-specific repair request or automatic production trigger for this runner. The main [title-and-brief runner](https://github.com/justsomeoneretarded/history-of-countries/actions/workflows/video.yml) remains available for new films.
 
-A narration revision retains every picture choice, shot order, source start and playable source-time window. Picture timing follows the new voice; narration is never time stretched. It does not search for footage, inspect source clips or change relevance ranking. The package includes before/after wording, exact spoken inputs and preservation checks. [Narration validation](reports/narration-reference-validation.md) records the current results.
+A narration revision retains every picture choice, shot order, source start and playable source-time window. Picture timing follows the new voice; narration is never time stretched. It does not search for footage, inspect source clips or change relevance ranking. The package includes before/after wording, exact spoken inputs and preservation checks. [Narration validation](../reports/narration-reference-validation.md) records the current results.
 
 ## GitHub Actions and API limits
 
@@ -100,7 +102,7 @@ Relevant environment settings include `YOUTUBE_SEARCH_QUERIES`, `YOUTUBE_RESULTS
 
 The [pipeline CI](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/49088220524) passed **431 tests**. Checks cover topic-derived query families, broad comparative sourcing, real FFmpeg exports, whole-frame editing, finite source time, coherent short cuts, repeat balancing, saved appearance observations, download-session fallbacks, free-model routing, usage-aware and compact picture prompts, bounded optional work, and preservation of the last complete export if a refinement is interrupted.
 
-The [Stalin and Menelik validation report](reports/stalin-validation.md) records actual searches, source acquisition, comparisons, model failures and final export checks. [Machine-readable results](reports/generic-validation.json) retain the measured scope.
+The [Stalin and Menelik validation report](../reports/stalin-validation.md) records actual searches, source acquisition, comparisons, model failures and final export checks. [Machine-readable results](../reports/generic-validation.json) retain the measured scope.
 
 | Topic | Duration | Source-video time | Download |
 | --- | --- | --- | --- |
@@ -111,9 +113,9 @@ The latest Menelik export contains the revised complete Orus / Gemini 3.8 Flash 
 
 The earlier [8:14 Adwa export](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/47403822556/artifacts/15879610738) used 38.047% source-video time. That is a different topic and source pool, rather than an isolated comparison with these later films. A controlled Stalin compiler test held its script, narration, source library and picture orders constant: normal footage-first compilation gave 89.895% source-video time versus 76.403% with every planned still choice preserved, before the ending hold.
 
-[Stalin's 334 actual query terms](reports/stalin-actual-youtube-queries.txt) and [Menelik's 237 actual query/result sets](reports/menelik-actual-youtube-queries.txt) are available for inspection. The final edits reuse those source libraries and their first reviews. Menelik's research used the v2 query policy; later v3 date-free and period-normalisation changes passed generic tests without claiming another live research run.
+[Stalin's 334 actual query terms](../reports/stalin-actual-youtube-queries.txt) and [Menelik's 237 actual query/result sets](../reports/menelik-actual-youtube-queries.txt) are available for inspection. The final edits reuse those source libraries and their first reviews. Menelik's research used the v2 query policy; later v3 date-free and period-normalisation changes passed generic tests without claiming another live research run.
 
-Menelik's [latest production](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/49087360427) completed successfully: 9:02, 1,325 words, the same 133 picture entries and original source windows, and audio at −16.05 LUFS / −2.75 dBTP. Its identity links and year bridges were revised, with formal “Menelik II” references reduced from 24 to two compared with the earlier language pass. All 133 shot midpoints and the retained thumbnail were inspected for text presentation. The sampled AAC review scored 7/10 naturalness, 8/10 clarity and 7/10 rhythm and still noted some mechanical phrasing. [The narration report](reports/narration-reference-validation.md) distinguishes those observations from the preservation and technical checks.
+Menelik's [latest production](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/49087360427) completed successfully: 9:02, 1,325 words, the same 133 picture entries and original source windows, and audio at −16.05 LUFS / −2.75 dBTP. Its identity links and year bridges were revised, with formal “Menelik II” references reduced from 24 to two compared with the earlier language pass. All 133 shot midpoints and the retained thumbnail were inspected for text presentation. The sampled AAC review scored 7/10 naturalness, 8/10 clarity and 7/10 rhythm and still noted some mechanical phrasing. [The narration report](../reports/narration-reference-validation.md) distinguishes those observations from the preservation and technical checks.
 
 Stalin's complete MP4 and technical reports passed at −16.05 LUFS / −2.69 dBTP, with 119 physical shots, 51 visual families and no subsecond inserts or detected black gaps. All 123 timeline midpoint frames and its thumbnail were inspected. The old production job nevertheless ended in failure when optional final review exceeded its 60-minute cap after rendering. The internal deadline and transactional export fix now protect later runs. Its sampled AAC review noted a slightly theatrical cadence; a later independent picture review was unassessed because free models were unavailable.
 
@@ -121,7 +123,7 @@ In the earlier visual-only Menelik comparison, general Gemini picture review was
 
 ## Latest visual comparison
 
-[Download the 76-second comparison preview](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/49104955406/artifacts/16672319743), then open `review.mp4`. The final two repair passes removed the rendered-looking inserts, an unrelated painting and a tiny book-page portrait while preserving the original soundtrack. The seventeen-shot midpoint review returned zero further notes; contextual footage and original archive marks remain. This is a short review cut. See [the measured comparison](reports/visual-preview-validation.md) for all four completed preview runs, source-file coverage and the audio-packet check.
+[Download the 76-second comparison preview](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/49104955406/artifacts/16672319743), then open `review.mp4`. The final two repair passes removed the rendered-looking inserts, an unrelated painting and a tiny book-page portrait while preserving the original soundtrack. The seventeen-shot midpoint review returned zero further notes; contextual footage and original archive marks remain. This is a short review cut. See [the measured comparison](../reports/visual-preview-validation.md) for all four completed preview runs, source-file coverage and the audio-packet check.
 
 ## Saved-narration visual previews
 
@@ -154,12 +156,12 @@ A failed picture-plan response retries its output format and retains completed b
 
 The test workflow checks source selection, broad acceptance, comparative ranking, checkpoint reuse, real FFmpeg composition, audio mixing and complete exports using synthetic transport fixtures. These tests do not certify live Gemini quotas, universal download access or viewer retention.
 
-Earlier Ethiopia productions and measurements are recorded in [VALIDATION.json](VALIDATION.json). They were produced under previous policies and do not measure the new selection behavior.
+Earlier Ethiopia productions and measurements are recorded in [VALIDATION.json](../VALIDATION.json). They were produced under previous policies and do not measure the new selection behavior.
 
 - [Accepted 9:07 Ethiopia narration and script](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46304644250/artifacts/15327553531): 1,517 words, Charon, Gemini 3.8 Flash TTS; all 24 scenes passed speech-completeness checks.
 - [Latest 9:08 review under the previous strict policy](https://github.com/justsomeoneretarded/history-of-countries/actions/runs/46412636044/artifacts/15378735170): 29.5 seconds of moving footage. It remains an explicitly marked review.
-- [Previous actual search terms](reports/ethiopia-search-terms-before-contextual-fallback.md). New production artifacts include the current query plan and search outcomes.
+- [Previous actual search terms](../reports/ethiopia-search-terms-before-contextual-fallback.md). New production artifacts include the current query plan and search outcomes.
 
 ## Doodle explainer videos
 
-A separate **[Create a doodle explainer](https://github.com/justsomeoneretarded/history-of-countries/actions/workflows/explainer.yml)** workflow accepts a title, brief, runtime and narrator. Gemini writes the explanation and plans original ink drawings; a CPU renderer animates characters, diagrams and arrows at 1080p/30 fps. It uses the existing Gemini secret and voice selection, with no YouTube downloading or video-generation credits. Download the **explainer-video** artifact for the MP4, thumbnail, captions and upload text. See [inputs, checkpoints and verification](docs/doodle-explainer.md).
+A separate **[Create a doodle explainer](https://github.com/justsomeoneretarded/history-of-countries/actions/workflows/explainer.yml)** workflow accepts a title, brief, runtime and narrator. Gemini writes the explanation and plans original ink drawings; a CPU renderer animates characters, diagrams and arrows at 1080p/30 fps. It uses the existing Gemini secret and voice selection, with no YouTube downloading or video-generation credits. Download the **explainer-video** artifact for the MP4, thumbnail, captions and upload text. See [inputs, checkpoints and verification](doodle-explainer.md).
