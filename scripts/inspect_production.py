@@ -68,6 +68,23 @@ def inspect_explainer(ident, root, output):
                 continue
             if isinstance(parsed,dict) and isinstance(parsed.get("scenes"),list):
                 provider.append({"file":path.name,"response":parsed})
+    direction=[]
+    from history_of_countries.doodle_story import normalize_shot
+    for path in sorted((checkpoint/"direction").glob("*.json")):
+        data=read_json(path)
+        issues=[]
+        for shot in data.get("shots",[]):
+            try:
+                normalize_shot(shot,{"beat_id":shot.get("beat_id","unknown")})
+            except (Exception,) as exc:
+                issues.append({"beat_id":shot.get("beat_id"),"error":str(exc),"raw":shot})
+        direction.append({"file":path.name,"beat_ids":[s.get("beat_id") for s in data.get("shots",[])],
+                          "issues":issues})
+    speech=read_json(checkpoint/"speech/speech.json") if (checkpoint/"speech/speech.json").exists() else None
+    summary={"voice":speech.get("voice"),"models":speech.get("models_used"),
+             "seconds":sum(s["duration"] for s in speech["scenes"])} if speech else None
+    print("EXPLAINER_DIRECTION_INSPECTION "+json.dumps(
+        {"run_id":ident,"speech":summary,"batches":direction},ensure_ascii=False),flush=True)
     report={"run_id":ident,"kind":"explainer","saved_chapters":rows,"writing_responses":provider,
             "source":"Saved artifacts only; no new writing, narration or review requests"}
     output.mkdir(parents=True,exist_ok=True)
