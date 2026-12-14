@@ -1,5 +1,6 @@
 """Topic-independent Gemini writing and direction for layered doodle explainers."""
 from __future__ import annotations
+import json
 import math
 import os
 import re
@@ -55,6 +56,188 @@ DIRECTION = (
     "Never copy a reference creator's jokes, wording, characters or visual signature."
 )
 
+EXPANSION_SCHEMA = obj({"insertions": array(obj({
+    "after_passage": {"type": "integer"}, "narration": S, "visual_concept": S}))})
+
+def chapter_schema(budget, count):
+    """Small, explicit passage budgets; word counts remain locally measured."""
+    per_passage = budget / max(1, count)
+    schema = obj({"scenes": array(obj({
+        "narration": {"type": "string", "minLength": max(18, round(per_passage * 4)),
+                      "maxLength": max(90, round(per_passage * 7.5))},
+        "visual_concept": S}))})
+    schema["properties"]["scenes"].update(minItems=count, maxItems=count)
+    return schema
+
+def split_passages(value, maximum=90):
+    """Change scene boundaries only; never change, remove or summarize spoken words."""
+    if not isinstance(value, dict) or not isinstance(value.get("scenes"), list):
+        return value
+    result = []
+    for scene in value["scenes"]:
+        if not isinstance(scene, dict) or not isinstance(scene.get("narration"), str):
+            result.append(scene)
+            continue
+        text = scene["narration"].strip()
+        if len(text.split()) <= maximum:
+            result.append({**scene, "narration": text})
+            continue
+        current = []
+        for sentence in re.split(r"(?<=[.!?])\s+", text):
+            words = sentence.split()
+            if current and len(current) + len(words) > maximum:
+                result.append({**scene, "narration": " ".join(current)})
+                current = []
+            while len(words) > maximum:
+                result.append({**scene, "narration": " ".join(words[:maximum])})
+                words = words[maximum:]
+            current.extend(words)
+        if current:
+            result.append({**scene, "narration": " ".join(current)})
+    return {**value, "scenes": result}
+
+def chapter_diagnostics(value, budget):
+    scenes = value.get("scenes", []) if isinstance(value, dict) else []
+    if not isinstance(scenes, list):
+        scenes = []
+    texts = [scene.get("narration", "") if isinstance(scene, dict) else "" for scene in scenes]
+    texts = [text if isinstance(text, str) else "" for text in texts]
+    lengths = [len(text.split()) for text in texts]
+    words = sum(lengths)
+    minimum = max(4, math.ceil(budget * .72))
+    maximum = min(440, math.floor(budget * 1.28))
+    banned = [word for word in BANNED if any(
+        re.search(r"\b" + re.escape(word) + r"\b", text, re.I) for text in texts)]
+    issues = []
+    if not scenes or any(not text.strip() for text in texts):
+        issues.append("empty_passage")
+    if words < minimum:
+        issues.append("too_short")
+    if words > maximum:
+        issues.append("too_long")
+    if any(length > 110 for length in lengths):
+        issues.append("long_passage")
+    if banned:
+        issues.append("banned_phrase")
+    return {"words": words, "target_words": budget, "minimum_words": minimum,
+            "maximum_words": maximum, "passage_words": lengths,
+            "banned_phrases": banned, "issues": issues}
+
+def insert_passages(part, patch):
+    """Apply additions between saved passages, preserving every original passage."""
+    from .core import normalized
+    scenes = part.get("scenes", [])
+    additions = {}
+    seen = {normalized(scene["narration"]) for scene in scenes}
+    for addition in patch.get("insertions", []):
+        if not isinstance(addition, dict):
+            continue
+        text = addition.get("narration")
+        if not isinstance(text, str) or not text.strip() or normalized(text) in seen:
+            continue
+        after = addition.get("after_passage")
+        if not isinstance(after, int) or isinstance(after, bool):
+            continue
+        after = max(-1, min(len(scenes)-1, after))
+        additions.setdefault(after, []).append({
+            "narration": text.strip(), "visual_concept": str(addition.get("visual_concept", ""))})
+        seen.add(normalized(text))
+    result = list(additions.get(-1, []))
+    for index, scene in enumerate(scenes):
+        result.append(scene)
+        result.extend(additions.get(index, []))
+    return split_passages({**part, "scenes": result})
+
+def repair_chapter(api, part, instruction, payload, budget, checkpoint, directory, chapter):
+    """Repair the measured defect, cache all additions, and retain useful partial writing."""
+    part = split_passages(part)
+    report = {"chapter": chapter, "initial": chapter_diagnostics(part, budget), "attempts": []}
+    report_path = Path(directory) / "writing-checks" / (checkpoint.stem + ".json")
+    save_json(checkpoint, part)
+    save_json(report_path, report)
+    previous_attempt = None
+    for attempt in range(3):
+        measured = chapter_diagnostics(part, budget)
+        print("EXPLAINER_CHAPTER_CHECK " + json.dumps(
+            {"chapter": chapter, **measured}), flush=True)
+        if not measured["issues"]:
+            report["accepted"] = measured
+            save_json(report_path, report)
+            return part
+        short_only = set(measured["issues"]) == {"too_short"}
+        if short_only:
+            missing = max(1, budget - measured["words"])
+            count = max(1, math.ceil(missing / 45))
+            repair_instruction = (
+                "Complete this existing chapter by ADDING new explanatory passages. Do not rewrite, "
+                "shorten, repeat or summarize its existing passages. The measured word counts below "
+                "are actual counts, not estimates. Supply about " + str(missing) + " NEW spoken words "
+                "across " + str(count) + " additions, about " + str(round(missing / count)) +
+                " words EACH. Return insertions, each with after_passage equal to the zero-based "
+                "existing passage index after which it belongs (-1 means before the first). "
+                "Explain missing distinctions, causes, consequences, or a concrete example that "
+                "belongs in THIS chapter's outline. Do not borrow later chapters' content or add "
+                "filler, repeated introductions, invented details, quotations, branding or citations. "
+                "Join the existing transitions naturally. Do not repeat previous_ending; it has "
+                "already been spoken. Keep the total chapter below 440 words. Avoid: " +
+                ", ".join(BANNED) + ".")
+            repair_payload = {**payload, "actual": measured, "additional_words_needed": missing,
+                "new_passages": count,
+                "existing_passages": [{"index": i, **scene} for i,scene in enumerate(part["scenes"])]}
+            schema = obj({"insertions": array(obj({
+                "after_passage": {"type": "integer", "enum": list(range(-1, len(part["scenes"])))},
+                "narration": {"type": "string", "minLength": max(18, round(missing / count * 4))},
+                "visual_concept": S}))})
+            schema["properties"]["insertions"].update(minItems=count, maxItems=count)
+            operation = "add_missing_explanation"
+        else:
+            repair_instruction = instruction + (
+                "\nRepair ONLY the measured defects in actual_checks. The draft currently has "
+                + str(measured["words"]) + " spoken words; the target is " + str(budget) +
+                ". Banned phrases detected: " + ", ".join(measured["banned_phrases"]) +
+                ". Return complete connected passages. Preserve the argument and useful details. "
+                "Do not compress an under-length draft. previous_ending is context already spoken; "
+                "never copy it into the new chapter.")
+            repair_payload = {**payload, "actual_checks": measured, "draft": part}
+            schema = chapter_schema(budget, max(1, round(budget / 43)))
+            operation = "correct_measured_defects"
+        repair_payload["repair_attempt"] = attempt + 1
+        if previous_attempt is not None:
+            repair_payload["previous_unsuccessful_or_partial_attempt"] = previous_attempt
+        signature = key("doodle-chapter-repair-v2", repair_instruction, repair_payload)
+        cache = Path(directory) / "writing-repairs" / (signature + ".json")
+        if cache.exists():
+            repaired = read_json(cache)
+        else:
+            repaired = api.text(repair_instruction, repair_payload, schema,
+                                max_output=5000, preserve_bounds=True)
+            save_json(cache, repaired)
+        candidate = insert_passages(part, repaired) if short_only else split_passages(repaired)
+        candidate_checks = chapter_diagnostics(candidate, budget)
+        previous_attempt = candidate_checks
+        # A failed correction remains reviewable, but cannot replace a better saved draft.
+        progress = (not candidate_checks["issues"] or
+                    (short_only and "empty_passage" not in candidate_checks["issues"] and
+                     "banned_phrase" not in candidate_checks["issues"] and
+                     candidate_checks["words"] <= measured["maximum_words"] and
+                     candidate_checks["words"] > measured["words"]) or
+                    (not short_only and len(candidate_checks["issues"]) < len(measured["issues"])))
+        report["attempts"].append({"operation": operation, "cache": cache.name,
+                                  "checks": candidate_checks, "retained": progress})
+        if progress:
+            part = candidate
+            save_json(checkpoint, part)
+        save_json(report_path, report)
+    final = chapter_diagnostics(part, budget)
+    if not final["issues"]:
+        report["accepted"] = final
+        save_json(report_path, report)
+        return part
+    raise PipelineError("Explainer " + chapter + ": " + ", ".join(final["issues"]) +
+        "; " + str(final["words"]) + " words, target " + str(budget) +
+        " (accepted " + str(final["minimum_words"]) + "–" + str(final["maximum_words"]) +
+        "); saved writing and repair candidates retained")
+
 def write(api, request, directory):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
@@ -99,7 +282,9 @@ def write(api, request, directory):
                    "spoken_word_budget": budget, "suggested_passages": count}
         instruction = DIRECTION + (
             "\nWrite ONLY " + chapter + ", about " + str(budget) + " spoken words, in "
-            + str(count) + " passages of roughly 25–65 words. Never repeat an earlier introduction. "
+            + str(count) + " passages averaging " + str(round(budget / count)) + " words EACH. "
+            "A passage needs several connected sentences; do not reduce it to a one-sentence summary. "
+            "Meet the TOTAL word budget with useful explanation. Never repeat an earlier introduction. "
             "Do not spend this chapter's words on another chapter's material. "
             "visual_concept is an internal, concrete drawable idea; it is never spoken or displayed. "
             "Stay below 440 spoken words in this chapter."
@@ -107,23 +292,10 @@ def write(api, request, directory):
         if checkpoint.exists():
             part = read_json(checkpoint)
         else:
-            part = api.text(instruction, payload, CHAPTER_SCHEMA, max_output=5000)
+            part = api.text(instruction, payload, chapter_schema(budget, count),
+                            max_output=5000, preserve_bounds=True)
             save_json(checkpoint, part)
-        def problems(value):
-            scenes = value.get("scenes", [])
-            words = sum(len(x.get("narration", "").split()) for x in scenes)
-            banned = [word for word in BANNED if any(re.search(r"\b" + re.escape(word) + r"\b",
-                      x.get("narration", ""), re.I) for x in scenes)]
-            return (not scenes or words < max(4, budget * .72) or words > min(440, budget * 1.28)
-                    or any(not x.get("narration", "").strip() or len(x["narration"].split()) > 110 for x in scenes)
-                    or bool(banned))
-        if problems(part):
-            part = api.text(instruction + "\nRevise this draft once for its word budget, complete "
-                "passages and banned phrases. Preserve the argument and supported details.",
-                {**payload, "draft": part}, CHAPTER_SCHEMA, max_output=5000)
-            if problems(part):
-                raise PipelineError("Explainer chapter needs a bounded writing correction: " + chapter)
-            save_json(checkpoint, part)
+        part = repair_chapter(api, part, instruction, payload, budget, checkpoint, directory, chapter)
         for scene in part["scenes"]:
             merged.append({"scene_id": len(merged) + 1, "chapter": chapter,
                            "narration": scene["narration"].strip(),

@@ -167,3 +167,95 @@ def test_audio_mix_preserves_duration_and_has_a_resumable_measured_master(tmp_pa
     before=master.stat().st_mtime_ns
     assert runner.assemble_audio(speech,speech_root,tmp_path/"audio",True)[0]==master
     assert master.stat().st_mtime_ns==before
+
+
+def test_actual_short_chapter_is_expanded_without_rewriting_saved_passages(tmp_path):
+    fixture=read_json(Path(__file__).parent/"fixtures/explainer-short-chapter.json")
+    draft=fixture["draft"]
+    original=[scene["narration"] for scene in draft["scenes"]]
+    class Expander:
+        def __init__(self):
+            self.calls=[]
+        def text(self,instruction,payload,schema,**kwargs):
+            self.calls.append(payload)
+            assert payload["actual"]["words"]==126
+            assert payload["additional_words_needed"]==177
+            assert "insertions" in schema["properties"]
+            return {"insertions":[
+                {"after_passage":2,"narration":"An example "+ " ".join(
+                    ("connects the definition to a concrete choice and its consequence".split()*6)[:48])+".",
+                 "visual_concept":"A definition linked to a choice"},
+                {"after_passage":4,"narration":"Another distinction "+ " ".join(
+                    ("shows why these related terms describe different parts of the argument".split()*6)[:48])+".",
+                 "visual_concept":"Two overlapping ideas"}]}
+    api=Expander()
+    checkpoint=tmp_path/"chapters/saved.json"
+    result=story.repair_chapter(api,draft,"Write a connected explanation.",
+        {"spoken_word_budget":303},303,checkpoint,tmp_path,"Roots")
+    assert len(api.calls)==1
+    kept=[scene["narration"] for scene in result["scenes"] if scene["narration"] in original]
+    assert kept==original
+    checks=story.chapter_diagnostics(result,303)
+    assert not checks["issues"] and checks["words"]==226
+    class NoCalls:
+        def text(self,*args,**kwargs):
+            raise AssertionError("The accepted expansion must resume without another request")
+    assert story.repair_chapter(NoCalls(),read_json(checkpoint),"unused",{},
+        303,checkpoint,tmp_path,"Roots")==result
+
+def test_partial_expansion_survives_a_later_provider_quota_stop(tmp_path):
+    from history_of_countries.gemini import QuotaDeferred
+    fixture=read_json(Path(__file__).parent/"fixtures/explainer-short-chapter.json")
+    class Interrupted:
+        def __init__(self):
+            self.calls=0
+        def text(self,*args,**kwargs):
+            self.calls+=1
+            if self.calls==2:
+                raise QuotaDeferred("provider quota for this test")
+            return {"insertions":[{"after_passage":2,"narration":" ".join(
+                ("A concrete example links the definition to the next choice".split()*4)[:40])+".",
+                "visual_concept":"An example"}]}
+    checkpoint=tmp_path/"chapters/saved.json"
+    with pytest.raises(QuotaDeferred):
+        story.repair_chapter(Interrupted(),fixture["draft"],"Explain clearly",{},
+                             303,checkpoint,tmp_path,"Roots")
+    saved=read_json(checkpoint)
+    assert sum(len(s["narration"].split()) for s in saved["scenes"])==166
+    assert all(scene in saved["scenes"] for scene in fixture["draft"]["scenes"])
+
+def test_failed_expansion_reports_counts_and_keeps_every_attempt(tmp_path):
+    fixture=read_json(Path(__file__).parent/"fixtures/explainer-short-chapter.json")
+    class NoProgress:
+        def __init__(self):
+            self.calls=[]
+        def text(self,instruction,payload,*args,**kwargs):
+            self.calls.append(payload)
+            return {"insertions":[]}
+    api=NoProgress()
+    checkpoint=tmp_path/"chapters/saved.json"
+    with pytest.raises(PipelineError,match="126 words, target 303"):
+        story.repair_chapter(api,fixture["draft"],"Explain clearly",{},
+                             303,checkpoint,tmp_path,"Roots")
+    assert len(api.calls)==3
+    assert [p["repair_attempt"] for p in api.calls]==[1,2,3]
+    assert len(list((tmp_path/"writing-repairs").glob("*.json")))==3
+    report=read_json(tmp_path/"writing-checks/saved.json")
+    assert len(report["attempts"])==3
+    assert report["initial"]["issues"]==["too_short"]
+    assert read_json(checkpoint)==fixture["draft"]
+
+def test_large_passages_split_without_any_changed_spoken_words():
+    text=" ".join(["This explanation connects a decision to a concrete consequence."]*30)
+    original={"scenes":[{"narration":text,"visual_concept":"A consequence"}]}
+    result=story.split_passages(original)
+    assert len(result["scenes"])>1
+    assert " ".join(s["narration"] for s in result["scenes"]).split()==text.split()
+    assert max(len(s["narration"].split()) for s in result["scenes"])<=90
+
+def test_chapter_check_names_the_actual_failure():
+    fixture=read_json(Path(__file__).parent/"fixtures/explainer-short-chapter.json")
+    checks=story.chapter_diagnostics(fixture["draft"],303)
+    assert checks["words"]==126 and checks["minimum_words"]==219
+    assert checks["issues"]==["too_short"]
+    assert checks["banned_phrases"]==[] and max(checks["passage_words"])<110

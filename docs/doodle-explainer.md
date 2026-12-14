@@ -36,3 +36,9 @@ Names, beliefs, countries, events and assets are not embedded into the engine. R
 ## Verification limits
 
 Offline tests cover visible drawings, independent motion with a stable frame, complete timeline coverage, caption spelling, safe input handling, resume behavior, actual MP4 encoding and audio mastering. Technical success does not establish historical accuracy, audience retention or a human preference for every illustration. The provided reference guided the broad hand-drawn genre; its characters, jokes and branding are not reused.
+
+## Under-length chapter recovery
+
+The writer measures actual words and reports the exact failed check. A short chapter receives additions placed between its saved passages, with the measured shortfall and a per-passage budget supplied to Gemini. Existing text is retained. Each useful addition is checkpointed immediately, so a later quota stop does not lose it. Failed correction candidates and their diagnostics are saved separately. Long passages can be divided without changing spoken words. The original writing fingerprint remains valid, so existing outlines and accepted chapters survive this correction.
+
+The regression suite includes the actual failed 126-word chapter against its 303-word target. It checks expansion without rewriting, resume without new calls, retained partial additions after a provider stop, and explicit failure counts.
